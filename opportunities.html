@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Opportunities</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo">
+      <span class="logo-circle">LY</span>LinkY<span class="yellow">101</span>
+    </a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html" class="active">💼 <span>Opportunities</span></a>
+    </div>
+    <button class="bell-btn" onclick="toggleNotifs()" title="Notifications">🔔<span class="bell-dot"></span></button>
+    <div class="role-badge role-badge-founder">Founder</div>
+  </nav>
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-header">🔔 Notifications<span class="mark-read" onclick="markAllRead()">Mark all read</span></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#ff6b9d">MP</div><div><div class="notif-text"><strong>Mia Patel</strong> reacted 🔥 to your post</div><div class="notif-time">2m ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#4ade80">JH</div><div><div class="notif-text"><strong>Jake Harrison</strong> sent a connection request</div><div class="notif-time">1h ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:var(--navy)">NN</div><div><div class="notif-text"><strong>Nick Newman</strong> commented on your idea</div><div class="notif-time">3h ago</div></div></div>
+  </div>
+
+  <div class="page-grid-wide">
+    <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#fef3c7,#d1fae5);">
+      <div>
+        <h2>💼 Opportunities</h2>
+        <p>Competitions, programmes, workspaces, and experiences for young entrepreneurs aged 13–19</p>
+      </div>
+    </div>
+
+    <div class="filter-pills">
+      <button class="pill active">🔥 All</button>
+      <button class="pill">🏢 Workspaces</button>
+      <button class="pill">🎓 Programmes</button>
+      <button class="pill">🏆 Competitions</button>
+      <button class="pill">💰 Funding</button>
+      <button class="pill">📚 Learning</button>
+      <button class="pill">🤝 Networking</button>
+    </div>
+
+    <!-- FEATURED: Becks & Clates -->
+    <div class="opp-card featured">
+      <div class="opp-icon" style="background:#fef3c7">⭐</div>
+      <div class="opp-details" style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3>Becks & Clates</h3>
+          <span class="badge badge-yellow" style="font-size:10px">⭐ Featured Partner</span>
+        </div>
+        <div class="opp-org">Owen Clater · Angel Investor & Business Support · Grimsby</div>
+        <p>1:1 mentoring, workshops, pitch practice, and pro bono business advice for startup founders aged 13–19. Owen Clater personally mentors young entrepreneurs and connects them with his network of investors and business leaders. If you're serious about building something real, this is where you start.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🤝 Mentoring</span>
+          <span class="opp-tag">💰 Investment</span>
+          <span class="opp-tag">📍 Grimsby</span>
+          <span class="opp-tag">🆓 Free</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURED: The Business Hive -->
+    <div class="opp-card featured">
+      <div class="opp-icon" style="background:#fef3c7">⭐</div>
+      <div class="opp-details" style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3>The Business Hive</h3>
+          <span class="badge badge-yellow" style="font-size:10px">⭐ Featured Partner</span>
+        </div>
+        <div class="opp-org">Business Support Hub · Grimsby</div>
+        <p>Co-working space, hot-desking, business support services, events, and networking for young entrepreneurs. The Business Hive offers a professional environment where you can work on your startup, attend workshops, meet other founders, and access expert advice — all in the heart of Grimsby.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🏢 Workspace</span>
+          <span class="opp-tag">🤝 Networking</span>
+          <span class="opp-tag">📍 Grimsby</span>
+          <span class="opp-tag">📅 Events</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Squads -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#e0f2fe">🤖</div>
+      <div class="opp-details" style="flex:1">
+        <h3>AI Squads</h3>
+        <div class="opp-org">Sepehr Khosravi · AI Education Programme</div>
+        <p>Learn how to use AI to build and scale your business. Hands-on programme teaching young entrepreneurs to leverage artificial intelligence, automate tasks, and create AI-powered products. Includes pitch competitions and networking with tech leaders.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🤖 AI</span>
+          <span class="opp-tag">🎓 Programme</span>
+          <span class="opp-tag">🏆 Competition</span>
+          <span class="opp-tag">🆓 Free</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Springpod -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#d1fae5">🌱</div>
+      <div class="opp-details" style="flex:1">
+        <h3>Springpod</h3>
+        <div class="opp-org">Virtual Work Experience Platform</div>
+        <p>Access virtual work experience placements with top UK employers. Explore careers in business, tech, finance, marketing, and more — all from home. Perfect for building your CV and getting a taste of different industries before you commit.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">💼 Work Experience</span>
+          <span class="opp-tag">🎓 Learning</span>
+          <span class="opp-tag">🌐 Virtual</span>
+          <span class="opp-tag">🆓 Free</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NatWest Accelerator -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#fce7f3">🏦</div>
+      <div class="opp-details" style="flex:1">
+        <h3>NatWest Entrepreneur Accelerator</h3>
+        <div class="opp-org">NatWest · Business Accelerator Programme</div>
+        <p>Free six-month programme offering co-working space, expert coaching, peer networking, and access to investors. Open to startups at any stage. Includes 1:1 mentoring from experienced entrepreneurs and access to the NatWest business support network.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🚀 Accelerator</span>
+          <span class="opp-tag">🏢 Workspace</span>
+          <span class="opp-tag">🤝 Mentoring</span>
+          <span class="opp-tag">🆓 Free</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Young Enterprise -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#e0f2fe">🎓</div>
+      <div class="opp-details" style="flex:1">
+        <h3>Young Enterprise Company Programme</h3>
+        <div class="opp-org">Young Enterprise · National Programme</div>
+        <p>Set up and run your own real company for a year. Learn marketing, finance, product development, and leadership. Compete against other student companies at regional and national level. One of the UK's most prestigious enterprise programmes for young people.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🎓 Programme</span>
+          <span class="opp-tag">🏆 Competition</span>
+          <span class="opp-tag">📍 National</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- E-Factor -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#fef3c7">💡</div>
+      <div class="opp-details" style="flex:1">
+        <h3>E-Factor Enterprise Events</h3>
+        <div class="opp-org">Sophie Surfleet · E-Factor NEL</div>
+        <p>Enterprise and entrepreneurship events, workshops, and school programmes across North East Lincolnshire. Get hands-on experience, meet local business leaders, and pitch your ideas at community events.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">📅 Events</span>
+          <span class="opp-tag">🤝 Networking</span>
+          <span class="opp-tag">📍 NEL</span>
+          <span class="opp-tag">🆓 Free</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Princes Trust -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#d1fae5">👑</div>
+      <div class="opp-details" style="flex:1">
+        <h3>The Prince's Trust Enterprise Programme</h3>
+        <div class="opp-org">The Prince's Trust · National</div>
+        <p>Support for 18–30 year olds to start their own business. Includes mentoring, funding of up to £1,000, and a four-day enterprise course. Younger teens can join the Explore and Achieve programmes to build confidence and skills.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">💰 Funding</span>
+          <span class="opp-tag">🤝 Mentoring</span>
+          <span class="opp-tag">📍 National</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teen Startup -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#fce7f3">🚀</div>
+      <div class="opp-details" style="flex:1">
+        <h3>TeenTech Awards</h3>
+        <div class="opp-org">TeenTech · National STEM Competition</div>
+        <p>Annual innovation competition for 11–19 year olds. Submit your tech-based idea to solve a real-world problem and win prizes, mentoring, and national recognition. Categories include health, sustainability, and digital.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🏆 Competition</span>
+          <span class="opp-tag">📱 Tech</span>
+          <span class="opp-tag">📍 National</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enactus -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#e0f2fe">🌍</div>
+      <div class="opp-details" style="flex:1">
+        <h3>Enactus UK</h3>
+        <div class="opp-org">Social Enterprise Programme · National</div>
+        <p>Join a community of student entrepreneurs using business to tackle social issues. Develop real projects, learn leadership skills, and compete at national and international level. Great for building your CV and making a real impact.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🌍 Social Enterprise</span>
+          <span class="opp-tag">🎓 Programme</span>
+          <span class="opp-tag">🏆 Competition</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Founders4Schools -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#fef3c7">🏫</div>
+      <div class="opp-details" style="flex:1">
+        <h3>Founders4Schools</h3>
+        <div class="opp-org">Connecting Students with Business Leaders</div>
+        <p>Get direct access to entrepreneurs and business leaders who visit schools to share their stories and advice. Free platform connecting schools with local founders for talks, Q&As, and mock interview practice.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">🤝 Networking</span>
+          <span class="opp-tag">🏫 Schools</span>
+          <span class="opp-tag">🆓 Free</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- National Careers Week -->
+    <div class="opp-card">
+      <div class="opp-icon" style="background:#d1fae5">📅</div>
+      <div class="opp-details" style="flex:1">
+        <h3>National Careers Week</h3>
+        <div class="opp-org">Nick Newman · National Awareness Campaign</div>
+        <p>The UK's biggest careers awareness week. Schools across the country run enterprise activities, employer talks, and career workshops. A great time to showcase your startup and connect with opportunities.</p>
+        <div class="opp-tags">
+          <span class="opp-tag">📅 Events</span>
+          <span class="opp-tag">🎓 Careers</span>
+          <span class="opp-tag">📍 National</span>
+          <span class="opp-tag">🆓 Free</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <script>
+    function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show');}
+    function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none';}
+    document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show');});
+  </script>
+</body>
+</html>

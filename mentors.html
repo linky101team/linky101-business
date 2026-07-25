@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Mentors</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .mentor-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; }
+    .mentor-card {
+      background:var(--white); border-radius:20px; overflow:hidden;
+      box-shadow:0 4px 20px rgba(15,23,42,0.08); transition:transform .2s, box-shadow .2s;
+    }
+    .mentor-card:hover { transform:translateY(-4px); box-shadow:0 8px 30px rgba(15,23,42,0.14); }
+    .mc-banner { height:60px; position:relative; }
+    .mc-avatar-row { display:flex; align-items:flex-end; gap:14px; padding:0 20px; margin-top:-30px; position:relative; z-index:2; }
+    .mc-avatar {
+      width:68px; height:68px; border-radius:50%; border:4px solid white;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:24px; color:white;
+      box-shadow:0 4px 12px rgba(0,0,0,0.12); flex-shrink:0;
+    }
+    .mc-name-block { padding-bottom:6px; }
+    .mc-name { font-size:18px; font-weight:800; color:var(--navy); }
+    .mc-org { font-size:12px; color:var(--text-muted); }
+    .mc-body { padding:12px 20px 20px; }
+    .mc-quote {
+      background:linear-gradient(135deg,#f0fdf4,#ecfdf5); border-radius:12px;
+      padding:12px 14px; margin-bottom:12px; position:relative;
+      font-size:13px; color:var(--navy); font-style:italic; line-height:1.5;
+    }
+    .mc-quote::before { content:'"'; font-size:32px; font-weight:800; color:var(--green); position:absolute; top:2px; left:10px; line-height:1; }
+    .mc-quote-text { padding-left:20px; }
+    .mc-stats { display:flex; gap:8px; margin-bottom:12px; }
+    .mc-stat {
+      flex:1; text-align:center; background:var(--bg); border-radius:10px; padding:8px 4px;
+    }
+    .mc-stat-num { font-size:18px; font-weight:800; color:var(--navy); }
+    .mc-stat-label { font-size:10px; color:var(--text-muted); font-weight:600; }
+    .mc-expertise { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .mc-tag { padding:4px 10px; border-radius:99px; font-size:11px; font-weight:600; background:#e0f2fe; color:#0369a1; }
+    .mc-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .mc-availability { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text-muted); }
+    .mc-avail-dot { width:8px; height:8px; border-radius:50%; }
+    .mc-avail-dot.green { background:#4ade80; }
+    .mc-avail-dot.yellow { background:#eab308; }
+    .mc-response { font-size:11px; color:var(--text-muted); }
+    .mc-connect {
+      padding:8px 20px; border-radius:99px; border:2px solid var(--navy);
+      background:transparent; font-size:13px; font-weight:700; color:var(--navy);
+      cursor:pointer; transition:all .2s;
+    }
+    .mc-connect:hover { background:var(--navy); color:white; }
+    @media(max-width:600px){
+      .mentor-grid { grid-template-columns:1fr; }
+      .mc-stats { gap:4px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="mentors.html" class="active">🤝 <span>Mentors</span></a>
+      <a href="dream-wall.html">🏠 <span>Dream Wall</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+    </div>
+    <div class="role-badge role-badge-founder">Founder</div>
+  </nav>
+
+  <div class="page-grid-wide">
+    <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#e0f2fe,#d1fae5);">
+      <div>
+        <h2>🤝 Find a Mentor</h2>
+        <p>Connect with experienced business people who want to help you grow. They'll give you real feedback and guidance.</p>
+      </div>
+    </div>
+
+    <div class="filter-pills">
+      <button class="pill active">🔥 All</button>
+      <button class="pill">💼 Business Strategy</button>
+      <button class="pill">📱 Tech & Apps</button>
+      <button class="pill">💰 Finance & Funding</button>
+      <button class="pill">📣 Marketing</button>
+      <button class="pill">⚖️ Legal</button>
+    </div>
+
+    <div class="mentor-grid">
+
+      <!-- Nick Newman -->
+      <div class="mentor-card">
+        <div class="mc-banner" style="background:linear-gradient(135deg,#fef3c7,#e0f2fe);"></div>
+        <div class="mc-avatar-row">
+          <div class="mc-avatar" style="background:var(--navy)">NN</div>
+          <div class="mc-name-block">
+            <div class="mc-name">Nick Newman</div>
+            <div class="mc-org">CEO, National Careers Week CIC</div>
+          </div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-quote">
+            <div class="mc-quote-text">The best time to start building your network is before you need it. Start now, start young.</div>
+          </div>
+          <div class="mc-stats">
+            <div class="mc-stat"><div class="mc-stat-num">12</div><div class="mc-stat-label">Founders Helped</div></div>
+            <div class="mc-stat"><div class="mc-stat-num">4.9</div><div class="mc-stat-label">⭐ Rating</div></div>
+            </div>
+          <div class="mc-expertise">
+            <span class="mc-tag">💼 Strategy</span>
+            <span class="mc-tag">🤝 Networking</span>
+            <span class="mc-tag">🎓 Careers</span>
+            <span class="mc-tag">📣 Pitching</span>
+          </div>
+          <div class="mc-footer">
+            <div>
+              Taking mentees</div>
+              </div>
+            <button class="mc-connect">Request →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owen Clater -->
+      <div class="mentor-card">
+        <div class="mc-banner" style="background:linear-gradient(135deg,#fed7aa,#fef3c7);"></div>
+        <div class="mc-avatar-row">
+          <div class="mc-avatar" style="background:#f97316">OC</div>
+          <div class="mc-name-block">
+            <div class="mc-name">Owen Clater</div>
+            <div class="mc-org">CEO, Becks & Clates · Angel Investor</div>
+          </div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-quote">
+            <div class="mc-quote-text">Every knockback is just fuel for your next move. I invest in founders who refuse to quit.</div>
+          </div>
+          <div class="mc-stats">
+            <div class="mc-stat"><div class="mc-stat-num">8</div><div class="mc-stat-label">Founders Helped</div></div>
+            <div class="mc-stat"><div class="mc-stat-num">5.0</div><div class="mc-stat-label">⭐ Rating</div></div>
+            </div>
+          <div class="mc-expertise">
+            <span class="mc-tag">💰 Funding</span>
+            <span class="mc-tag">📊 Investment</span>
+            <span class="mc-tag">🎤 Pitching</span>
+            <span class="mc-tag">📈 Scaling</span>
+          </div>
+          <div class="mc-footer">
+            <div>
+              Taking mentees</div>
+              </div>
+            <button class="mc-connect">Request →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nick Howe -->
+      <div class="mentor-card">
+        <div class="mc-banner" style="background:linear-gradient(135deg,#bae6fd,#e0f2fe);"></div>
+        <div class="mc-avatar-row">
+          <div class="mc-avatar" style="background:#38bdf8">NH</div>
+          <div class="mc-name-block">
+            <div class="mc-name">Nick Howe</div>
+            <div class="mc-org">NatWest Entrepreneur Accelerator</div>
+          </div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-quote">
+            <div class="mc-quote-text">Don't wait for the perfect plan. Start with what you have, learn fast, and adjust.</div>
+          </div>
+          <div class="mc-stats">
+            <div class="mc-stat"><div class="mc-stat-num">15</div><div class="mc-stat-label">Founders Helped</div></div>
+            <div class="mc-stat"><div class="mc-stat-num">4.8</div><div class="mc-stat-label">⭐ Rating</div></div>
+            </div>
+          <div class="mc-expertise">
+            <span class="mc-tag">📋 Business Plans</span>
+            <span class="mc-tag">💰 Finance</span>
+            <span class="mc-tag">📈 Growth</span>
+            <span class="mc-tag">🏦 Banking</span>
+          </div>
+          <div class="mc-footer">
+            <div>
+              Taking mentees</div>
+              </div>
+            <button class="mc-connect">Request →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Richard Harley -->
+      <div class="mentor-card">
+        <div class="mc-banner" style="background:linear-gradient(135deg,#e0e7ff,#ede9fe);"></div>
+        <div class="mc-avatar-row">
+          <div class="mc-avatar" style="background:#6366f1">RH</div>
+          <div class="mc-name-block">
+            <div class="mc-name">Richard Harley</div>
+            <div class="mc-org">Founder, ScholarPak</div>
+          </div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-quote">
+            <div class="mc-quote-text">Read The Cold Start Problem. Recruit your mentors first, then the users will follow.</div>
+          </div>
+          <div class="mc-stats">
+            <div class="mc-stat"><div class="mc-stat-num">6</div><div class="mc-stat-label">Founders Helped</div></div>
+            <div class="mc-stat"><div class="mc-stat-num">4.9</div><div class="mc-stat-label">⭐ Rating</div></div>
+            </div>
+          <div class="mc-expertise">
+            <span class="mc-tag">🚀 Product</span>
+            <span class="mc-tag">📈 Growth</span>
+            <span class="mc-tag">🧲 Cold Start</span>
+            <span class="mc-tag">💡 Startups</span>
+          </div>
+          <div class="mc-footer">
+            <div>
+              Taking mentees</div>
+              </div>
+            <button class="mc-connect">Request →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sepehr Khosravi -->
+      <div class="mentor-card">
+        <div class="mc-banner" style="background:linear-gradient(135deg,#fce7f3,#fee2e2);"></div>
+        <div class="mc-avatar-row">
+          <div class="mc-avatar" style="background:#ec4899">SK</div>
+          <div class="mc-name-block">
+            <div class="mc-name">Sepehr Khosravi</div>
+            <div class="mc-org">AI Squads</div>
+          </div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-quote">
+            <div class="mc-quote-text">AI is the great equaliser. A 14-year-old with the right tools can outbuild a team of ten.</div>
+          </div>
+          <div class="mc-stats">
+            <div class="mc-stat"><div class="mc-stat-num">20+</div><div class="mc-stat-label">Founders Helped</div></div>
+            <div class="mc-stat"><div class="mc-stat-num">5.0</div><div class="mc-stat-label">⭐ Rating</div></div>
+            </div>
+          <div class="mc-expertise">
+            <span class="mc-tag">🤖 AI</span>
+            <span class="mc-tag">💻 Technology</span>
+            <span class="mc-tag">🚀 Innovation</span>
+            <span class="mc-tag">📱 No-Code</span>
+          </div>
+          <div class="mc-footer">
+            <div>
+              Limited spots</div>
+              </div>
+            <button class="mc-connect">Request →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sophie Surfleet -->
+      <div class="mentor-card">
+        <div class="mc-banner" style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);"></div>
+        <div class="mc-avatar-row">
+          <div class="mc-avatar" style="background:#059669">SS</div>
+          <div class="mc-name-block">
+            <div class="mc-name">Sophie Surfleet</div>
+            <div class="mc-org">E-Factor NEL</div>
+          </div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-quote">
+            <div class="mc-quote-text">Enterprise isn't just for adults. The best ideas I've seen have come from teenagers with nothing to lose.</div>
+          </div>
+          <div class="mc-stats">
+            <div class="mc-stat"><div class="mc-stat-num">10</div><div class="mc-stat-label">Founders Helped</div></div>
+            <div class="mc-stat"><div class="mc-stat-num">4.7</div><div class="mc-stat-label">⭐ Rating</div></div>
+            </div>
+          <div class="mc-expertise">
+            <span class="mc-tag">🏢 Enterprise</span>
+            <span class="mc-tag">🎓 Education</span>
+            <span class="mc-tag">📍 NEL</span>
+            <span class="mc-tag">🤝 Events</span>
+          </div>
+          <div class="mc-footer">
+            <div>
+              Taking mentees</div>
+              </div>
+            <button class="mc-connect">Request →</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

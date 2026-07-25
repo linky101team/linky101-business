@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Ambassador Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo">
+      <span class="logo-circle">LY</span>LinkY<span class="yellow">101</span>
+    </a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East Lincolnshire..."></div>
+    <div class="topnav-links">
+      <a href="ambassador-dashboard.html" class="active">🏠 <span>Feed</span></a>
+      <a href="ambassador-topics.html">💡 <span>My Topics</span></a>
+      <a href="ambassador-knockbacks.html">💪 <span>Knockbacks</span></a>
+      <a href="ambassador-events.html">📅 <span>Events</span></a>
+      <a href="ambassador-profile.html">👤 <span>Profile</span></a>
+    </div>
+    <div class="role-badge role-badge-ambassador">Ambassador</div>
+  </nav>
+
+  <div class="page-grid">
+
+    <!-- LEFT SIDEBAR -->
+    <aside>
+      <div class="card profile-sidebar">
+        <div class="profile-banner" style="background:linear-gradient(135deg,#ff6b9d,#a78bfa,#4ade80) !important;"></div>
+        <div class="avatar" style="background:var(--navy)">NN</div>
+        <div class="name">Nick N.</div>
+        <div class="role-line">CEO, National Careers Week CIC <span class="badge badge-yellow" style="font-size:11px">🌟 Ambassador</span></div>
+        <div style="margin-top:8px;">
+          <span class="badge badge-yellow">🔥 14-day streak</span>
+        </div>
+        <div class="profile-stats">
+          <div>Inspired <span>12</span></div>
+          <div>Reactions <span>89</span></div>
+          <div>Views <span>34</span></div>
+        </div>
+        <div class="location-badge">📍 North East Lincolnshire</div>
+      </div>
+
+      <div class="card sidebar-nav" style="margin-top:16px">
+        <a href="ambassador-dashboard.html" class="active">🏠 Feed</a>
+        <a href="ambassador-topics.html">💡 My Topics</a>
+        <a href="ambassador-knockbacks.html">💪 Knockbacks</a>
+        <a href="ambassador-events.html">📅 Events</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      <!-- Welcome Banner -->
+      <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#fef3c7,#fce7f3) !important;">
+        <div>
+          <h2>🌟 Welcome back, Nick</h2>
+          <p>Your knockback story has inspired 12 young founders this week</p>
+        </div>
+      </div>
+
+      <!-- Community Feed -->
+      <div class="card">
+        <div class="card-header">🏠 Community Feed</div>
+
+        <div class="post-card" style="border-left-color:#ff6b9d;margin-bottom:14px;">
+          <div class="post-header">
+            <div class="post-avatar" style="background:#ff6b9d;color:white">SM</div>
+            <div class="post-meta">
+              <div class="post-name">Sophie M. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
+              <div class="post-info">Grimsby, NEL · 2h ago</div>
+            </div>
+          </div>
+          <div class="post-body">Just hit 100 customers! 🎉 Any tips on scaling from here? Should I be looking at wholesale or stick with DTC?</div>
+          <div class="post-actions">
+            <button>🔥 24</button>
+            <button>💬 8</button>
+          </div>
+        </div>
+
+        <div class="post-card" style="border-left-color:#a78bfa;margin-bottom:14px;">
+          <div class="post-header">
+            <div class="post-avatar" style="background:#a78bfa;color:white">AK</div>
+            <div class="post-meta">
+              <div class="post-name">Aisha K. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
+              <div class="post-info">NEL · 5h ago</div>
+            </div>
+          </div>
+          <div class="post-body">How do you deal with imposter syndrome when you're 15 and pitching to adults? Asking for a friend (me) 😅</div>
+          <div class="post-actions">
+            <button>🔥 52</button>
+            <button>💬 19</button>
+          </div>
+        </div>
+
+        <div class="post-card" style="border-left-color:#4ade80;margin-bottom:14px;">
+          <div class="post-header">
+            <div class="post-avatar" style="background:#4ade80;color:var(--navy)">JH</div>
+            <div class="post-meta">
+              <div class="post-name">Jake H. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
+              <div class="post-info">Cleethorpes · 1d ago</div>
+            </div>
+          </div>
+          <div class="post-body">My tutoring marketplace just got its first paying customer. Started with a WhatsApp group and a spreadsheet. Keep it simple! 🚀</div>
+          <div class="post-actions">
+            <button>🔥 31</button>
+            <button>💬 11</button>
+          </div>
+        </div>
+
+        <div class="post-card" style="border-left-color:#eab308;margin-bottom:14px;">
+          <div class="post-header">
+            <div class="post-avatar" style="background:#eab308;color:var(--navy)">OW</div>
+            <div class="post-meta">
+              <div class="post-name">Oliver W. <span class="badge badge-sky" style="font-size:10px">🌱 Rising</span></div>
+              <div class="post-info">Humberston · 2d ago</div>
+            </div>
+          </div>
+          <div class="post-body">Just finished my first paid car detail. Customer gave me a 5-star review AND referred me to their neighbour. Word of mouth is real! 🚗✨</div>
+          <div class="post-actions">
+            <button>🔥 18</button>
+            <button>💬 5</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside>
+      <!-- Impact -->
+      <div class="card">
+        <div class="card-header">📊 Your Impact</div>
+        <div class="impact-widget">
+          <div class="impact-num">
+            <div class="num" style="color:#059669;">12</div>
+            <div class="label">Inspired</div>
+          </div>
+          <div class="impact-num">
+            <div class="num" style="color:#db2777;">89</div>
+            <div class="label">Reactions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">⚡ Recent Activity</div>
+        <div class="activity-item">🔥 Sophie M. reacted to your knockback · 2h</div>
+        <div class="activity-item">💬 Aisha K. asked about pitching · 5h</div>
+        <div class="activity-item">🌟 Your story was featured · 1d</div>
+        <div class="activity-item">👁️ 3 new profile views · 2d</div>
+      </div>
+
+      <!-- Streak -->
+      <div class="card streak-widget" style="margin-top:16px;">
+        <div class="card-header">🔥 Your Streak</div>
+        <div class="streak-number" style="color:#f97316;">14</div>
+        <div class="streak-text">day streak — don't break it!</div>
+        <div class="streak-days">
+          <div class="streak-day" style="background:#f97316;color:white;">M</div>
+          <div class="streak-day" style="background:#f97316;color:white;">T</div>
+          <div class="streak-day" style="background:#f97316;color:white;">W</div>
+          <div class="streak-day" style="background:#f97316;color:white;">T</div>
+          <div class="streak-day" style="background:#f97316;color:white;">F</div>
+          <div class="streak-day" style="background:#f97316;color:white;">S</div>
+          <div class="streak-day" style="background:#f97316;color:white;">S</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</body>
+</html>

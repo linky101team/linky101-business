@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Find Your Business Idea</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .quiz-container { max-width:640px; margin:30px auto; padding:0 20px; }
+
+    /* Progress bar */
+    .quiz-progress { height:6px; background:var(--border); border-radius:99px; margin-bottom:24px; overflow:hidden; }
+    .quiz-progress-fill { height:100%; background:var(--yellow); border-radius:99px; transition:width .4s ease; }
+    .quiz-step-text { text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:20px; }
+
+    /* Question card */
+    .quiz-card {
+      background:var(--white); border-radius:20px; padding:32px;
+      box-shadow:0 4px 20px rgba(15,23,42,0.08);
+      animation:fadeIn .4s ease;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+    .quiz-card h2 { font-size:20px; font-weight:800; color:var(--navy); margin-bottom:6px; }
+    .quiz-card .quiz-sub { font-size:13px; color:var(--text-muted); margin-bottom:20px; }
+
+    /* Options */
+    .quiz-options { display:flex; flex-direction:column; gap:10px; }
+    .quiz-option {
+      display:flex; align-items:center; gap:14px;
+      padding:14px 18px; border-radius:14px; border:2px solid var(--border);
+      cursor:pointer; transition:all .2s; background:var(--white);
+    }
+    .quiz-option:hover { border-color:var(--yellow); background:#fffdf5; }
+    .quiz-option.selected { border-color:var(--yellow); background:var(--yellow); }
+    .quiz-option-icon { font-size:24px; flex-shrink:0; }
+    .quiz-option-text { font-size:14px; font-weight:600; color:var(--navy); }
+    .quiz-option-sub { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+    /* Multi-select */
+    .quiz-multi { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .quiz-chip {
+      padding:12px 14px; border-radius:12px; border:2px solid var(--border);
+      text-align:center; cursor:pointer; transition:all .2s;
+      font-size:13px; font-weight:600; color:var(--navy);
+    }
+    .quiz-chip:hover { border-color:var(--yellow); }
+    .quiz-chip.selected { border-color:var(--yellow); background:var(--yellow); }
+
+    /* Navigation */
+    .quiz-nav { display:flex; gap:10px; margin-top:20px; }
+    .quiz-nav button {
+      flex:1; padding:12px; border-radius:var(--radius-pill);
+      font-size:15px; font-weight:700; cursor:pointer; transition:transform .2s;
+    }
+    .quiz-nav button:hover { transform:scale(1.02); }
+    .quiz-next { background:var(--yellow); color:var(--navy); border:none; }
+    .quiz-back { background:transparent; border:2px solid var(--border); color:var(--text-muted); }
+    .quiz-next:disabled { opacity:0.4; cursor:not-allowed; }
+    .quiz-next:disabled:hover { transform:none; }
+
+    /* Results */
+    .result-card {
+      background:var(--white); border-radius:20px; overflow:hidden;
+      box-shadow:0 4px 20px rgba(15,23,42,0.08); margin-bottom:18px;
+    }
+    .result-banner { height:80px; display:flex; align-items:center; justify-content:center; font-size:40px; }
+    .result-body { padding:22px; }
+    .result-number { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+    .result-num {
+      width:28px; height:28px; border-radius:50%; background:var(--yellow); color:var(--navy);
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;
+    }
+    .result-fit { font-size:11px; font-weight:700; color:var(--green); }
+    .result-title { font-size:18px; font-weight:800; color:var(--navy); margin-bottom:8px; }
+    .result-why { font-size:13px; color:var(--text); line-height:1.6; margin-bottom:12px; }
+    .result-step {
+      background:linear-gradient(135deg,#fef3c7,#fce7f3); border-radius:12px;
+      padding:12px 14px; margin-bottom:12px;
+    }
+    .result-step-label { font-size:10px; font-weight:700; color:var(--pink); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+    .result-step-text { font-size:13px; color:var(--navy); font-weight:600; }
+    .result-cost { display:inline-flex; padding:4px 12px; border-radius:99px; background:#d1fae5; color:#059669; font-size:12px; font-weight:700; }
+    .result-cta {
+      display:block; width:100%; padding:12px; text-align:center;
+      background:var(--yellow); color:var(--navy); border-radius:99px;
+      font-weight:700; font-size:14px; margin-top:10px; border:none; cursor:pointer;
+    }
+
+    .results-header { text-align:center; margin-bottom:24px; }
+    .results-header h1 { font-size:24px; font-weight:800; color:var(--navy); }
+    .results-header p { font-size:14px; color:var(--text-muted); margin-top:4px; }
+
+    .share-results {
+      text-align:center; margin-top:20px; padding:20px;
+      background:var(--white); border-radius:16px; box-shadow:0 2px 12px rgba(15,23,42,0.06);
+    }
+
+    @media(max-width:600px) {
+      .quiz-card { padding:22px; }
+      .quiz-card h2 { font-size:18px; }
+      .quiz-multi { grid-template-columns:1fr; }
+      .result-title { font-size:16px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+    </div>
+    <div class="role-badge role-badge-founder">Founder</div>
+  </nav>
+
+  <div class="quiz-container" id="quizContainer"></div>
+
+  <script>
+    const questions = [
+      {
+        q: "What do you enjoy doing in your free time?",
+        sub: "Pick the one that feels most like you",
+        type: "single",
+        options: [
+          { icon:"🎨", text:"Creating things", sub:"Drawing, designing, building, crafting", tags:["creative","maker"] },
+          { icon:"💻", text:"Tech & gaming", sub:"Coding, gaming, social media, apps", tags:["tech","digital"] },
+          { icon:"🏃", text:"Being active", sub:"Sports, fitness, outdoors, adventures", tags:["fitness","active"] },
+          { icon:"📚", text:"Learning & teaching", sub:"Reading, studying, helping others learn", tags:["education","helper"] },
+          { icon:"🛍️", text:"Buying & selling", sub:"Finding deals, reselling, markets", tags:["commerce","hustle"] },
+          { icon:"🍳", text:"Food & cooking", sub:"Baking, cooking, recipes, food content", tags:["food","maker"] },
+        ]
+      },
+      {
+        q: "What are you naturally good at?",
+        sub: "Pick up to 3",
+        type: "multi",
+        max: 3,
+        options: [
+          { text:"🎨 Design & visuals", tags:["creative"] },
+          { text:"✍️ Writing & words", tags:["content"] },
+          { text:"📱 Social media", tags:["digital","content"] },
+          { text:"🗣️ Talking to people", tags:["social","sales"] },
+          { text:"🔧 Fixing & building", tags:["maker","tech"] },
+          { text:"🧮 Numbers & maths", tags:["finance","tech"] },
+          { text:"📸 Photography & video", tags:["creative","content"] },
+          { text:"🎮 Gaming & streaming", tags:["digital","content"] },
+        ]
+      },
+      {
+        q: "How much money do you have to start?",
+        sub: "Be honest — there's no wrong answer",
+        type: "single",
+        options: [
+          { icon:"🆓", text:"£0 — literally nothing", sub:"I need a free start", tags:["zero-cost"] },
+          { icon:"🪙", text:"Under £50", sub:"I've got a bit saved up", tags:["low-cost"] },
+          { icon:"💷", text:"£50–£200", sub:"Some savings or birthday money", tags:["med-cost"] },
+          { icon:"💰", text:"£200+", sub:"I've been saving for this", tags:["funded"] },
+        ]
+      },
+      {
+        q: "What kind of work do you want to do?",
+        sub: "Pick what excites you most",
+        type: "single",
+        options: [
+          { icon:"🏠", text:"Work from home / online", sub:"Laptop, phone, pyjamas", tags:["online","digital"] },
+          { icon:"🤝", text:"Work with people face-to-face", sub:"Customers, events, in-person", tags:["social","local"] },
+          { icon:"🔨", text:"Make things with my hands", sub:"Products, crafts, physical stuff", tags:["maker","product"] },
+          { icon:"📱", text:"Create content", sub:"Videos, posts, blogs, podcasts", tags:["content","digital"] },
+        ]
+      },
+      {
+        q: "What problem would you love to solve?",
+        sub: "What gets you fired up?",
+        type: "single",
+        options: [
+          { icon:"♻️", text:"The planet & sustainability", sub:"Waste, fast fashion, environment", tags:["sustainability"] },
+          { icon:"🧠", text:"Mental health & wellbeing", sub:"Stress, loneliness, self-care", tags:["wellbeing"] },
+          { icon:"📚", text:"Education & learning", sub:"Making learning fun or accessible", tags:["education"] },
+          { icon:"💼", text:"Money & careers for young people", sub:"Jobs, finance, opportunities", tags:["careers","finance"] },
+          { icon:"🎮", text:"Entertainment & fun", sub:"Games, events, experiences", tags:["entertainment"] },
+          { icon:"🐾", text:"Animals & nature", sub:"Pets, wildlife, outdoors", tags:["animals","nature"] },
+        ]
+      },
+    ];
+
+    // Business ideas database
+    const businessIdeas = [
+      { title:"Social media management for local businesses", emoji:"📱", gradient:"linear-gradient(135deg,#ff6b9d,#a78bfa)", tags:["digital","content","social","zero-cost","low-cost"], why:"You understand social media better than most adults. Local businesses in NEL desperately need help with their Instagram and TikTok but don't know where to start. You do.", step:"DM 5 local businesses this week offering to manage their Instagram for a month free. Show them what you can do. After that, charge £50-£100/month per client.", cost:"Start for £0" },
+      { title:"Custom graphic design service", emoji:"🎨", gradient:"linear-gradient(135deg,#ec4899,#f43f5e)", tags:["creative","digital","online","zero-cost","low-cost"], why:"You've got an eye for design and you can use tools like Canva or Figma. Small businesses need logos, social media templates, menus, and posters — and they'll pay a teenager who can actually make things look good.", step:"Design 3 sample logos and post them on Instagram. Tag local businesses and offer your first design free. Build a portfolio, then charge £20-£50 per design.", cost:"Start for £0" },
+      { title:"Tutoring younger students", emoji:"📚", gradient:"linear-gradient(135deg,#38bdf8,#6366f1)", tags:["education","helper","social","local","zero-cost"], why:"You're good at explaining things and you remember what it's like to struggle with a subject. Parents will pay £15-£25/hour for someone patient who connects with their kid.", step:"Tell 3 parents you know that you're available for tutoring. Start with one student, get a testimonial, then put up flyers at local primary schools.", cost:"Start for £0" },
+      { title:"Reselling and flipping", emoji:"🛍️", gradient:"linear-gradient(135deg,#f97316,#eab308)", tags:["commerce","hustle","low-cost","med-cost"], why:"You've got an eye for a deal and you know what people want. Car boot sales, charity shops, and Facebook Marketplace are goldmines if you know what to look for.", step:"Go to a car boot sale this weekend with £20. Buy 3 items you know are worth more online. List them on eBay or Vinted. Reinvest the profit.", cost:"Start for £20" },
+      { title:"Content creator / YouTuber", emoji:"🎥", gradient:"linear-gradient(135deg,#dc2626,#f43f5e)", tags:["content","digital","entertainment","zero-cost"], why:"You've got something to say and you know how to hold attention. The creator economy is booming and you already have the most important tool — your phone.", step:"Film one video this week on your phone. No editing, no fancy equipment. Post it. See what happens. The first one is always the hardest.", cost:"Start for £0" },
+      { title:"Pet sitting & dog walking", emoji:"🐾", gradient:"linear-gradient(135deg,#4ade80,#22d3ee)", tags:["animals","nature","active","local","social","zero-cost"], why:"You love animals and you're reliable. People in your area need someone to walk their dog while they're at work or look after their pets when they go on holiday.", step:"Post on your local Facebook group and Nextdoor: 'Responsible [age]-year-old offering dog walking and pet sitting in [area]. References available.' Start at £8-£10 per walk.", cost:"Start for £0" },
+      { title:"Sustainable fashion brand", emoji:"🧵", gradient:"linear-gradient(135deg,#14b8a6,#4ade80)", tags:["creative","sustainability","maker","product","low-cost","med-cost"], why:"You care about the planet and you've got style. Fast fashion is a problem your generation understands — and you can be part of the solution with upcycled, customised, or handmade clothing.", step:"Upcycle 5 pieces from charity shop finds this weekend. Style them, photograph them on your phone, and list them on Depop or Vinted.", cost:"Start for £15" },
+      { title:"Baking & treats business", emoji:"🧁", gradient:"linear-gradient(135deg,#f97316,#ec4899)", tags:["food","maker","local","social","low-cost"], why:"People already love what you make. Custom cakes, brownies, cookies — there's always demand, especially for birthdays, events, and school bake sales.", step:"Bake a batch of your best product. Take good photos. Post on Instagram with local hashtags. Offer delivery within 5 miles. Start with friends and family orders.", cost:"Start for £10" },
+      { title:"Car detailing / valeting", emoji:"🚗", gradient:"linear-gradient(135deg,#38bdf8,#0ea5e9)", tags:["active","maker","local","social","low-cost","med-cost"], why:"You don't mind getting your hands dirty and you take pride in doing a good job. Car owners want their cars looking fresh but don't want to do it themselves.", step:"Detail your parents' car perfectly. Take before/after photos. Post on local Facebook groups: 'Mobile car detailing in [area] — £15 wash, £30 full detail.' Do 3 cars for free to build reviews.", cost:"Start for £20" },
+      { title:"No-code app or website builder", emoji:"💻", gradient:"linear-gradient(135deg,#6366f1,#8b5cf6)", tags:["tech","digital","online","zero-cost","low-cost"], why:"You understand technology and you can figure out tools quickly. Businesses need websites and simple apps but can't afford proper developers. No-code tools like Wix, Carrd, and Glide let you build for them.", step:"Build 3 sample websites using a free no-code tool. Show them to local businesses and offer to build theirs for £100-£300. One website a month = £100-£300/month.", cost:"Start for £0" },
+      { title:"Fitness coaching for teens", emoji:"💪", gradient:"linear-gradient(135deg,#4ade80,#059669)", tags:["fitness","active","content","social","zero-cost"], why:"You're into fitness and you know how to motivate people. Other teenagers want to get fit but don't know where to start — and they'd rather learn from someone their own age than a random PT.", step:"Start a fitness Instagram or TikTok. Post 3 workout videos this week. Offer free 1:1 plans to your first 5 followers. Once you've got results to show, charge £5-£10/week for personalised plans.", cost:"Start for £0" },
+      { title:"Photography service", emoji:"📸", gradient:"linear-gradient(135deg,#a78bfa,#ec4899)", tags:["creative","content","social","local","zero-cost","low-cost"], why:"You've got a good eye and a decent phone camera. Local businesses, events, and families all need photos — and most can't afford a professional photographer.", step:"Do 2 free photo shoots this weekend — one product shoot for a local business, one portrait for a friend. Post the results. Start charging £30-£75 per shoot.", cost:"Start for £0" },
+    ];
+
+    let currentStep = 0;
+    let answers = [];
+
+    function render() {
+      const container = document.getElementById('quizContainer');
+
+      if (currentStep >= questions.length) {
+        showResults();
+        return;
+      }
+
+      const q = questions[currentStep];
+      const progress = ((currentStep) / questions.length) * 100;
+
+      let optionsHTML = '';
+      if (q.type === 'single') {
+        optionsHTML = `<div class="quiz-options">${q.options.map((o, i) => `
+          <div class="quiz-option" onclick="selectSingle(this, ${i})">
+            <div class="quiz-option-icon">${o.icon}</div>
+            <div><div class="quiz-option-text">${o.text}</div>${o.sub ? `<div class="quiz-option-sub">${o.sub}</div>` : ''}</div>
+          </div>
+        `).join('')}</div>`;
+      } else {
+        optionsHTML = `<div class="quiz-multi">${q.options.map((o, i) => `
+          <div class="quiz-chip" onclick="selectMulti(this, ${i})">${o.text}</div>
+        `).join('')}</div>`;
+      }
+
+      container.innerHTML = `
+        <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${progress}%"></div></div>
+        <div class="quiz-step-text">Question ${currentStep + 1} of ${questions.length}</div>
+        <div class="quiz-card">
+          <h2>${q.q}</h2>
+          <p class="quiz-sub">${q.sub}</p>
+          ${optionsHTML}
+          <div class="quiz-nav">
+            ${currentStep > 0 ? '<button class="quiz-back" onclick="prevStep()">← Back</button>' : ''}
+            <button class="quiz-next" id="nextBtn" onclick="nextStep()" disabled>Next →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    let selectedSingle = -1;
+    let selectedMulti = [];
+
+    function selectSingle(el, idx) {
+      document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedSingle = idx;
+      document.getElementById('nextBtn').disabled = false;
+    }
+
+    function selectMulti(el, idx) {
+      const q = questions[currentStep];
+      el.classList.toggle('selected');
+      selectedMulti = [];
+      document.querySelectorAll('.quiz-chip.selected').forEach(c => {
+        selectedMulti.push(parseInt(c.getAttribute('onclick').match(/\d+/)[0]));
+      });
+      document.getElementById('nextBtn').disabled = selectedMulti.length === 0;
+    }
+
+    function nextStep() {
+      const q = questions[currentStep];
+      if (q.type === 'single') {
+        answers.push({ step: currentStep, tags: q.options[selectedSingle].tags });
+      } else {
+        let tags = [];
+        selectedMulti.forEach(i => tags.push(...q.options[i].tags));
+        answers.push({ step: currentStep, tags: tags });
+      }
+      selectedSingle = -1;
+      selectedMulti = [];
+      currentStep++;
+      render();
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        answers.pop();
+        render();
+      }
+    }
+
+    function showResults() {
+      // Collect all tags from answers
+      const allTags = answers.flatMap(a => a.tags);
+      const tagCount = {};
+      allTags.forEach(t => tagCount[t] = (tagCount[t] || 0) + 1);
+
+      // Score each business idea
+      const scored = businessIdeas.map(idea => {
+        let score = 0;
+        idea.tags.forEach(t => { if (tagCount[t]) score += tagCount[t]; });
+        return { ...idea, score };
+      });
+
+      // Sort by score and take top 3
+      scored.sort((a, b) => b.score - a.score);
+      const top3 = scored.slice(0, 3);
+
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = `
+        <div class="quiz-progress"><div class="quiz-progress-fill" style="width:100%"></div></div>
+        <div class="results-header">
+          <div style="font-size:48px;margin-bottom:10px;">🎯</div>
+          <h1>Your Business Ideas</h1>
+          <p>Based on your answers, here are the 3 best businesses you could start right now</p>
+        </div>
+        ${top3.map((idea, i) => `
+          <div class="result-card">
+            <div class="result-banner" style="background:${idea.gradient}">${idea.emoji}</div>
+            <div class="result-body">
+              <div class="result-number">
+                <div class="result-num">${i + 1}</div>
+                <span class="result-fit">✓ Matches your profile</span>
+              </div>
+              <div class="result-title">${idea.title}</div>
+              <div class="result-why"><strong>Why it fits you.</strong> ${idea.why}</div>
+              <div class="result-step">
+                <div class="result-step-label">Your first step this week</div>
+                <div class="result-step-text">${idea.step}</div>
+              </div>
+              <span class="result-cost">${idea.cost}</span>
+            </div>
+          </div>
+        `).join('')}
+
+        <div class="share-results">
+          <p style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">Found an idea you love?</p>
+          <a href="feed.html" class="form-btn form-btn-primary" style="display:block;max-width:400px;margin:0 auto;text-align:center;text-decoration:none;padding:14px;">Share it on LinkY101 →</a>
+          <button onclick="currentStep=0;answers=[];render();" class="form-btn form-btn-outline" style="max-width:400px;margin:10px auto;display:block;">🔄 Retake Quiz</button>
+        </div>
+      `;
+      window.scrollTo(0, 0);
+    }
+
+    render();
+  </script>
+</body>
+</html>

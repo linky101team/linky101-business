@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — School Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo">
+      <span class="logo-circle">LY</span>LinkY<span class="yellow">101</span>
+    </a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East Lincolnshire..."></div>
+    <div class="topnav-links">
+      <a href="schools.html" class="active">📊 <span>Dashboard</span></a>
+      <a href="school-students.html">🎒 <span>Students</span></a>
+      <a href="school-opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="school-ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="school-safeguarding.html">🛡️ <span>Safeguarding</span></a>
+      <a href="school-settings.html">⚙️ <span>Settings</span></a>
+    </div>
+    <div class="role-badge role-badge-school">HA</div>
+  </nav>
+
+  <div class="page-grid">
+
+    <!-- LEFT SIDEBAR -->
+    <aside>
+      <div class="card profile-sidebar">
+        <div class="profile-banner banner-school"></div>
+        <div class="avatar" style="background:var(--yellow);color:var(--navy)">HA</div>
+        <div class="name">Healing Academy</div>
+        <div class="role-line">Secondary School · Grimsby <span class="badge badge-yellow" style="font-size:11px">🏫 School</span></div>
+        <div class="profile-stats">
+          <div>Students <span>8</span></div>
+          <div>Active <span>3</span></div>
+          <div>Milestones <span>5</span></div>
+        </div>
+        <div class="location-badge">📍 North East Lincolnshire</div>
+      </div>
+
+      <div class="card sidebar-nav" style="margin-top:16px">
+        <a href="schools.html" class="active">📊 Dashboard</a>
+        <a href="school-students.html">🎒 Students</a>
+        <a href="school-opportunities.html">💼 Opportunities</a>
+        <a href="school-ambassadors.html">🌟 Ambassadors</a>
+        <a href="school-safeguarding.html">🛡️ Safeguarding</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      <!-- Welcome Banner -->
+      <div class="hero-banner banner-school" style="margin-bottom:20px;">
+        <div>
+          <h2>🏫 Welcome, Healing Academy</h2>
+          <p>3 of your students were active on LinkY101 this week</p>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+        <div class="stat-box stat-box-pink">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Student Founders</div>
+        </div>
+        <div class="stat-box stat-box-green">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Active This Week</div>
+        </div>
+        <div class="stat-box stat-box-yellow">
+          <div class="stat-num">5</div>
+          <div class="stat-label">Milestones Hit</div>
+        </div>
+        <div class="stat-box stat-box-sky">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Mentors Connected</div>
+        </div>
+      </div>
+
+      <!-- Recent Milestones -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">🏆 Recent Milestones</div>
+        <div class="activity-item" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>💰 <strong>Sophie M.</strong> hit first 100 customers</div>
+          <span style="font-size:12px;color:var(--text-muted);">2h ago</span>
+        </div>
+        <div class="activity-item" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>💡 <strong>Jake H.</strong> posted first idea on Dream Wall</div>
+          <span style="font-size:12px;color:var(--text-muted);">1d ago</span>
+        </div>
+        <div class="activity-item" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>🤝 <strong>Helena Y.</strong> connected with a mentor</div>
+          <span style="font-size:12px;color:var(--text-muted);">2d ago</span>
+        </div>
+        <div class="activity-item" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>🚀 <strong>Aisha K.</strong> launched her tutoring service</div>
+          <span style="font-size:12px;color:var(--text-muted);">3d ago</span>
+        </div>
+        <div class="activity-item" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>🏆 <strong>Oliver W.</strong> got his first 5-star review</div>
+          <span style="font-size:12px;color:var(--text-muted);">4d ago</span>
+        </div>
+      </div>
+
+      <!-- NEL Schools Network -->
+      <div class="card">
+        <div class="card-header">📍 NEL Schools on LinkY101</div>
+        <div class="school-grid">
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Healing Academy</div><div class="s-loc">📍 Grimsby</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Humberston Academy</div><div class="s-loc">📍 Humberston</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Toll Bar Academy</div><div class="s-loc">📍 New Waltham</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Caistor Grammar</div><div class="s-loc">📍 Caistor</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Caistor Yarborough</div><div class="s-loc">📍 Caistor</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">St James' School</div><div class="s-loc">📍 Grimsby</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Beacon Academy</div><div class="s-loc">📍 Cleethorpes</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">The Academy Grimsby</div><div class="s-loc">📍 Grimsby</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Cleethorpes Academy</div><div class="s-loc">📍 Cleethorpes</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Somercotes Academy</div><div class="s-loc">📍 North Somercotes</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Oasis Immingham</div><div class="s-loc">📍 Immingham</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Oasis Wintringham</div><div class="s-loc">📍 Grimsby</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Baysgarth School</div><div class="s-loc">📍 Barton</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">The Vale Academy</div><div class="s-loc">📍 Brigg</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">John Whitgift</div><div class="s-loc">📍 Grimsby</div></div>
+          </div>
+          <div class="school-card">
+            <div class="school-icon">🏫</div>
+            <div><div class="s-name">Louth Academy</div><div class="s-loc">📍 Louth</div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside>
+      <!-- School Stats -->
+      <div class="card">
+        <div class="card-header">📊 School Stats</div>
+        <div class="impact-widget" style="background:#fef3c7;">
+          <div class="impact-num">
+            <div class="num" style="color:#d97706;">8</div>
+            <div class="label">Students</div>
+          </div>
+          <div class="impact-num">
+            <div class="num" style="color:#059669;">3</div>
+            <div class="label">Active</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">🔗 Quick Actions</div>
+        <a href="#" style="display:block;text-align:center;padding:10px 20px;background:var(--yellow);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;margin-bottom:10px;">
+          + Invite a Student
+        </a>
+        <a href="#" style="display:block;text-align:center;padding:10px 20px;border:2px solid var(--navy);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;">
+          👩‍🏫 Share with Staff
+        </a>
+      </div>
+    </aside>
+
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Discover</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .view-toggle{display:flex;gap:0;border-radius:var(--radius-pill);overflow:hidden;border:2px solid var(--navy);width:fit-content;margin:0 auto 20px}
+    .view-toggle button{padding:10px 28px;border:none;font-size:14px;font-weight:700;background:var(--white);color:var(--navy);cursor:pointer;transition:all .2s}
+    .view-toggle button.active{background:var(--navy);color:var(--white)}
+    .swipe-container{max-width:100%;margin:0 auto;position:relative}
+    .swipe-card-stack{position:relative;width:100%;min-height:500px}
+    .swipe-card{position:absolute;top:0;left:0;width:100%;background:var(--white);border-radius:24px;box-shadow:0 8px 30px rgba(15,23,42,.12);overflow:hidden;cursor:grab;user-select:none;will-change:transform;display:flex;flex-direction:column}
+    .swipe-card.animate{transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
+    .swipe-card.dragging{cursor:grabbing}
+    .swipe-card.gone-left{transform:translateX(-120vw) rotate(-30deg)!important;opacity:0;pointer-events:none}
+    .swipe-card.gone-right{transform:translateX(120vw) rotate(30deg)!important;opacity:0;pointer-events:none}
+    .swipe-card.behind{visibility:hidden}
+    .sc-banner{height:90px;position:relative;display:flex;align-items:flex-end;padding:0 20px}
+    .sc-banner-bg{position:absolute;inset:0}
+    .sc-active-badge{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:99px;font-size:10px;font-weight:700;display:flex;align-items:center;gap:4px;z-index:2}
+    .sc-active-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .sc-avatar-wrap{position:relative;z-index:2;margin-bottom:-30px}
+    .sc-avatar{width:60px;height:60px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+    .sc-body{padding:38px 18px 18px;flex:1;display:flex;flex-direction:column}
+    .sc-name{font-size:18px;font-weight:800;color:var(--navy)}
+    .sc-role-row{display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+    .sc-bio{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:10px}
+    .sc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+    .sc-tag{padding:3px 8px;border-radius:99px;font-size:10px;font-weight:600;background:var(--bg);color:var(--navy)}
+    .sc-idea-box{background:linear-gradient(135deg,#fef3c7,#fce7f3);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+    .sc-idea-label{font-size:10px;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+    .sc-idea-text{font-size:12px;color:var(--navy);font-weight:600}
+    .sc-footer{display:flex;align-items:center;gap:10px;margin-top:auto}
+    .sc-location{font-size:11px;font-weight:700;color:var(--text-muted)}
+    .sc-mutuals{font-size:10px;color:var(--text-muted);margin-left:auto}
+    .sc-compat{margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9}
+    .sc-compat-row{display:flex;align-items:center;gap:8px}
+    .sc-compat-label{font-size:10px;font-weight:700;color:var(--text-muted)}
+    .sc-compat-track{flex:1;height:6px;background:#f1f5f9;border-radius:99px;overflow:hidden}
+    .sc-compat-fill{height:100%;border-radius:99px}
+    .sc-compat-score{font-size:13px;font-weight:800}
+    .swipe-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;pointer-events:none;z-index:10;border-radius:24px}
+    .swipe-overlay-left{background:rgba(220,38,38,.15)}
+    .swipe-overlay-right{background:rgba(5,150,105,.15)}
+    .swipe-overlay .overlay-text{font-size:32px;font-weight:900;letter-spacing:3px;padding:10px 28px;border-radius:14px;border:4px solid}
+    .swipe-overlay-left .overlay-text{color:#dc2626;border-color:#dc2626;transform:rotate(-15deg)}
+    .swipe-overlay-right .overlay-text{color:#059669;border-color:#059669;transform:rotate(15deg)}
+    .swipe-actions{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:16px}
+    .swipe-btn{width:56px;height:56px;border-radius:50%;border:3px solid;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;background:var(--white);transition:transform .2s,box-shadow .2s}
+    .swipe-btn:hover{transform:scale(1.12);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+    .swipe-btn:active{transform:scale(.95)}
+    .btn-skip{border-color:#dc2626;color:#dc2626}
+    .btn-connect{border-color:#059669;color:#059669;width:66px;height:66px;font-size:28px}
+    .btn-super{border-color:#d97706;color:#d97706;position:relative}
+    .btn-super .super-count{position:absolute;top:-5px;right:-5px;background:var(--yellow);color:var(--navy);font-size:9px;font-weight:800;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+    .btn-rewind{border-color:#38bdf8;color:#38bdf8;width:42px;height:42px;font-size:16px}
+    .swipe-counter{text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px}
+    .super-modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);z-index:200;align-items:center;justify-content:center}
+    .super-modal-overlay.show{display:flex}
+    .super-modal{background:#fff;border-radius:20px;padding:28px;max-width:400px;width:90%;border:3px solid var(--yellow);box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}
+    .super-modal h3{font-size:20px;margin-bottom:6px}
+    .super-modal p{font-size:13px;color:var(--text-muted);margin-bottom:14px}
+    .super-modal textarea{width:100%;border:2px solid var(--border);border-radius:12px;padding:10px 14px;font-size:14px;min-height:80px;resize:none;outline:none;font-family:inherit}
+    .super-modal textarea:focus{border-color:var(--yellow)}
+    .super-modal-btns{display:flex;gap:10px;margin-top:14px}
+    .super-modal-btns button{flex:1;padding:10px;border-radius:var(--radius-pill);font-weight:700;font-size:14px;cursor:pointer}
+    .super-send{background:var(--yellow);color:var(--navy);border:none}
+    .super-cancel{background:var(--white);color:var(--text-muted);border:2px solid var(--border)}
+    #browse-view{display:none}
+    @media(max-width:600px){.sc-banner{height:70px}.sc-avatar{width:50px;height:50px;font-size:18px}.sc-body{padding:32px 14px 14px}.sc-name{font-size:16px}.swipe-btn{width:46px;height:46px;font-size:18px}.btn-connect{width:56px;height:56px;font-size:24px}.swipe-overlay .overlay-text{font-size:22px;padding:8px 18px}}
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html" class="active">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+    </div>
+    <button class="bell-btn" onclick="toggleNotifs()" title="Notifications">🔔<span class="bell-dot"></span></button>
+    <div class="role-badge role-badge-founder">Founder</div>
+  </nav>
+
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-header">🔔 Notifications<span class="mark-read" onclick="markAllRead()">Mark all read</span></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#ff6b9d">MP</div><div><div class="notif-text"><strong>Mia Patel</strong> reacted 🔥 to your post</div><div class="notif-time">2m ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#4ade80">JH</div><div><div class="notif-text"><strong>Jake Harrison</strong> sent a connection request</div><div class="notif-time">1h ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:var(--navy)">NN</div><div><div class="notif-text"><strong>Nick Newman</strong> commented on your idea</div><div class="notif-time">3h ago</div></div></div>
+  </div>
+
+  <div class="page-grid">
+    <!-- LEFT SIDEBAR -->
+    <aside>
+      <div class="card profile-sidebar">
+        <div class="profile-banner"></div>
+        <div class="avatar" style="background:var(--navy)">YF</div>
+        <div class="name">Young Founder</div>
+        <div class="role-line">CEO · LinkY101 <span class="badge badge-navy" style="font-size:11px">⚡ Builder</span></div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <span class="badge badge-yellow">🔥 14-day streak</span>
+        </div>
+        <div class="profile-stats">
+          <div>Connections <span>3</span></div>
+          <div>Profile views <span>12</span></div>
+        </div>
+        <div class="location-badge">📍 North East Lincolnshire</div>
+      </div>
+      <div class="card sidebar-nav" style="margin-top:16px">
+        <a href="feed.html">🏠 Feed</a>
+        <a href="discover.html" class="active">👥 Discover</a>
+        <a href="ambassadors.html">🌟 Ambassadors</a>
+        <a href="learn.html">📚 Learn</a>
+        <a href="podcasts.html">🎙️ Podcasts</a>
+        <a href="opportunities.html">💼 Opportunities</a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+      <div class="hero-banner" style="margin-bottom:16px">
+        <div>
+          <h2>👥 Discover Young Entrepreneurs</h2>
+          <p>Swipe to connect with founders across North East Lincolnshire</p>
+        </div>
+      </div>
+
+      <div class="view-toggle">
+        <button class="active" onclick="switchView('swipe',this)">👆 Swipe</button>
+        <button onclick="switchView('browse',this)">📋 Browse</button>
+      </div>
+
+      <div id="swipe-view">
+        <div class="swipe-container">
+          <div class="swipe-card-stack" id="cardStack"></div>
+        </div>
+        <div class="swipe-actions">
+          <button class="swipe-btn btn-rewind" onclick="rewind()">↩</button>
+          <button class="swipe-btn btn-skip" onclick="btnSwipe('left')">✕</button>
+          <button class="swipe-btn btn-super" onclick="openSuperConnect()">⭐<span class="super-count" id="superCount">1</span></button>
+          <button class="swipe-btn btn-connect" onclick="btnSwipe('right')">✓</button>
+        </div>
+        <div class="swipe-counter" id="swipeCounter"></div>
+      </div>
+
+      <div id="browse-view">
+        <div class="filter-pills">
+          <button class="pill active">🔥 All</button>
+          <button class="pill">🚀 Founders</button>
+          
+          <button class="pill">📍 Grimsby</button>
+          <button class="pill">📍 Cleethorpes</button>
+        </div>
+        <div class="people-grid" id="browseGrid"></div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside>
+      <div class="card" style="padding:18px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#4ade80,#059669);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎙️</div>
+          <div><div style="font-size:14px;font-weight:800;color:var(--navy)">In The Business</div><div style="font-size:11px;color:var(--text-muted)">Harrison Turner & Tom Mumford</div></div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding:8px 0"><div style="font-size:13px;font-weight:700;color:var(--navy)">🎧 Ep 12: How I Made My First £1,000</div><div style="font-size:11px;color:var(--text-muted)">45 min · 234 listens</div></div>
+        <div style="border-top:1px solid var(--border);padding:8px 0"><div style="font-size:13px;font-weight:700;color:var(--navy)">🎧 Ep 11: School vs Business</div><div style="font-size:11px;color:var(--text-muted)">38 min · 189 listens</div></div>
+        <a href="podcasts.html" style="display:block;text-align:center;padding:8px 16px;background:var(--yellow);color:var(--navy);border-radius:99px;font-weight:700;font-size:13px;margin-top:10px">🎙️ All Episodes →</a>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-header">🔥 Trending</div>
+        <div style="font-size:13px">
+          <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>#SustainableFashion</strong><div style="color:var(--text-muted);font-size:11px">18 reactions</div></div>
+          <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>#JumpBikeRevival</strong><div style="color:var(--text-muted);font-size:11px">24 reactions</div></div>
+          <div style="padding:6px 0"><strong>#FirstCustomer</strong><div style="color:var(--text-muted);font-size:11px">15 reactions</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-header">📊 NEL Community</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="text-align:center;background:var(--bg);padding:10px;border-radius:10px"><div style="font-size:22px;font-weight:800;color:var(--navy)">47</div><div style="font-size:10px;color:var(--text-muted)">Founders</div></div>
+          <div style="text-align:center;background:var(--bg);padding:10px;border-radius:10px"><div style="font-size:22px;font-weight:800;color:var(--navy)">12</div><div style="font-size:10px;color:var(--text-muted)">Mentors</div></div>
+          <div style="text-align:center;background:var(--bg);padding:10px;border-radius:10px"><div style="font-size:22px;font-weight:800;color:var(--navy)">8</div><div style="font-size:10px;color:var(--text-muted)">Ambassadors</div></div>
+          <div style="text-align:center;background:var(--bg);padding:10px;border-radius:10px"><div style="font-size:22px;font-weight:800;color:var(--navy)">16</div><div style="font-size:10px;color:var(--text-muted)">Schools</div></div>
+        </div>
+      </div>
+      <a href="quiz.html" class="card" style="margin-top:16px;display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#fef3c7,#fce7f3);">
+        <div style="font-size:32px;margin-bottom:6px">🎯</div>
+        <div style="font-size:14px;font-weight:800;color:var(--navy)">Find Your Business Idea</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Take the 2-minute quiz →</div>
+      </a>
+    </aside>
+  </div>
+
+  <div class="super-modal-overlay" id="superModal">
+    <div class="super-modal">
+      <div style="font-size:40px;margin-bottom:6px">⭐</div>
+      <h3>Super Connect</h3>
+      <p>Goes straight to the top of their inbox. 1 per day — make it count!</p>
+      <div id="superTarget" style="font-weight:700;font-size:16px;margin-bottom:12px;color:var(--navy)"></div>
+      <textarea id="superMessage" placeholder="Why do you want to connect? (optional)"></textarea>
+      <div class="super-modal-btns">
+        <button class="super-cancel" onclick="closeSuperConnect()">Cancel</button>
+        <button class="super-send" onclick="sendSuperConnect()">⭐ Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show')}
+    function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none'}
+    document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show')});
+
+    const people=[
+      {initials:'JH',name:'Jake Harrison',color:'#4ade80',textColor:'var(--navy)',gradient:'linear-gradient(135deg,#4ade80,#22d3ee)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'Restoring classic dirt jump bikes from the 90s & 2000s. Building Jump Bike Revival from my garage 🚲',location:'NEL',school:'Healing Academy',idea:'Volume vs premium builds — which scales better?',tags:['🚲 Bikes','🔧 Restoration','📦 E-commerce'],compat:87,mutuals:2,active:'Active today'},
+      {initials:'MP',name:'Mia Patel',color:'#ff6b9d',textColor:'white',gradient:'linear-gradient(135deg,#ff6b9d,#a78bfa)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'Sustainable fashion for teens — upcycled denim, vintage tees. Launching on Instagram first 🧵✨',location:'Cleethorpes',school:'Beacon Academy',idea:'A sustainable fashion brand for our generation',tags:['🧵 Fashion','♻️ Sustainability','📱 Instagram'],compat:92,mutuals:3,active:'Active 1h ago'},
+      {initials:'ET',name:'Ethan Thomas',color:'#38bdf8',textColor:'white',gradient:'linear-gradient(135deg,#38bdf8,#6366f1)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'Building an Indeed for under 18s. Got the plan, need a tech co-founder 💻',location:'Grimsby',school:'The Academy Grimsby',idea:'Matching students with local part-time jobs',tags:['💻 Tech','📱 Apps','💼 Jobs'],compat:78,mutuals:1,active:'Active today'},
+      {initials:'SJ',name:'Sophie Jones',color:'#a78bfa',textColor:'white',gradient:'linear-gradient(135deg,#a78bfa,#ec4899)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'Custom cakes, cupcakes and treats. Everyone says sell them — so here I am! 🎂',location:'Immingham',school:'Oasis Immingham',idea:'Online cake ordering business',tags:['🎂 Baking','🍰 Food','📸 Instagram'],compat:85,mutuals:1,active:'Active 3h ago'},
+      {initials:'OW',name:'Oliver Wright',color:'#f97316',textColor:'white',gradient:'linear-gradient(135deg,#f97316,#eab308)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'Mobile car detailing. Started with a bucket, now 3 regulars and growing 🚗✨',location:'Humberston',school:'Humberston Academy',idea:'Premium mobile valeting service',tags:['🚗 Detailing','💧 Mobile','⭐ Reviews'],compat:71,mutuals:0,active:'Active yesterday'},
+      {initials:'IA',name:'Isla Atkinson',color:'#ec4899',textColor:'white',gradient:'linear-gradient(135deg,#ec4899,#f43f5e)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'Freelance graphic designer — 12 logos this term. Branding for small businesses 🎨',location:'Grimsby',school:'Healing Academy',idea:'Go-to teen designer for NEL businesses',tags:['🎨 Design','💻 Freelance','✏️ Branding'],compat:88,mutuals:2,active:'Active today'},
+      {initials:'LR',name:'Liam Roberts',color:'#14b8a6',textColor:'white',gradient:'linear-gradient(135deg,#14b8a6,#0ea5e9)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'Day 47 of daily coding. Python & JS. Building my first SaaS by Year 11 🐍',location:'Caistor',school:'Caistor Grammar',idea:'My first SaaS product',tags:['🐍 Python','💻 Coding','🌐 SaaS'],compat:76,mutuals:0,active:'Active 2d ago'},
+      {initials:'AB',name:'Amara Begum',color:'#eab308',textColor:'var(--navy)',gradient:'linear-gradient(135deg,#eab308,#f97316)',role:'Founder',roleClass:'badge-green',roleEmoji:'🚀',bio:'GCSE tutoring — 8 clients, £340 revenue. Aiming for £1k before 16 📚',location:'Healing',school:'Healing Academy',idea:'Scaling tutoring to an online platform',tags:['📚 Tutoring','🧮 Maths','💰 Revenue'],compat:83,mutuals:3,active:'Active today'}
+    ];
+
+    let currentIndex=0,superConnectsLeft=1;
+    let startX=0,startY=0,currentX=0,isDragging=false,directionLocked=false,isHorizontal=false;
+
+    function getCompatColor(s){return s>=85?'#059669':s>=70?'#d97706':'#dc2626'}
+    function getCompatEmoji(s){return s>=85?'🔥':s>=70?'👍':'🤔'}
+
+    function renderCards(){
+      const stack=document.getElementById('cardStack');stack.innerHTML='';
+      if(currentIndex>=people.length){stack.innerHTML='<div style="text-align:center;padding:60px 20px"><div style="font-size:48px;margin-bottom:14px">🎉</div><h3 style="font-size:20px;margin-bottom:8px">You\'ve seen everyone!</h3><p style="color:var(--text-muted);margin-bottom:18px">Check back soon</p><button onclick="currentIndex=0;renderCards()" class="post-btn" style="display:inline-block;width:auto">🔄 Start Over</button></div>';updateCounter();return}
+      for(let i=Math.min(currentIndex+1,people.length-1);i>=currentIndex;i--){
+        const p=people[i],isCurrent=i===currentIndex,card=document.createElement('div');
+        card.className='swipe-card'+(isCurrent?'':' behind');card.style.zIndex=isCurrent?10:5;card.dataset.index=i;
+        card.innerHTML=`<div class="swipe-overlay swipe-overlay-left"><div class="overlay-text">SKIP ✕</div></div><div class="swipe-overlay swipe-overlay-right"><div class="overlay-text">CONNECT ✓</div></div><div class="sc-banner"><div class="sc-banner-bg" style="background:${p.gradient}"></div><div class="sc-active-badge"><div class="sc-active-dot"></div> ${p.active}</div><div class="sc-avatar-wrap"><div class="sc-avatar" style="background:${p.color};color:${p.textColor}">${p.initials}</div></div></div><div class="sc-body"><div class="sc-name">${p.name}</div><div class="sc-role-row"><span class="badge ${p.roleClass}">${p.roleEmoji} ${p.role}</span><span style="font-size:11px;color:var(--text-muted)">📍 ${p.location} · ${p.school}</span></div><div class="sc-bio">${p.bio}</div><div class="sc-tags">${p.tags.map(t=>'<span class="sc-tag">'+t+'</span>').join('')}</div><div class="sc-idea-box"><div class="sc-idea-label">💡 Their Big Idea</div><div class="sc-idea-text">${p.idea}</div></div><div class="sc-footer"><div class="sc-location">📍 ${p.location}</div>${p.mutuals>0?'<div class="sc-mutuals">👥 '+p.mutuals+' mutual'+(p.mutuals>1?'s':'')+'</div>':''}</div><div class="sc-compat"><div class="sc-compat-row"><span class="sc-compat-label">${getCompatEmoji(p.compat)} Match</span><div class="sc-compat-track"><div class="sc-compat-fill" style="width:${p.compat}%;background:${getCompatColor(p.compat)}"></div></div><span class="sc-compat-score" style="color:${getCompatColor(p.compat)}">${p.compat}%</span></div></div></div>`;
+        if(isCurrent){card.addEventListener('mousedown',onDown);card.addEventListener('touchstart',onDown,{passive:false})}
+        stack.appendChild(card)
+      }
+      updateCounter()
+    }
+    function updateCounter(){document.getElementById('swipeCounter').textContent=currentIndex<people.length?(currentIndex+1)+' of '+people.length:''}
+
+    function onDown(e){if(currentIndex>=people.length)return;const card=e.currentTarget;isDragging=false;directionLocked=false;isHorizontal=false;const pt=e.touches?e.touches[0]:e;startX=pt.clientX;startY=pt.clientY;currentX=0;const mv=ev=>onMove(ev,card);const up=ev=>{onUp(ev,card);document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);document.removeEventListener('touchmove',mv);document.removeEventListener('touchend',up)};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);document.addEventListener('touchmove',mv,{passive:false});document.addEventListener('touchend',up)}
+    function onMove(e,card){const pt=e.touches?e.touches[0]:e;const dx=pt.clientX-startX,dy=pt.clientY-startY;if(!directionLocked&&(Math.abs(dx)>10||Math.abs(dy)>10)){directionLocked=true;isHorizontal=Math.abs(dx)>Math.abs(dy);if(!isHorizontal)return}if(!directionLocked||!isHorizontal)return;if(e.cancelable)e.preventDefault();isDragging=true;card.classList.add('dragging');currentX=dx;card.style.transform='translateX('+dx+'px) rotate('+dx*0.1+'deg)';card.querySelector('.swipe-overlay-left').style.opacity=dx<-40?Math.min(1,(-dx-40)/60):0;card.querySelector('.swipe-overlay-right').style.opacity=dx>40?Math.min(1,(dx-40)/60):0}
+    function onUp(e,card){card.classList.remove('dragging');if(!isDragging){card.style.transform='';return}if(currentX>80)swoosh(card,'right');else if(currentX<-80)swoosh(card,'left');else{card.classList.add('animate');card.style.transform='';card.querySelectorAll('.swipe-overlay').forEach(o=>o.style.opacity=0);setTimeout(()=>card.classList.remove('animate'),400)}isDragging=false;directionLocked=false}
+    function swoosh(card,dir){const behind=card.parentElement.querySelector('.behind');if(behind)behind.classList.remove('behind');card.classList.add('animate');card.querySelectorAll('.swipe-overlay').forEach(o=>o.style.opacity=0);requestAnimationFrame(()=>card.classList.add(dir==='left'?'gone-left':'gone-right'));setTimeout(()=>{currentIndex++;renderCards()},500)}
+    function btnSwipe(d){if(currentIndex>=people.length)return;const c=document.querySelector('.swipe-card[data-index="'+currentIndex+'"]');if(c)swoosh(c,d)}
+    function rewind(){if(currentIndex>0){currentIndex--;renderCards()}}
+    function openSuperConnect(){if(superConnectsLeft<=0){alert("Used for today!");return}if(currentIndex>=people.length)return;document.getElementById('superTarget').textContent=people[currentIndex].name;document.getElementById('superMessage').value='';document.getElementById('superModal').classList.add('show')}
+    function closeSuperConnect(){document.getElementById('superModal').classList.remove('show')}
+    function sendSuperConnect(){superConnectsLeft--;document.getElementById('superCount').textContent=superConnectsLeft;closeSuperConnect();const c=document.querySelector('.swipe-card[data-index="'+currentIndex+'"]');if(c){c.classList.add('animate');requestAnimationFrame(()=>{c.style.transform='translateY(-120vh) scale(0.6)';c.style.opacity='0'});setTimeout(()=>{currentIndex++;renderCards()},500)}}
+    function switchView(v,btn){document.getElementById('swipe-view').style.display=v==='swipe'?'block':'none';document.getElementById('browse-view').style.display=v==='browse'?'block':'none';document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(v==='browse')renderBrowseGrid()}
+    function renderBrowseGrid(){document.getElementById('browseGrid').innerHTML=people.map(p=>'<div class="person-card"><div class="p-avatar" style="background:'+p.color+';color:'+p.textColor+'">'+p.initials+'</div><div class="p-name">'+p.name+'</div><div class="p-role"><span class="badge '+p.roleClass+'">'+p.roleEmoji+' '+p.role+'</span></div><div class="p-bio">'+p.bio+'</div><div style="margin-bottom:6px"><span class="badge badge-yellow">📍 '+p.location+'</span></div><div style="margin-bottom:10px"><div style="height:6px;background:#f1f5f9;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+p.compat+'%;background:'+getCompatColor(p.compat)+';border-radius:99px"></div></div><div style="font-size:12px;font-weight:700;margin-top:3px;color:'+getCompatColor(p.compat)+'">'+getCompatEmoji(p.compat)+' '+p.compat+'%</div></div><button class="connect-btn">Connect →</button></div>').join('')}
+
+    renderCards();
+  </script>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script>
+    // Try to load real users from Supabase
+    (async function() {
+      try {
+        initSupabase();
+        const { data: users, error } = await sb
+          .from('users')
+          .select('*')
+          .in('role', ['founder', 'rising', 'young']);
+
+        if (!error && users && users.length > 0) {
+          const colors = ['#4ade80','#ff6b9d','#38bdf8','#a78bfa','#f97316','#ec4899','#14b8a6','#eab308'];
+          const gradients = ['#22d3ee','#a78bfa','#f97316','#ec4899','#4ade80','#38bdf8','#eab308','#6366f1'];
+
+          const dbPeople = users.map((u, i) => ({
+            initials: u.initials || u.name.split(' ').map(w => w[0]).join('').toUpperCase(),
+            name: u.name,
+            color: u.role_color || colors[i % colors.length],
+            textColor: 'white',
+            gradient: 'linear-gradient(135deg,' + (u.role_color || colors[i % colors.length]) + ',' + gradients[i % gradients.length] + ')',
+            role: 'Founder',
+            roleClass: 'badge-green',
+            roleEmoji: '🚀',
+            bio: u.bio || 'Young entrepreneur on LinkY101',
+            location: u.location || 'NEL',
+            school: '',
+            idea: u.idea || u.inspire || 'Building something amazing',
+            tags: [],
+            compat: Math.floor(Math.random() * 25) + 70,
+            mutuals: Math.floor(Math.random() * 4),
+            active: 'Active today'
+          }));
+
+          // Add DB users to the start of the list, keep fallback data after
+          people.unshift(...dbPeople);
+          currentIndex = 0;
+          renderCards();
+          console.log('Loaded ' + dbPeople.length + ' users from Supabase');
+        }
+      } catch(e) {
+        console.log('Supabase not available, using fallback data');
+      }
+    })();
+  </script>
+</body>
+</html>

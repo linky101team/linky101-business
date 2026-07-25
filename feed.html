@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Feed</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .idea-land{margin-top:14px}
+    .idea-land-label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+    .idea-land-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .idea-land-btn{padding:8px 18px;border-radius:99px;border:none;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:transform .15s,box-shadow .15s}
+    .idea-land-btn:hover{transform:scale(1.05);box-shadow:0 3px 12px rgba(0,0,0,.1)}
+    .idea-land-btn:active{transform:scale(.97)}
+    .ilb-launch{background:#4ade80;color:var(--navy)}
+    .ilb-pivot{background:#ff6b9d;color:#fff}
+    .ilb-clarity{background:#38bdf8;color:#fff}
+    .ilb-invest{background:#eab308;color:var(--navy)}
+    .ilb-count{background:rgba(255,255,255,.4);padding:1px 8px;border-radius:99px;font-size:11px}
+    .ai-comment{display:flex;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0}
+    .ai-comment-avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
+    .ai-comment-body{background:var(--yellow);border-radius:14px;padding:12px 14px;flex:1}
+    .ai-label{font-size:10px;color:var(--navy);opacity:.6}
+    .ai-name{font-size:13px;font-weight:800;color:var(--navy)}
+    .ai-text{font-size:13px;color:var(--navy);line-height:1.6}
+    .post-images{display:grid;gap:6px;margin:12px 0;border-radius:12px;overflow:hidden}
+    .post-images.img-1{grid-template-columns:1fr}
+    .post-images.img-2{grid-template-columns:1fr 1fr}
+    .post-images.img-3{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+    .post-images.img-3 img:first-child{grid-column:1/3}
+    .post-images img{width:100%;height:100%;object-fit:cover;min-height:100px;max-height:200px;border-radius:8px;cursor:pointer}
+    .post-images img:hover{opacity:.9}
+    .comments-section{margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0}
+    .comment{display:flex;gap:8px;margin-bottom:10px}
+    .comment-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;color:white;flex-shrink:0}
+    .comment-body{background:var(--bg);border-radius:12px;padding:8px 12px;flex:1}
+    .comment-name{font-size:12px;font-weight:700;color:var(--navy)}
+    .comment-text{font-size:13px;color:var(--text);line-height:1.4;margin-top:2px}
+    .comment-time{font-size:10px;color:var(--text-muted);margin-top:2px}
+    .comment-input-row{display:flex;gap:8px;margin-top:8px}
+    .comment-input{flex:1;border:2px solid var(--border);border-radius:99px;padding:8px 14px;font-size:13px;outline:none;font-family:inherit}
+    .comment-input:focus{border-color:var(--yellow)}
+    .comment-send{border:none;background:var(--navy);color:white;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex-shrink:0}
+    .comment-send:hover{transform:scale(1.1)}
+    .comment-toggle{border:none;background:none;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;padding:4px 0}
+    .comment-toggle:hover{color:var(--navy)}
+    /* Ask Modal */
+    .ask-modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);z-index:200;align-items:center;justify-content:center;padding:20px}
+    .ask-modal-overlay.show{display:flex}
+    .ask-modal{background:white;border-radius:20px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    .ask-modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .ask-modal-header h3{font-size:18px;font-weight:800;color:var(--navy)}
+    .ask-close{border:none;background:none;font-size:22px;cursor:pointer;color:var(--text-muted)}
+    .ask-modal-body{padding:24px}
+    .ask-textarea{width:100%;border:2px solid var(--border);border-radius:14px;padding:14px;font-size:14px;font-family:inherit;min-height:100px;resize:none;outline:none}
+    .ask-textarea:focus{border-color:var(--yellow)}
+    .ask-submit{width:100%;padding:12px;background:var(--navy);color:white;border:none;border-radius:99px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
+    .ask-response{margin-top:20px;display:none}
+    .ask-response.show{display:block}
+    .ask-ai-box{background:var(--yellow);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+    .ask-ai-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .ask-ai-avatar{width:36px;height:36px;border-radius:50%;background:var(--navy);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+    .ask-ai-text{font-size:14px;color:var(--navy);line-height:1.7}
+    .ask-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .ask-action-btn{flex:1;min-width:140px;padding:12px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
+    .ask-btn-done{background:var(--navy);color:white;border:none}
+    .ask-btn-feed{background:white;color:var(--navy);border:2px solid var(--navy)}
+    .ask-btn-mentor{background:var(--yellow);color:var(--navy);border:none}
+    .ask-hint{display:none;background:var(--yellow);border-radius:14px;padding:14px 18px;margin-top:10px;font-size:14px;color:var(--navy);cursor:pointer;border:none}
+    .ask-hint:hover{opacity:.9}
+    @keyframes pulseHint{0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,0.4)}50%{box-shadow:0 0 0 8px rgba(245,197,24,0)}}
+    .ask-prompt{display:flex;align-items:center;gap:12px;background:#fef9e7;border-radius:14px;padding:14px 18px;margin-bottom:16px;cursor:pointer;transition:transform .15s;border:2px solid var(--yellow);box-shadow:0 2px 12px rgba(15,23,42,.06)}
+    .ask-prompt:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,23,42,.1)}
+    @media(max-width:600px){
+      .idea-land-btns{gap:6px}
+      .idea-land-btn{padding:6px 12px;font-size:11px}
+      .ilb-count{padding:1px 6px;font-size:10px}
+      .ai-comment{gap:8px;margin-top:10px;padding-top:10px}
+      .ai-comment-avatar{width:28px;height:28px;font-size:10px}
+      .ai-comment-body{padding:10px 12px}
+      .ai-name{font-size:12px}
+      .ai-text{font-size:12px}
+      .post-images img{max-height:150px}
+      .comment-input{font-size:12px;padding:6px 12px}
+      .comment-send{width:28px;height:28px;font-size:12px}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+  <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+  <div class="topnav-links">
+    <a href="feed.html" class="active">🏠 <span>Feed</span></a>
+    <a href="discover.html">👥 <span>Discover</span></a>
+    <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+    <a href="learn.html">📚 <span>Learn</span></a>
+    <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+    <a href="opportunities.html">💼 <span>Opportunities</span></a>
+  </div>
+  <button class="bell-btn" onclick="toggleNotifs()">🔔<span class="bell-dot"></span></button>
+  <div class="role-badge role-badge-founder">Founder</div>
+</nav>
+
+<div class="notif-dropdown" id="notifDropdown">
+  <div class="notif-header">🔔 Notifications<span class="mark-read" onclick="markAllRead()">Mark all read</span></div>
+  <div class="notif-item unread"><div class="notif-avatar" style="background:#ff6b9d">MP</div><div><div class="notif-text"><strong>Mia Patel</strong> reacted 🔥 to your post</div><div class="notif-time">2m ago</div></div></div>
+  <div class="notif-item unread"><div class="notif-avatar" style="background:#4ade80">JH</div><div><div class="notif-text"><strong>Jake Harrison</strong> sent a connection request</div><div class="notif-time">1h ago</div></div></div>
+  <div class="notif-item unread"><div class="notif-avatar" style="background:var(--navy)">NN</div><div><div class="notif-text"><strong>Nick Newman</strong> commented on your idea</div><div class="notif-time">3h ago</div></div></div>
+</div>
+
+<div class="page-grid" style="max-width:1400px;">
+
+  <!-- LEFT SIDEBAR -->
+  <aside>
+    <div class="card profile-sidebar">
+      <div class="profile-banner"></div>
+      <div class="avatar" style="background:var(--navy)">YF</div>
+      <div class="name">Young Founder</div>
+      <div class="role-line">CEO · LinkY101 <span class="badge badge-navy" style="font-size:11px">⚡ Builder</span></div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+        <span class="badge badge-yellow">🔥 14-day streak</span>
+        <span class="badge badge-pink">⚡ Builder</span>
+      </div>
+      <div class="profile-stats"><div>Connections <span>3</span></div><div>Profile views <span>12</span></div></div>
+      <div class="location-badge">📍 North East Lincolnshire</div>
+    </div>
+    <div class="card sidebar-nav" style="margin-top:16px">
+      <a href="feed.html" class="active">🏠 Feed</a>
+      <a href="discover.html">👥 Discover</a>
+      <a href="ambassadors.html">🌟 Ambassadors</a>
+      <a href="learn.html">📚 Learn</a>
+      <a href="podcasts.html">🎙️ Podcasts</a>
+      <a href="opportunities.html">💼 Opportunities</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">📊 Your Stats</div>
+      <div style="font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>Posts</span><strong>3</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>Reactions received</span><strong>24</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Comments</span><strong>8</strong></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">🌟 Top Founders</div>
+      <div style="font-size:13px">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><div style="width:24px;height:24px;border-radius:50%;background:#4ade80;display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:9px;font-weight:800">JH</div><span style="font-weight:600">Jake Harmon</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted)">🔥 43</span></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><div style="width:24px;height:24px;border-radius:50%;background:#ff6b9d;display:flex;align-items:center;justify-content:center;color:white;font-size:9px;font-weight:800">HR</div><span style="font-weight:600">Hatty Ronson</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted)">🔥 67</span></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0"><div style="width:24px;height:24px;border-radius:50%;background:#a78bfa;display:flex;align-items:center;justify-content:center;color:white;font-size:9px;font-weight:800">SJ</div><span style="font-weight:600">Sophie Jones</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted)">🔥 52</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="hero-banner"><div><h2>🔥 LinkY101 — North East Lincolnshire</h2><p>The UK's first local professional network for young entrepreneurs aged 13–19</p></div></div>
+
+    <div class="filter-pills">
+      <button class="pill active">🔥 All</button>
+      <button class="pill">💡 Idea Drop</button>
+      <button class="pill">🆘 Need Help</button>
+      <button class="pill">🏆 Wins</button>
+      <button class="pill">🚀 Getting Started</button>
+      <button class="pill">💰 Would You Invest?</button>
+      <button class="pill">✨ Dream</button>
+    </div>
+
+    <!-- Ask Prompt -->
+    <div class="ask-prompt" onclick="openAsk()">
+      <div style="font-size:32px">🤔</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:800;color:var(--navy)">Got a question? Don't post it — ask LinkY AI</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">Get instant personalised advice in seconds. No waiting for replies.</div></div>
+      <div style="background:var(--navy);color:white;padding:10px 20px;border-radius:99px;font-weight:700;font-size:13px;flex-shrink:0">Ask Now →</div>
+    </div>
+
+    <!-- Composer -->
+    <div class="composer">
+      <div class="composer-row">
+        <div class="post-avatar" style="background:var(--navy);width:40px;height:40px;font-size:14px;flex-shrink:0;">YF</div>
+        <textarea id="post-textarea" placeholder="💡 Share an idea, a win, or an update with the community..." maxlength="500"></textarea>
+      </div>
+      <div class="composer-actions">
+        <div class="composer-tags">
+          <span style="font-size:13px;font-weight:600;color:var(--text-muted);">Tag:</span>
+          <button class="pill" style="font-size:11px;padding:4px 10px;" data-category="Idea Drop">💡 Idea Drop</button>
+          <button class="pill" style="font-size:11px;padding:4px 10px;" data-category="Need Help">🆘 Need Help</button>
+          <button class="pill" style="font-size:11px;padding:4px 10px;" data-category="Win">🏆 Win</button>
+          <button class="pill" style="font-size:11px;padding:4px 10px;" data-category="Getting Started">🚀 Getting Started</button>
+          <button class="pill" style="font-size:11px;padding:4px 10px;" data-category="Would You Invest?">💰 Would You Invest?</button>
+          <button class="pill" style="font-size:11px;padding:4px 10px;" data-category="Dream">✨ Dream</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="composer-media">
+            <button id="btn-photo">📷 Photo</button>
+            <button id="btn-video">🎥 Video</button>
+            <button id="btn-file">📎 File</button>
+          </div>
+          <span id="char-count" style="font-size:12px;color:var(--text-muted)">0 / 500</span>
+          <button class="post-btn" id="postBtn">Post →</button>
+        </div>
+      </div>
+      <div id="ask-hint" class="ask-hint" onclick="openAsk(document.getElementById('post-textarea').value)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="font-size:28px">🤔</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">This looks like a question!</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Tap here to get instant AI advice — it's faster than waiting for replies</div>
+          </div>
+          <div style="margin-left:auto;background:var(--navy);color:white;padding:8px 16px;border-radius:99px;font-weight:700;font-size:12px;flex-shrink:0">Ask AI →</div>
+        </div>
+      </div>
+      <div id="file-previews" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding:0 52px;"></div>
+    </div>
+
+    <!-- Feed Posts -->
+    <div id="feed-posts" style="margin-top:16px;"></div>
+  </main>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside>
+    <div class="card streak-widget" style="background:#fff9f0">
+      <div class="card-header">🔥 Your Streak</div>
+      <div class="streak-number">14</div>
+      <div class="streak-text">day streak — don't break it!</div>
+      <div class="streak-days"><div class="streak-day done">M</div><div class="streak-day done">T</div><div class="streak-day done">W</div><div class="streak-day done">T</div><div class="streak-day done">F</div><div class="streak-day today">S</div><div class="streak-day future">S</div></div>
+    </div>
+    <div class="card" style="margin-top:16px;cursor:pointer;background:#fef9e7" onclick="openAsk()">
+        <div style="text-align:center"><div style="font-size:28px;margin-bottom:4px">🤔</div><div style="font-size:14px;font-weight:800;color:var(--navy)">Ask LinkY AI</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px">Get instant business advice</div></div>
+      </div>
+    <a href="quiz.html" class="card" style="margin-top:16px;display:block;text-decoration:none;text-align:center;background:#fef3f2;">
+      <div style="font-size:28px;margin-bottom:4px">🎯</div>
+      <div style="font-size:14px;font-weight:800;color:var(--navy)">Find Your Business Idea</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Take the 2-minute quiz →</div>
+    </a>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">⚡ Quick Links</div>
+      <div style="font-size:13px;">
+        <a href="opportunities.html" style="display:block;padding:6px 0;border-bottom:1px solid var(--border);color:var(--navy);font-weight:600;">💼 Browse Opportunities</a>
+        <a href="learn.html" style="display:block;padding:6px 0;border-bottom:1px solid var(--border);color:var(--navy);font-weight:600;">📚 Learn from Mentors</a>
+        <a href="ambassadors.html" style="display:block;padding:6px 0;color:var(--navy);font-weight:600;">🌟 Meet Ambassadors</a>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">🔥 Trending</div>
+      <div style="font-size:13px">
+        <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>#JumpBikeRevival</strong><div style="color:var(--text-muted);font-size:11px">24 reactions</div></div>
+        <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>#SustainableFashion</strong><div style="color:var(--text-muted);font-size:11px">18 reactions</div></div>
+        <div style="padding:6px 0"><strong>#FirstCustomer</strong><div style="color:var(--text-muted);font-size:11px">15 reactions</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">🎙️ In The Business</div>
+      <div style="font-size:13px">
+        <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>🎧 Ep 12:</strong> How I Made My First £1,000<div style="color:var(--text-muted);font-size:11px">45 min · 234 listens</div></div>
+        <div style="padding:6px 0"><strong>🎧 Ep 11:</strong> School vs Business<div style="color:var(--text-muted);font-size:11px">38 min · 189 listens</div></div>
+      </div>
+      <a href="podcasts.html" style="display:block;text-align:center;padding:8px;background:var(--yellow);color:var(--navy);border-radius:99px;font-weight:700;font-size:12px;margin-top:8px">All Episodes →</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">📊 NEL Community</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="text-align:center;background:var(--bg);padding:8px;border-radius:8px"><div style="font-size:18px;font-weight:800;color:var(--navy)">47</div><div style="font-size:10px;color:var(--text-muted)">Founders</div></div>
+        <div style="text-align:center;background:var(--bg);padding:8px;border-radius:8px"><div style="font-size:18px;font-weight:800;color:var(--navy)">12</div><div style="font-size:10px;color:var(--text-muted)">Mentors</div></div>
+        <div style="text-align:center;background:var(--bg);padding:8px;border-radius:8px"><div style="font-size:18px;font-weight:800;color:var(--navy)">8</div><div style="font-size:10px;color:var(--text-muted)">Ambassadors</div></div>
+        <div style="text-align:center;background:var(--bg);padding:8px;border-radius:8px"><div style="font-size:18px;font-weight:800;color:var(--navy)">4</div><div style="font-size:10px;color:var(--text-muted)">Schools</div></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="ask-modal-overlay" id="askModal">
+  <div class="ask-modal">
+    <div class="ask-modal-header"><h3>🤔 Ask LinkY AI</h3><button class="ask-close" onclick="closeAsk()">✕</button></div>
+    <div class="ask-modal-body">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Ask any business question and get instant advice. Private unless you choose to share.</p>
+      <textarea class="ask-textarea" id="ask-textarea" placeholder="e.g. How do I price my products? How do I find customers? Should I use Etsy or Instagram?"></textarea>
+      <button class="ask-submit" id="ask-submit-btn" onclick="submitAsk()">Get Advice →</button>
+      <div class="ask-response" id="ask-response">
+        <div class="ask-ai-box">
+          <div class="ask-ai-header"><div class="ask-ai-avatar">AI</div><div><div style="font-size:10px;color:var(--navy);opacity:.6">LinkY AI</div><div style="font-size:14px;font-weight:800;color:var(--navy)">Here's my advice:</div></div></div>
+          <div class="ask-ai-text" id="ask-ai-text"></div>
+        </div>
+        <div class="ask-actions">
+          <button class="ask-action-btn ask-btn-done" onclick="closeAsk()">👍 Got it, thanks!</button>
+          <button class="ask-action-btn ask-btn-feed" onclick="postAskToFeed()">📝 Share on Feed</button>
+          <button class="ask-action-btn ask-btn-mentor" onclick="askMentor()">🤝 Ask a Mentor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="js/supabase.js"></script>
+<script>
+initSupabase();
+
+// ===== NOTIFICATIONS =====
+function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show')}
+function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none'}
+document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show')});
+
+// ===== FILTER PILLS =====
+document.querySelectorAll('.filter-pills .pill').forEach(pill=>{
+  pill.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-pills .pill').forEach(p=>p.classList.remove('active'));
+    pill.classList.add('active');
+  });
+});
+
+// ===== COMPOSER TAGS =====
+document.querySelectorAll('.composer-tags .pill').forEach(pill=>{
+  pill.addEventListener('click',()=>{
+    document.querySelectorAll('.composer-tags .pill').forEach(p=>p.classList.remove('selected'));
+    pill.classList.add('selected');
+  });
+});
+
+// ===== CHARACTER COUNT =====
+document.getElementById('post-textarea').addEventListener('input',function(){
+  document.getElementById('char-count').textContent=this.value.length+' / 500';
+  var hint=document.getElementById('ask-hint');
+  if(this.value.includes('?')&&this.value.length>15){hint.style.display='block';}else{hint.style.display='none';}
+});
+
+
+// ===== ASK LINKY AI =====
+var lastAskQuestion='';
+function openAsk(prefill){
+  document.getElementById('askModal').classList.add('show');
+  document.getElementById('ask-response').classList.remove('show');
+  document.getElementById('ask-submit-btn').style.display='block';
+  var ta=document.getElementById('ask-textarea');
+  ta.value=prefill||'';
+  ta.focus();
+}
+function closeAsk(){document.getElementById('askModal').classList.remove('show')}
+function submitAsk(){
+  var text=document.getElementById('ask-textarea').value.trim();
+  if(!text)return;
+  lastAskQuestion=text;
+  var response=generateAIResponse(text,'Need Help');
+  document.getElementById('ask-ai-text').textContent=response;
+  document.getElementById('ask-response').classList.add('show');
+  document.getElementById('ask-submit-btn').style.display='none';
+}
+function postAskToFeed(){
+  document.getElementById('post-textarea').value=lastAskQuestion;
+  document.getElementById('char-count').textContent=lastAskQuestion.length+' / 500';
+  closeAsk();
+  document.querySelector('.composer').scrollIntoView({behavior:'smooth'});
+}
+function askMentor(){
+  alert("Your question has been sent to a relevant mentor. They'll respond within 24 hours!");
+  closeAsk();
+}
+
+// ===== REACTIONS =====
+function react(btn,key){
+  var c=btn.querySelector('.ilb-count');
+  var n=parseInt(c.textContent);
+  if(btn.classList.contains('reacted')){btn.classList.remove('reacted');c.textContent=n-1;n=n-1;}
+  else{btn.classList.add('reacted');c.textContent=n+1;n=n+1;btn.style.transform='scale(1.15)';setTimeout(function(){btn.style.transform='';},200);}
+  // Save to Supabase
+  var card=btn.closest('.post-card');
+  var id=card?card.dataset.id:null;
+  if(id&&key){
+    // Read current reactions, update, save
+    sb.from('posts').select('reactions').eq('id',id).single().then(function(res){
+      var reactions=res.data&&res.data.reactions?res.data.reactions:{launch:0,pivot:0,clarity:0,invest:0};
+      reactions[key]=n;
+      sb.from('posts').update({reactions:reactions}).eq('id',id).then(function(r){
+        if(r.error)console.error('Reaction save error:',r.error);
+      });
+    });
+  }
+}
+
+// ===== COMMENTS =====
+function toggleComments(btn){
+  var box=btn.nextElementSibling;
+  if(box.style.display==='none'){box.style.display='block';btn.textContent='💬 Hide comments';}
+  else{box.style.display='none';btn.textContent='💬 Show comments';}
+}
+function addComment(input){
+  var text=input.value.trim();
+  if(!text)return;
+  var section=input.closest('.comments-section');
+  var row=section.querySelector('.comment-input-row');
+  var div=document.createElement('div');
+  div.className='comment';
+  div.innerHTML='<div class="comment-avatar" style="background:#0f172a">YF</div><div class="comment-body"><div class="comment-name">Young Founder</div><div class="comment-text">'+text.replace(/</g,'&lt;')+'</div><div class="comment-time">Just now</div></div>';
+  row.parentNode.insertBefore(div,row);
+  // Update toggle count
+  var toggle=section.querySelector('.comment-toggle');
+  var count=section.querySelectorAll('.comment').length;
+  toggle.textContent='💬 '+count+' comment'+(count>1?'s':'');
+  input.value='';
+  // Save to Supabase
+  var card=input.closest('.post-card');
+  var id=card?card.dataset.id:null;
+  if(id){
+    sb.from('posts').select('comments').eq('id',id).single().then(function(res){
+      var comments=res.data&&res.data.comments&&Array.isArray(res.data.comments)?res.data.comments:[];
+      comments.push({type:'comment',author:'Young Founder',initials:'YF',color:'#0f172a',text:text,time:new Date().toISOString()});
+      sb.from('posts').update({comments:comments}).eq('id',id).then(function(r){
+        if(r.error)console.error('Comment save error:',r.error);
+        else console.log('Comment saved!');
+      });
+    });
+  }
+}
+
+// ===== FILE UPLOADS =====
+var selectedFiles=[];
+document.getElementById('btn-photo').addEventListener('click',function(){pickFile('image/*')});
+document.getElementById('btn-video').addEventListener('click',function(){pickFile('video/*')});
+document.getElementById('btn-file').addEventListener('click',function(){pickFile('.pdf,.doc,.docx')});
+
+function pickFile(accept){
+  var inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept=accept;
+  inp.addEventListener('change',function(){
+    Array.from(inp.files).forEach(function(f){
+      if(f.size>10*1024*1024){alert(f.name+' is too large (max 10MB)');return;}
+      if(selectedFiles.length>=5){alert('Max 5 files');return;}
+      selectedFiles.push(f);
+    });
+    showPreviews();
+  });
+  inp.click();
+}
+function showPreviews(){
+  var c=document.getElementById('file-previews');
+  c.innerHTML=selectedFiles.map(function(f,i){
+    if(f.type.startsWith('image/'))return '<div style="position:relative;width:70px;height:70px;border-radius:10px;overflow:hidden;border:2px solid var(--border)"><img src="'+URL.createObjectURL(f)+'" style="width:100%;height:100%;object-fit:cover"><button onclick="removeFile('+i+')" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer">✕</button></div>';
+    if(f.type.startsWith('video/'))return '<div style="position:relative;width:70px;height:70px;border-radius:10px;background:#0f172a;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;border:2px solid var(--border)">🎥<button onclick="removeFile('+i+')" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer">✕</button></div>';
+    return '<div style="position:relative;width:70px;height:70px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px solid var(--border);padding:4px"><div style="font-size:18px">📎</div><div style="font-size:8px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60px">'+f.name+'</div><button onclick="removeFile('+i+')" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer">✕</button></div>';
+  }).join('');
+}
+function removeFile(i){selectedFiles.splice(i,1);showPreviews();}
+
+// ===== SUBMIT POST =====
+document.getElementById('postBtn').addEventListener('click',submitPost);
+
+async function submitPost(){
+  var text=document.getElementById('post-textarea').value.trim();
+  if(!text){alert('Write something first!');return;}
+  
+  // Intercept questions - suggest Ask first
+  if(text.includes('?') && text.length > 20 && !window.skipAskCheck){
+    var useAsk=confirm('This looks like a question! 🤔\n\nWant to get instant AI advice first? It\'s faster than waiting for replies.\n\nClick OK to ask AI, or Cancel to post anyway.');
+    if(useAsk){openAsk(text);return;}
+  }
+  window.skipAskCheck=false;
+  var tagBtn=document.querySelector('.composer-tags .pill.selected');
+  var category=tagBtn?tagBtn.dataset.category:null;
+  var postBtn=document.getElementById('postBtn');
+  postBtn.textContent='Posting...';postBtn.disabled=true;
+
+  try{
+    // Upload files
+    var imageUrls=[];
+    for(var i=0;i<selectedFiles.length;i++){
+      var f=selectedFiles[i];
+      var name=Date.now()+'_'+Math.random().toString(36).slice(2)+'_'+f.name.replace(/[^a-zA-Z0-9.]/g,'_');
+      var res=await sb.storage.from('post-images').upload(name,f);
+      if(!res.error&&res.data){
+        var url=sb.storage.from('post-images').getPublicUrl(res.data.path);
+        if(url.data)imageUrls.push({url:url.data.publicUrl,type:f.type,name:f.name});
+      }
+    }
+
+    // Build post data
+    var postData={text:text,author:'Young Founder',initials:'YF',av_color:'#0f172a',role:'founder',role_color:'#4ade80',location:'NEL'};
+    // Store category inside comments array since column doesn't exist
+    if(imageUrls.length>0)postData.comments=[{type:'media',urls:imageUrls}];
+
+    var result=await sb.from('posts').insert([postData]);
+    if(result.error){
+      console.error('INSERT ERROR:',JSON.stringify(result.error));
+      alert('Post failed: '+result.error.message);
+      postBtn.textContent='Post →';postBtn.disabled=false;
+      return;
+    }
+
+    console.log('POST SAVED!');
+
+    // Get the post ID from Supabase (fetch the last inserted post)
+    var lastPost=await sb.from('posts').select('id').order('created_at',{ascending:false}).limit(1).single();
+    var newId=lastPost.data?lastPost.data.id:null;
+
+    // Generate AI response
+    var aiText=generateAIResponse(text,category);
+    if(aiText&&newId){
+      // Read existing comments (might have media), then append AI
+      var existing=await sb.from('posts').select('comments').eq('id',newId).single();
+      var allComments=(existing.data&&existing.data.comments&&Array.isArray(existing.data.comments))?existing.data.comments:[];
+      allComments.push({type:'ai',author:'LinkY AI',text:aiText,time:new Date().toISOString(),category:category||null});
+      await sb.from('posts').update({comments:allComments}).eq('id',newId);
+      console.log('AI response saved!');
+    }
+
+    // Show the new post with AI
+    var feed=document.getElementById('feed-posts');
+    feed.insertAdjacentHTML('afterbegin',buildPostHTML(text,category,imageUrls,'Young Founder','YF','#0f172a','Just now',newId,null,aiText?[{type:'ai',author:'LinkY AI',text:aiText}]:null));
+
+    // Reset
+    document.getElementById('post-textarea').value='';
+    document.getElementById('char-count').textContent='0 / 500';
+    document.querySelectorAll('.composer-tags .pill').forEach(function(p){p.classList.remove('selected')});
+    selectedFiles=[];document.getElementById('file-previews').innerHTML='';
+  }catch(e){
+    console.error('ERROR:',e);
+    alert('Could not post: '+(e.message||e));
+  }
+  postBtn.textContent='Post →';postBtn.disabled=false;
+}
+
+// ===== GENERATE AI RESPONSE =====
+function generateAIResponse(text,category){
+  var t=text.toLowerCase();
+  var sentences=text.split(/[.!?]+/).filter(function(s){return s.trim().length>10});
+  
+  // Extract specifics from the text
+  var prices=t.match(/£(\d+)/g);
+  var priceVal=prices?parseInt(prices[0].replace('£','')):0;
+  var numbers=t.match(/(\d+)\s*(customer|client|order|sale|follower|subscriber)/i);
+  var customerCount=numbers?parseInt(numbers[1]):0;
+  var ageMatch=t.match(/(\d+)\s*year/i);
+  var age=ageMatch?parseInt(ageMatch[1]):0;
+  
+  // Detect what they're actually doing
+  var keywords={
+    baking:t.includes('cake')||t.includes('bak')||t.includes('brownie')||t.includes('cookie')||t.includes('cupcake')||t.includes('sweet')||t.includes('treat'),
+    fashion:t.includes('fashion')||t.includes('cloth')||t.includes('upcycl')||t.includes('vintage')||t.includes('depop')||t.includes('vinted')||t.includes('sew'),
+    tech:t.includes('app')||t.includes('website')||t.includes('code')||t.includes('saas')||t.includes('software')||t.includes('platform'),
+    design:t.includes('design')||t.includes('logo')||t.includes('graphic')||t.includes('canva')||t.includes('brand'),
+    tutor:t.includes('tutor')||t.includes('teach')||t.includes('gcse')||t.includes('revision')||t.includes('homework'),
+    resell:t.includes('resell')||t.includes('flip')||t.includes('ebay')||t.includes('vinted')||t.includes('car boot')||t.includes('charity shop'),
+    content:t.includes('tiktok')||t.includes('youtube')||t.includes('content creator')||t.includes('influenc')||t.includes('podcast'),
+    craft:t.includes('handmade')||t.includes('craft')||t.includes('wreath')||t.includes('jewel')||t.includes('candle')||t.includes('soap')||t.includes('knit')||t.includes('crochet'),
+    car:t.includes('car')||t.includes('detail')||t.includes('valet')||t.includes('wash')||t.includes('clean'),
+    fitness:t.includes('fitness')||t.includes('gym')||t.includes('workout')||t.includes('pt')||t.includes('personal train'),
+    food:t.includes('food')||t.includes('meal prep')||t.includes('lunch')||t.includes('snack')||t.includes('drink')||t.includes('smoothie'),
+    photo:t.includes('photo')||t.includes('camera')||t.includes('portrait')||t.includes('shoot'),
+    pet:t.includes('dog')||t.includes('pet')||t.includes('walk')||t.includes('animal')||t.includes('sit'),
+    music:t.includes('music')||t.includes('beat')||t.includes('produce')||t.includes('song')||t.includes('dj')
+  };
+  
+  // Detect questions and problems
+  var questions=text.match(/\?/g);
+  var questionCount=questions?questions.length:0;
+  var specificQ='';
+  if(questionCount>0){
+    var qSentences=text.split(/[.!]/).filter(function(s){return s.includes('?')});
+    if(qSentences.length>0)specificQ=qSentences[0].trim();
+  }
+  
+  var hasScaleProblem=t.includes('scale')||t.includes('can only do')||t.includes('not enough time')||t.includes('too busy')||t.includes('keep up');
+  var hasPricingQ=t.includes('how much')||t.includes('charge')||t.includes('price')||t.includes('pricing')||t.includes('worth');
+  var hasMarketingQ=t.includes('market')||t.includes('customer')||t.includes('where do i find')||t.includes('get more')||t.includes('grow');
+  var hasCofounder=t.includes('co-founder')||t.includes('team up')||t.includes('partner')||t.includes('someone to help');
+  var hasEtsy=t.includes('etsy')||t.includes('online shop')||t.includes('online store');
+  var hasSocial=t.includes('instagram')||t.includes('tiktok')||t.includes('facebook')||t.includes('social media');
+  
+  var r='';
+  
+  // ===== CATEGORY-SPECIFIC DETAILED RESPONSES =====
+  
+  if(category==='Win'){
+    r+='Congratulations — this is amazing! 🎉 ';
+    if(priceVal>0){
+      r+='£'+priceVal;
+      if(priceVal<100)r+=' might not sound like a lot to some people, but at your age that\'s proof of concept. You\'ve validated that someone will pay real money for what you do. That\'s the hardest part of any business and you\'ve already done it. ';
+      else if(priceVal<500)r+=' in revenue is a genuine achievement. You\'re not just talking about business — you\'re actually doing it. Most adults never get this far. ';
+      else r+=' is seriously impressive for a young founder. You\'re building real revenue and real proof that your business works. ';
+    }
+    if(customerCount>0)r+='Having '+customerCount+' customers already means you\'ve got something people actually want — that\'s everything. ';
+    r+='Here\'s what to do with this win: ';
+    r+='First, screenshot everything — your sales, your messages, your happy customers. This is your pitch deck evidence. ';
+    r+='Second, post about it everywhere. LinkedIn, Instagram, here on LinkY101. Wins attract opportunities — investors, mentors, and customers all come to people who are visibly winning. ';
+    r+='Third, ask yourself: what got me here, and how do I do more of exactly that? Don\'t change the formula that\'s working. Double down on it. Keep going! 🚀';
+  }
+  
+  else if(category==='Idea Drop'){
+    r+='This is a really interesting idea — let me break it down. 💡 ';
+    
+    if(keywords.baking){
+      r+='Food businesses are one of the best starting points for young founders because the startup costs are tiny and the demand is constant. ';
+      if(hasPricingQ)r+='On pricing: work out your ingredient cost per item, then multiply by 3-4x. If a batch of 12 brownies costs you £8 in ingredients, charge £2.50-£3 each. That gives you a healthy margin AND room for delivery costs. Don\'t price based on what YOU would pay — price based on what people pay in bakeries and coffee shops. ';
+      if(hasMarketingQ)r+='For finding customers: start hyperlocal. Your street, your school, your parents\' colleagues. Create an Instagram page, post mouth-watering close-up photos (good lighting is free), and use local hashtags. Offer a "first order free delivery" to get reviews rolling. ';
+      if(hasScaleProblem)r+='On scaling: don\'t try to make more products. Instead, batch your most popular item. Pick ONE thing — your best seller — and make it in larger quantities on specific days. Sunday = bake day, Monday = delivery day. Systemise it. ';
+      if(!hasPricingQ&&!hasMarketingQ&&!hasScaleProblem)r+='Your first move: pick your ONE best product — not five, just one. Perfect the recipe, photograph it beautifully (natural light, clean background, maybe a hand reaching for it), and post it with a simple "DM to order, £X each, free delivery in [your area]." You\'ll have your first order within a week. ';
+    }
+    else if(keywords.fashion){
+      r+='Sustainable fashion is one of the fastest-growing sectors right now, and teens are leading the charge. ';
+      if(hasEtsy)r+='Absolutely get on Etsy AND Depop. Etsy reaches older buyers (parents, gift shoppers), Depop reaches your generation. Having both doubles your audience for zero extra cost. ';
+      r+='Here\'s what will set you apart: your story. Every piece should have a backstory — where the fabric came from, who it was before, what it\'s become. That emotional connection is what turns a £15 top into a £35 top. Post the transformation process on TikTok — "watch me turn this old school jumper into a cropped jacket" content goes absolutely viral. ';
+      if(hasScaleProblem)r+='On scaling: don\'t try to speed up. Instead, raise your prices. If you can only make 4 a week and they\'re selling out, you\'re too cheap. Raise by £10 and see what happens — you\'ll earn more money from fewer sales and the exclusivity makes people want them MORE. ';
+    }
+    else if(keywords.tech){
+      r+='Tech businesses have the biggest potential upside, but also the biggest trap: building too much before validating. ';
+      if(hasCofounder)r+='On finding a co-founder: don\'t look for a "tech person." Look for someone who\'s already building things — check GitHub, coding clubs, or even right here on LinkY101. The best co-founder isn\'t the most skilled; it\'s the most committed. ';
+      r+='Here\'s the honest truth: you don\'t need to build an app. Not yet. Start with the simplest possible version — a Google Form, a WhatsApp group, a Notion page, a Carrd website. Get 50 real users using the ugly version. If they love it even when it\'s rough, THEN build the proper thing. If they don\'t use the free basic version, they won\'t use the expensive polished one either. ';
+    }
+    else if(keywords.craft){
+      r+='Handmade products command premium prices because they\'re unique — and your generation values that more than any before. ';
+      r+='Two things to nail: First, your photography. Handmade products sell on emotion, and emotion comes from beautiful photos. Natural light, clean backgrounds, lifestyle shots of someone using/wearing/displaying your product. Second, your pricing — if you\'re making things by hand, you MUST charge for your time. Calculate materials + (hours × £10 minimum) + 20% profit margin. If that feels expensive, good — handmade IS expensive and the right customers will pay it. ';
+      if(hasEtsy)r+='Etsy is perfect for you. Set up a shop, use all 13 tags per listing, and post at least 10 items. Etsy\'s algorithm rewards shops with more listings. ';
+    }
+    else if(keywords.car){
+      r+='Car detailing is one of the highest-margin teen businesses out there. A bucket, some microfibre cloths, and car shampoo costs about £20 — and you can charge £30-50 per car. ';
+      r+='Your game plan: Do 3 cars for FREE this weekend — family, neighbours, friends. Take incredible before/after photos and videos. Post them on local Facebook groups and Nextdoor with "Mobile car detailing in [area], £30 wash & wax, £50 full detail." Then offer a loyalty card — every 5th wash free. The regulars are where the money is. One road of 20 houses with 2 cars each = 40 potential regular customers. That\'s a proper business. 🚗';
+    }
+    else if(keywords.tutor){
+      r+='Tutoring is genuinely one of the smartest businesses a student can run because you\'re literally studying the curriculum right now. You understand where students get stuck because YOU got stuck there recently. ';
+      r+='Start with your strongest subject, target students 1-2 years below you. Charge £15-20/hour (parents expect to pay this — don\'t go cheap). Get your first 3 students through word of mouth: tell every parent you know. After 3 students, ask each one for a testimonial and a referral. Parents talk to each other at the school gate — one happy parent becomes five. Within a month you could have 5 regular weekly students = £75-100 per week. 📚';
+    }
+    else if(keywords.design){
+      r+='Graphic design is brilliant because every business needs it and most can\'t afford a professional agency. That\'s where you come in. ';
+      r+='Build a portfolio of 5-10 sample pieces: logos, social media templates, business cards, menus. Use Canva, Figma, or whatever you\'re comfortable with. Then DM 10 local businesses on Instagram — ones with bad branding — and say "Hey, I redesigned your logo as a concept — would you like to see it?" That unsolicited redesign is the most powerful sales tool in design. If they like it, offer to do their full branding for £50-150. 🎨';
+    }
+    else if(keywords.photo){
+      r+='Photography services are in huge demand locally — events, portraits, product shots for small businesses, headshots. And you don\'t need a professional camera to start — modern phone cameras are genuinely good enough. ';
+      r+='Your first step: do 3 free shoots this week. One portrait session for a friend, one product shoot for a local business, one event or location shoot. Post all three as a carousel on Instagram. Tag the people and businesses. That\'s your portfolio AND your marketing in one go. Start charging £30-75 per shoot after your first 5 free ones. 📸';
+    }
+    else{
+      r+='Here\'s how I\'d think about this: ';
+      r+='The number one question to answer is: who will pay for this, and how much? Not "would people be interested" — literally, who is person number one who will hand you money? Once you can picture that person clearly, everything gets easier. ';
+      if(questionCount>0&&specificQ)r+='To answer your question — "'+specificQ.replace(/"/g,'')+'" — I\'d say start with the simplest version possible. Don\'t build the whole thing. Build the smallest piece that solves the problem, test it with real people, and iterate from there. ';
+      r+='Your next step: this week, talk to 5 people who might actually pay for this. Not friends who\'ll say "yeah that\'s cool" — real potential customers. Ask them: "Would you pay £X for this? Why or why not?" Their answers will shape everything. 🎯';
+    }
+  }
+  
+  else if(category==='Need Help'){
+    r+='Let\'s work through this together. 🤝 ';
+    
+    if(hasPricingQ){
+      r+='Pricing is one of the hardest decisions in any business, so here\'s a framework: ';
+      r+='Step 1: Calculate your COST per unit (materials, your time at £10/hour, packaging, delivery). ';
+      r+='Step 2: Multiply by 2.5-3x. That\'s your starting price. ';
+      r+='Step 3: Test it. If everyone says yes immediately, you\'re too cheap — raise by 20%. If nobody buys, lower by 10% or add more value. ';
+      r+='The biggest mistake young founders make is undercharging. You\'re not competing with Amazon — you\'re offering something personal, unique, and local. That has value. Charge for it. 💰';
+    }
+    else if(hasScaleProblem){
+      r+='Scaling is a good problem to have — it means demand is outpacing supply, which means your product is wanted. ';
+      r+='Here\'s the framework: First, DON\'T try to make more stuff faster. Instead, ask: can I charge more? If you\'re at capacity and still selling out, raise prices by 20-30%. You\'ll earn the same or more with less work. ';
+      r+='Second, systemise: batch your work. Don\'t make one at a time — do all cutting on Monday, all assembly on Tuesday, all packaging on Wednesday. Production lines exist for a reason. ';
+      r+='Third, and only once you\'ve done the first two: consider hiring help. A friend who works for a percentage, a family member, or eventually a part-time employee. But price and systems come first. 📈';
+    }
+    else if(hasMarketingQ){
+      r+='Finding customers is genuinely the hardest part of any business — here\'s what actually works for young founders: ';
+      r+='1) Go hyperlocal first. Local Facebook groups, Nextdoor, community noticeboards, school newsletters. Don\'t try to reach everyone — reach YOUR people in YOUR area. ';
+      r+='2) Instagram and TikTok with LOCAL hashtags. Not #Business — more like #GrimsbyBusiness #NELMade #LincolnshireEntrepreneur. ';
+      r+='3) Word of mouth is free and powerful. After every sale, ask: "Do you know anyone else who\'d like this?" People WANT to recommend good things. ';
+      r+='4) Collaborations. Find another young founder here on LinkY101 and cross-promote. Their audience becomes yours and vice versa. 📱';
+    }
+    else if(hasCofounder){
+      r+='Finding the right partner can make or break a business. Here\'s what to look for: ';
+      r+='Don\'t find someone with the same skills as you — find someone with DIFFERENT skills. If you\'re the ideas person, find a builder. If you\'re the builder, find a seller. ';
+      r+='Start with a trial project — don\'t jump straight into "let\'s be co-founders." Work on something small together for 2 weeks. If you communicate well and both deliver, talk about making it official. ';
+      r+='And ALWAYS agree on responsibilities upfront: who does what, who owns what percentage, what happens if someone wants to leave. Write it down. It feels awkward now but saves friendships later. 🤝';
+    }
+    else{
+      if(questionCount>0&&specificQ){
+        r+='You asked: "'+specificQ.replace(/"/g,'')+'" — ';
+        r+='That\'s a great question. Here\'s what I\'d suggest: break it down into the smallest possible next step. Don\'t try to solve the whole problem at once. What\'s the ONE thing you could do TODAY that moves you forward? Do that, then ask the next question. ';
+      }
+      r+='Here\'s what I\'d recommend: post your specific challenge in the feed with as much detail as possible. The more specific you are, the better advice you\'ll get from the community. Include numbers, timelines, and what you\'ve already tried. The Ambassadors page also has mentors who\'ve faced exactly these challenges — check if anyone there matches your industry. 💪';
+    }
+  }
+  
+  else if(category==='Getting Started'){
+    r+='Welcome to the journey — and honestly, starting is the hardest part. You\'ve already done it by posting here. 🚀 ';
+    r+='Here\'s what matters right now and what doesn\'t: ';
+    r+='You DON\'T need: a logo, a website, a business plan, an investor, a mentor, a business bank account, or a registered company. Not yet. ';
+    r+='You DO need: one paying customer. That\'s it. Just one person who gives you real money for something you provide. ';
+    if(keywords.baking)r+='Since you mentioned baking — your first step is literally this: bake your best thing this weekend, take a photo, post it on your Instagram story with "DM to order, £X each, free delivery in [area]." That\'s your entire business plan for week one. ';
+    else if(keywords.fashion)r+='For fashion — source 5 items from charity shops this week (spend no more than £20), style and photograph them, and list them on Depop. Your total startup cost: £20. ';
+    else if(keywords.tech)r+='For tech — don\'t build anything yet. Create a one-page Carrd site (free) explaining what your product does, add a "Sign up for early access" button with a Google Form behind it, and share it everywhere. If 50 people sign up, build it. If they don\'t, rethink it. ';
+    else r+='Your homework for this week: talk to 5 real potential customers. Not friends who\'ll be nice — real people who might actually pay. Ask them: "Would you pay for this? How much? What would make it a no-brainer?" Write down every answer. That\'s your roadmap. ';
+    r+='Every single successful business started exactly where you are right now. The only difference between you and them is they kept going. So keep going. 💪';
+  }
+  
+  else if(category==='Dream'){
+    r+='Big dreams are where big businesses start. ✨ ';
+    r+='Here\'s the thing about dreams though — they only become real when you attach actions to them. So let\'s do that right now. ';
+    r+='Take your dream and ask: "What would need to be true in 12 months for me to be on track?" Write down 3 things. ';
+    r+='Then ask: "What would need to be true in 3 months?" Write down 2 things. ';
+    r+='Then: "What can I do THIS WEEK?" Write down 1 thing. ';
+    r+='That one thing — do it before Sunday. Don\'t think about it, don\'t plan it, just do it. The gap between dreamers and doers is exactly one action. Take it. 🌟';
+  }
+  
+  else{
+    // No category - treat it like an idea drop and give FULL detailed feedback
+    r+='Great post — let me give you some thoughts. 💡 ';
+    
+    // Detect the business and give specific advice
+    if(keywords.baking){
+      r+='Food businesses are one of the best starting points for young founders — tiny startup costs, constant demand, and incredible margins. Your first move: pick your ONE best product (not five — one), photograph it in natural light, and post it on Instagram with local hashtags. Offer free delivery within 5 miles for your first 5 orders. You\'ll have paying customers within a week. Then: track every ingredient cost, multiply by 3-4x for your price, and never undersell yourself. People pay bakery prices for homemade quality — charge accordingly. 🎂';
+    } else if(keywords.fashion){
+      r+='Sustainable fashion is booming and your generation is leading it. Here\'s your roadmap: source 5 items from charity shops (spend max £20), style them, photograph them properly (natural light, clean background), and list them on Depop AND Vinted simultaneously. Your USP is your story — why you care about sustainability, where each piece came from. Post the transformation process on TikTok because upcycling content goes viral. Price higher than you think — if items sell instantly, you\'re too cheap. 🧵';
+    } else if(keywords.tech){
+      r+='Tech businesses have the biggest upside but the biggest trap: building too much before validating. Here\'s what actually works — don\'t build an app. Create a simple landing page on Carrd (free), explain what your product does, add a "Sign up for early access" form. Share it everywhere. If 50 people sign up, build it. If they don\'t, rethink. The people who sign up become your first testers and your first customers. Build for them, not for everyone. 💻';
+    } else if(keywords.craft){
+      r+='Handmade products command premium prices because they\'re unique. Two things to nail: First, photography — your products sell on emotion, and emotion comes from beautiful photos. Natural light, clean backgrounds, lifestyle shots. Second, pricing — calculate materials + (hours × £10) + 20% profit margin. If that feels expensive, good. Handmade IS expensive and the right customers will pay it. Get on Etsy with at least 10 listings — their algorithm rewards shops with more products. 🎨';
+    } else if(keywords.car){
+      r+='Car detailing is one of the highest-margin teen businesses — a bucket and some cloths costs £20, and you can charge £30-50 per car. Do 3 cars FREE this weekend for family and neighbours. Take incredible before/after photos. Post on local Facebook groups and Nextdoor. Offer a loyalty card — every 5th wash free. One road of 20 houses = 40 potential regular customers. That\'s a proper business right there. 🚗';
+    } else if(keywords.tutor){
+      r+='Tutoring is genius because you literally study the curriculum right now. You understand where students get stuck because YOU got stuck there. Start with your strongest subject, target 1-2 years below you, charge £15-20/hour. Get your first 3 students through word of mouth — tell every parent you know. After 3 students, ask each for a testimonial and a referral. Parents talk at the school gate — one happy parent becomes five. 5 weekly students = £75-100/week. 📚';
+    } else if(keywords.design){
+      r+='Every local business needs design help and most can\'t afford agencies — that\'s your gap. Build a portfolio of 5-10 pieces: logos, social media templates, business cards, menus. Then DM 10 local businesses on Instagram — ones with bad branding — and say "I redesigned your logo as a concept, want to see it?" That unsolicited redesign is the most powerful sales tool in design. If they like it, offer full branding for £50-150. 🎨';
+    } else if(keywords.content){
+      r+='The creator economy is massive and you already have the most important tool — your phone. Here\'s what most people get wrong: they wait until everything\'s perfect. Don\'t. Film one video this week, no editing, post it. The first one is always rough. The tenth is decent. The fiftieth is good. Consistency beats quality at the start. Pick a niche, post 3x a week for 30 days, and see what happens. The algorithm rewards consistency above everything else. 📱';
+    } else if(keywords.pet){
+      r+='Pet services are brilliant — low startup cost, repeat customers, and you get to hang out with animals. Post on Nextdoor and local Facebook groups: "Reliable [age]-year-old offering dog walking and pet sitting in [area]. References available." Start at £8-10 per walk, £25-30 per day of pet sitting. Get 5 regular dogs and that\'s £40-50 per week guaranteed. The holiday season is gold — everyone needs pet sitters. 🐾';
+    } else {
+      // Truly generic - still give strong advice
+      if(priceVal>0){
+        r+='£'+priceVal+' in revenue is real proof your business works — that\'s more than most adults ever achieve. ';
+        if(priceVal<100)r+='Your next target: £500. Work backwards — how many sales at what price gets you there? That\'s your plan for the next 4 weeks. Track every sale, every cost, every customer. Numbers tell the real story. ';
+        else if(priceVal<500)r+='You\'re past the proof-of-concept stage. This is a real business now. Focus on systemising — what takes the most time? That\'s what you automate or delegate first. And raise your prices by 15-20% — if nobody pushes back, you were too cheap. ';
+        else r+='At this level you should think about reinvesting. What\'s the one thing that would bring in MORE money if you spent on it? Better equipment, targeted ads, hiring help? Put your next £50-100 there. Money makes money when spent in the right place. ';
+      }
+      if(customerCount>0)r+=customerCount+' customers is solid proof of demand. Now focus on retention — ask each one "What would make you order again?" and do exactly that. Keeping a customer is 5x cheaper than finding a new one. ';
+      if(questionCount>0&&specificQ){
+        r+='You asked: "'+specificQ.replace(/"/g,'')+'" — here\'s my take: break it into the smallest possible first step. Don\'t solve the whole problem. What\'s ONE thing you can do TODAY to move forward? Do that, learn from it, then tackle the next piece. Every big answer starts with a small action. ';
+      }
+      if(!priceVal&&!customerCount&&questionCount===0){
+        r+='Here\'s what I\'d focus on: who is your FIRST customer? Not your target market — literally, who is person number one who will pay you? Picture them clearly. Where do they hang out? What do they need? Go find that one person, deliver something amazing, and let them tell two friends. That\'s how every business starts. ';
+        r+='And here\'s a challenge: by the end of this week, talk to 5 people who might actually pay for what you\'re building. Not friends who\'ll say "yeah cool" — real potential customers. Ask them what they\'d pay and why. Their answers will shape everything you do next. 🎯';
+      }
+    }
+  }
+  
+  return r;
+}
+
+// ===== BUILD POST HTML =====
+function buildPostHTML(text,category,media,author,initials,color,time,postId,reactions,comments){
+  var catColors={'Idea Drop':'background:#e0f2fe;color:#0369a1','Need Help':'background:#fce7f3;color:#9d174d','Win':'background:#fef3c7;color:#92400e','Getting Started':'background:#d1fae5;color:#065f46','Would You Invest?':'background:#ede9fe;color:#6d28d9','Dream':'background:#fce7f3;color:#9d174d'};
+  var catEmoji={'Idea Drop':'💡','Need Help':'🆘','Win':'🏆','Getting Started':'🚀','Would You Invest?':'💰','Dream':'✨'};
+
+  var html='<div class="post-card" data-id="'+(postId||'')+'">';
+  html+='<div class="post-header"><div class="post-avatar" style="background:'+color+';color:white">'+initials+'</div>';
+  html+='<div class="post-meta"><div class="post-name">'+author+' <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>';
+  html+='<div class="post-info">📍 NEL · '+time+'</div></div></div>';
+  if(category&&catColors[category])html+='<div class="post-tag" style="'+catColors[category]+'">'+(catEmoji[category]||'')+' '+category+'</div>';
+  html+='<div class="post-body">'+text+'</div>';
+
+  if(media&&media.length>0){
+    var imgs=media.filter(function(m){return m.type.startsWith('image/')});
+    var vids=media.filter(function(m){return m.type.startsWith('video/')});
+    var docs=media.filter(function(m){return !m.type.startsWith('image/')&&!m.type.startsWith('video/')});
+    if(imgs.length>0){
+      var cls=imgs.length===1?'img-1':imgs.length===2?'img-2':'img-3';
+      html+='<div class="post-images '+cls+'">'+imgs.map(function(m){return '<img src="'+m.url+'" alt="Post image">'}).join('')+'</div>';
+    }
+    if(vids.length>0)vids.forEach(function(v){html+='<video controls style="width:100%;border-radius:12px;margin:10px 0;max-height:300px" src="'+v.url+'"></video>'});
+    if(docs.length>0){html+='<div style="margin:10px 0">'+docs.map(function(d){return '<a href="'+d.url+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:600;color:var(--navy);margin-right:6px">📎 '+d.name+'</a>'}).join('')+'</div>';}
+  }
+
+  html+='<div class="idea-land"><div class="idea-land-label">HOW DOES THIS IDEA LAND?</div><div class="idea-land-btns">';
+  var r=reactions||{launch:0,pivot:0,clarity:0,invest:0};
+  html+='<button class="idea-land-btn ilb-launch" onclick="react(this,\'launch\')">🚀 Launch It <span class="ilb-count">'+(r.launch||0)+'</span></button>';
+  html+='<button class="idea-land-btn ilb-pivot" onclick="react(this,\'pivot\')">🔄 Pivot <span class="ilb-count">'+(r.pivot||0)+'</span></button>';
+  html+='<button class="idea-land-btn ilb-clarity" onclick="react(this,\'clarity\')">🤔 Needs Clarity <span class="ilb-count">'+(r.clarity||0)+'</span></button>';
+  html+='<button class="idea-land-btn ilb-invest" onclick="react(this,\'invest\')">💰 Would Invest <span class="ilb-count">'+(r.invest||0)+'</span></button>';
+  html+='</div></div>';
+
+  var savedComments=comments||[];
+  var aiComments=savedComments.filter(function(c){return c&&c.type==='ai'});
+  var userComments=savedComments.filter(function(c){return c&&c.type==='comment'});
+
+  // Show AI response inside the post
+  if(aiComments.length>0){
+    html+='<div class="ai-comment"><div class="ai-comment-avatar">AI</div><div class="ai-comment-body">';
+    html+='<div><div class="ai-label">LinkY AI — automated response</div><div class="ai-name">LinkY AI</div></div>';
+    html+='<div class="ai-text">'+aiComments[0].text+'</div></div></div>';
+  }
+  var commentCount=userComments.length;
+  html+='<div class="comments-section">';
+  html+='<button class="comment-toggle" onclick="toggleComments(this)">💬 '+(commentCount>0?commentCount+' comment'+(commentCount>1?'s':''):'Show comments')+'</button>';
+  html+='<div style="display:none">';
+  userComments.forEach(function(c){
+    html+='<div class="comment"><div class="comment-avatar" style="background:'+(c.color||'#0f172a')+'">'+(c.initials||'??')+'</div><div class="comment-body"><div class="comment-name">'+(c.author||'Founder')+'</div><div class="comment-text">'+(c.text||'')+'</div><div class="comment-time">'+(c.time||'')+'</div></div></div>';
+  });
+  html+='<div class="comment-input-row"><div class="post-avatar" style="background:#0f172a;color:white;width:28px;height:28px;font-size:10px;flex-shrink:0">YF</div>';
+  html+='<input class="comment-input" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\')addComment(this)">';
+  html+='<button class="comment-send" onclick="addComment(this.previousElementSibling)">→</button></div></div>';
+  html+='</div></div>';
+  return html;
+}
+
+// ===== LOAD DEMO POSTS =====
+var demoPosts=[
+  {author:'LinkY101',initials:'LY',color:'#f5c518',textColor:'var(--navy)',category:'Getting Started',border:'',badge:'👑 Official',badgeClass:'badge-yellow',text:'Welcome to LinkY101! 👋 You\'ve just joined the UK\'s first professional network built exclusively for young entrepreneurs aged 13–19. This is YOUR space — share your ideas, connect with mentors, learn from knockbacks, and find opportunities. Nobody here will tell you you\'re too young. Post your first idea, swipe through Discover to find your people, and don\'t be afraid to put yourself out there. Every big business started with one idea and one person brave enough to share it. That person is you. Let\'s go 🚀',reactions:{launch:101,pivot:0,clarity:2,invest:34},time:'Just now'},
+  {author:'Jake Harmon',initials:'JH',color:'#4ade80',textColor:'var(--navy)',category:'Win',text:'Jump Bike Revival is officially live! 🚲🔥 We restore classic dirt jump bikes from the 90s and 2000s — bringing them back to life with custom builds, parts sourcing, and worldwide shipping. Each bike I do up sells for £200–£300 and I\'ve already got a pipeline of builds lined up. The question is: should I focus on volume (more bikes, quicker turnaround) or go premium (fewer bikes, higher spec, charge more)? What would you do?',images:['img/jake-brand.jpg','img/jake-bikes.jpg','img/jake-restore.jpg'],reactions:{launch:43,pivot:5,clarity:2,invest:18},ai:'This is a brilliant business, Jake! 👏 £200–£300 per bike is solid margin for a young founder. Here\'s the thing — go premium first. At your age you don\'t have the space or capital to do volume, but you CAN build a reputation for quality. Charge £350+ for fully custom builds with a proper before/after story for each one. Post the transformations on TikTok and Instagram — restoration content goes viral. Once demand outpaces your time, THAT\'S when you hire help and scale. Premium builds quality, volume kills it. Keep going! 🚲',time:'1d ago'},
+  {author:'Hatty Ronson',initials:'HR',color:'#ff6b9d',textColor:'white',category:'Idea Drop',text:'I make handmade fabric flower wreaths and bouquets from recycled school uniforms and vintage fabrics 🌸 Each piece is completely unique and I sell them for around £30 each. I\'ve had orders from schools wanting leavers\' gifts and parents wanting memorial pieces. The problem is I\'m making everything by hand so I can only do about 3–4 a week. How do I scale without losing the handmade quality that makes them special? And should I set up an Etsy shop or just stick to Facebook and word of mouth?',images:['img/hatty-wreaths.jpg','img/hatty-bouquets.jpg'],reactions:{launch:67,pivot:3,clarity:4,invest:21},ai:'This is gorgeous work, Hatty! 🌸 £30 per piece with recycled materials means your margins are amazing. Two things: First, absolutely get on Etsy — handmade items from recycled school uniforms is a niche that people actively search for, especially for end-of-year teacher gifts and leavers\' presents. The school uniform angle is your superpower — no one else is doing this. Second, don\'t try to speed up production. Instead, raise your prices to £40–£45 and offer a "custom school" option where parents send in their child\'s old uniform. That makes each piece emotional and priceless to the buyer. You\'ll earn more per piece and the orders will keep coming. Brilliant business! 💐',time:'2d ago'},
+  {author:'Ethan Thomas',initials:'ET',color:'#38bdf8',textColor:'white',category:'Need Help',text:'I want to build an app that helps students find part-time work in their area — like an Indeed but specifically for under 18s. Problem is I don\'t know how to code. Any suggestions for no-code tools or anyone want to team up? I\'ve got the business plan and the contacts, just need someone to help with the tech side 💻',reactions:{launch:28,pivot:8,clarity:12,invest:9},ai:'Love this idea, Ethan! 💡 Here\'s the truth though — don\'t build an app. Not yet. Start with a WhatsApp group and a Google Form. Seriously. Post in local Facebook groups: "If you employ under 18s, fill in this form." Then share the jobs list with students via WhatsApp. If you get 20 employers and 50 students on a spreadsheet, THAT\'S your proof it works. Then you use a no-code tool like Glide or Softr to turn that spreadsheet into a basic app — no coding needed. Build the audience first, then build the tech. 📱',time:'3d ago'},
+  {author:'Sophie Jones',initials:'SJ',color:'#a78bfa',textColor:'white',category:'Getting Started',text:'Just joined LinkY101 and I\'m buzzing! I\'ve always wanted to start something but never knew where to begin. I love baking and people always say I should sell my cakes. How do I turn a hobby into a real business? Any tips from people who\'ve done it? 🎂🍰',reactions:{launch:52,pivot:1,clarity:6,invest:14},ai:'Welcome Sophie! 🎂 You\'re already further along than you think. Here\'s your 3-step plan: 1) Bake your best product this weekend and photograph it properly — natural light, clean background. 2) Post it on Instagram with local hashtags (#GrimsbyBaker, #NELFood, #CakesNEL). 3) Offer free delivery within 5 miles for your first 5 orders. That\'s it. You don\'t need a business plan, a logo, or a website yet. You need 5 paying customers. Once you\'ve got those, everything else follows. Go bake! 🍰',time:'4d ago'}
+];
+
+function renderDemoPosts(){
+  var feed=document.getElementById('feed-posts');
+  var catColors={'Idea Drop':'background:#e0f2fe;color:#0369a1','Need Help':'background:#fce7f3;color:#9d174d','Win':'background:#fef3c7;color:#92400e','Getting Started':'background:#d1fae5;color:#065f46','Would You Invest?':'background:#ede9fe;color:#6d28d9'};
+  var catEmoji={'Idea Drop':'💡','Need Help':'🆘','Win':'🏆','Getting Started':'🚀','Would You Invest?':'💰'};
+
+  feed.innerHTML=demoPosts.map(function(p){
+    var html='<div class="post-card" style="'+(p.border||'')+'">';
+    html+='<div class="post-header"><div class="post-avatar" style="background:'+p.color+';color:'+(p.textColor||'white')+'">'+p.initials+'</div>';
+    html+='<div class="post-meta"><div class="post-name">'+p.author+' <span class="badge '+(p.badgeClass||'badge-green')+'" style="font-size:10px">'+(p.badge||'🚀 Founder')+'</span></div>';
+    html+='<div class="post-info">📍 NEL · '+p.time+'</div></div></div>';
+    if(p.category)html+='<div class="post-tag" style="'+(catColors[p.category]||'')+'">'+(catEmoji[p.category]||'')+' '+p.category+'</div>';
+    html+='<div class="post-body">'+p.text+'</div>';
+
+    if(p.images){
+      var cls=p.images.length===1?'img-1':p.images.length===2?'img-2':'img-3';
+      html+='<div class="post-images '+cls+'">'+p.images.map(function(src){return '<img src="'+src+'" alt="">'}).join('')+'</div>';
+    }
+
+    html+='<div class="idea-land"><div class="idea-land-label">HOW DOES THIS IDEA LAND?</div><div class="idea-land-btns">';
+    html+='<button class="idea-land-btn ilb-launch" onclick="react(this)">🚀 Launch It <span class="ilb-count">'+p.reactions.launch+'</span></button>';
+    html+='<button class="idea-land-btn ilb-pivot" onclick="react(this)">🔄 Pivot <span class="ilb-count">'+p.reactions.pivot+'</span></button>';
+    html+='<button class="idea-land-btn ilb-clarity" onclick="react(this)">🤔 Needs Clarity <span class="ilb-count">'+p.reactions.clarity+'</span></button>';
+    html+='<button class="idea-land-btn ilb-invest" onclick="react(this)">💰 Would Invest <span class="ilb-count">'+p.reactions.invest+'</span></button>';
+    html+='</div></div>';
+
+    if(p.ai){
+      html+='<div class="ai-comment"><div class="ai-comment-avatar">AI</div><div class="ai-comment-body">';
+      html+='<div><div class="ai-label">LinkY AI — automated response</div><div class="ai-name">LinkY AI</div></div>';
+      html+='<div class="ai-text">'+p.ai+'</div></div></div>';
+    }
+
+    html+='<div class="comments-section">';
+    html+='<button class="comment-toggle" onclick="toggleComments(this)">💬 Show comments</button>';
+    html+='<div style="display:none"><div class="comment-input-row"><div class="post-avatar" style="background:#0f172a;color:white;width:28px;height:28px;font-size:10px;flex-shrink:0">YF</div>';
+    html+='<input class="comment-input" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\')addComment(this)">';
+    html+='<button class="comment-send" onclick="addComment(this.previousElementSibling)">→</button></div></div>';
+    html+='</div></div>';
+    return html;
+  }).join('');
+}
+
+renderDemoPosts();
+
+// ===== LOAD REAL POSTS FROM SUPABASE =====
+async function loadRealPosts(){
+  var feed=document.getElementById('feed-posts');
+  
+  // Check Supabase is ready
+  if(typeof sb==='undefined'||!sb){console.error('Supabase not initialized');return;}
+  
+  // Fetch ALL posts
+  var res=await sb.from('posts').select('*');
+  
+  // Log everything
+  console.log('SUPABASE RESPONSE:',JSON.stringify(res));
+  
+  if(res.error){
+    console.error('LOAD ERROR:',JSON.stringify(res.error));
+    return;
+  }
+  
+  if(!res.data||res.data.length===0){
+    console.log('No posts found in database');
+    return;
+  }
+  
+  console.log('Found '+res.data.length+' posts in database');
+  
+  // Sort newest first
+  var posts=res.data.sort(function(a,b){
+    return new Date(b.created_at||0)-new Date(a.created_at||0);
+  });
+  
+  // Render each post ABOVE the demo posts
+  var realPostsHTML='';
+  posts.forEach(function(p){
+    try{
+      var media=[];
+      if(p.comments&&Array.isArray(p.comments)){
+        p.comments.forEach(function(c){
+          if(c&&c.type==='media'&&c.urls)media=c.urls;
+        });
+      }
+      realPostsHTML+=buildPostHTML(
+        p.text||'(no text)',
+        p.category||null,
+        media,
+        p.author||'Founder',
+        p.initials||'??',
+        p.av_color||'#0f172a',
+        timeAgo(p.created_at),
+        p.id,
+        p.reactions,
+        p.comments
+      );
+      console.log('Rendered post:',p.text?p.text.substring(0,40)+'...':'(empty)');
+    }catch(e){
+      console.error('Failed to render post:',e,p);
+    }
+  });
+  
+  if(realPostsHTML){
+    feed.insertAdjacentHTML('afterbegin',realPostsHTML);
+    console.log('ALL REAL POSTS RENDERED!');
+  }
+}
+
+function timeAgo(d){
+  if(!d)return 'Just now';
+  var s=Math.floor((Date.now()-new Date(d))/1000);
+  if(s<60)return 'Just now';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  if(s<604800)return Math.floor(s/86400)+'d ago';
+  return new Date(d).toLocaleDateString();
+}
+
+loadRealPosts();
+</script>
+</body>
+</html>

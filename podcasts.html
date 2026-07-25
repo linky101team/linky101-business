@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — In The Business Podcast</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .pod-header { background:var(--white); border-radius:20px; padding:28px; box-shadow:0 4px 20px rgba(15,23,42,0.08); display:flex; gap:24px; align-items:center; margin-bottom:24px; }
+    .pod-art { width:140px; height:140px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:56px; flex-shrink:0; background:linear-gradient(135deg,#4ade80,#059669); }
+    .pod-info h1 { font-size:24px; font-weight:800; color:var(--navy); }
+    .pod-info .pod-hosts { font-size:14px; color:var(--text-muted); margin:4px 0 10px; }
+    .pod-info .pod-desc { font-size:14px; color:var(--text); line-height:1.6; }
+    .pod-stats { display:flex; gap:14px; margin-top:12px; }
+    .pod-stat { font-size:12px; font-weight:700; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
+
+    .episode-card {
+      background:var(--white); border-radius:18px; padding:20px; box-shadow:0 4px 16px rgba(15,23,42,0.06);
+      margin-bottom:14px; display:flex; gap:16px; align-items:flex-start;
+      transition:transform .2s, box-shadow .2s; cursor:pointer;
+    }
+    .episode-card:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(15,23,42,0.1); }
+    .ep-number {
+      width:52px; height:52px; border-radius:14px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:16px; color:var(--navy);
+    }
+    .ep-body { flex:1; }
+    .ep-title { font-size:16px; font-weight:800; color:var(--navy); margin-bottom:4px; }
+    .ep-desc { font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:8px; }
+    .ep-meta { display:flex; gap:12px; font-size:11px; color:var(--text-muted); flex-wrap:wrap; }
+    .ep-play {
+      width:44px; height:44px; border-radius:50%; border:none;
+      background:var(--yellow); color:var(--navy); font-size:18px;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; flex-shrink:0; align-self:center;
+      transition:transform .2s;
+    }
+    .ep-play:hover { transform:scale(1.1); }
+
+    .ep-video-area {
+      display:none; margin-top:14px; border-radius:14px; overflow:hidden;
+      background:linear-gradient(135deg,#fef3c7,#d1fae5);
+      aspect-ratio:16/9; align-items:center; justify-content:center;
+    }
+    .ep-video-area.show { display:flex; }
+    .ep-video-play-big {
+      width:64px; height:64px; border-radius:50%;
+      background:var(--yellow); display:flex; align-items:center; justify-content:center;
+      font-size:24px; color:var(--navy); box-shadow:0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    @media(max-width:600px) {
+      .pod-header { flex-direction:column; text-align:center; padding:20px; }
+      .pod-art { width:100px; height:100px; font-size:40px; margin:0 auto; }
+      .pod-stats { justify-content:center; }
+      .episode-card { flex-direction:column; gap:10px; }
+      .ep-play { align-self:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html" class="active">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+    </div>
+    <button class="bell-btn" onclick="toggleNotifs()" title="Notifications">🔔<span class="bell-dot"></span></button>
+    <div class="role-badge role-badge-founder">Founder</div>
+  </nav>
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-header">🔔 Notifications<span class="mark-read" onclick="markAllRead()">Mark all read</span></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#ff6b9d">MP</div><div><div class="notif-text"><strong>Mia Patel</strong> reacted 🔥 to your post</div><div class="notif-time">2m ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#4ade80">JH</div><div><div class="notif-text"><strong>Jake Harrison</strong> sent a connection request</div><div class="notif-time">1h ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:var(--navy)">NN</div><div><div class="notif-text"><strong>Nick Newman</strong> commented on your idea</div><div class="notif-time">3h ago</div></div></div>
+  </div>
+
+  <div class="page-grid-wide" style="max-width:800px;">
+
+    <!-- Podcast Header -->
+    <div class="pod-header">
+      <div class="pod-art">🎙️</div>
+      <div class="pod-info">
+        <h1>In The Business</h1>
+        <div class="pod-hosts">🎤 Harrison Turner & Tom Mumford</div>
+        <div class="pod-desc">Real conversations with young entrepreneurs about starting, failing, and building businesses. No fluff, no jargon — just honest stories from people who are actually doing it.</div>
+        <div class="pod-stats">
+          <span class="pod-stat">🎧 2.4k listens</span>
+          <span class="pod-stat">📺 12 episodes</span>
+          <span class="pod-stat">⭐ 4.9 rating</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Episodes -->
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#fef3c7;">12</div>
+      <div class="ep-body">
+        <div class="ep-title">How I Made My First £1,000 at 16</div>
+        <div class="ep-desc">We sit down with a teen founder who went from zero to £1,000 in 3 months selling custom phone cases. The highs, the lows, and the DMs that changed everything.</div>
+        <div class="ep-meta"><span>🎧 234 listens</span><span>⏱️ 45 min</span><span>📅 Jul 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#d1fae5;">11</div>
+      <div class="ep-body">
+        <div class="ep-title">School vs Business — Can You Do Both?</div>
+        <div class="ep-desc">GCSEs, homework, revision... AND a business? We talk to three founders juggling school and startups about how they manage their time.</div>
+        <div class="ep-meta"><span>🎧 189 listens</span><span>⏱️ 38 min</span><span>📅 Jun 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#fce7f3;">10</div>
+      <div class="ep-body">
+        <div class="ep-title">The Pitch That Changed Everything</div>
+        <div class="ep-desc">What happens when a 15-year-old pitches to a room of investors? Harrison and Tom break down the best (and worst) pitches they've seen.</div>
+        <div class="ep-meta"><span>🎧 312 listens</span><span>⏱️ 42 min</span><span>📅 Jun 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#e0f2fe;">9</div>
+      <div class="ep-body">
+        <div class="ep-title">From Side Hustle to Real Business</div>
+        <div class="ep-desc">When does a side hustle become a proper business? We explore the moment founders knew they had something real — and what they did next.</div>
+        <div class="ep-meta"><span>🎧 178 listens</span><span>⏱️ 41 min</span><span>📅 May 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#ede9fe;">8</div>
+      <div class="ep-body">
+        <div class="ep-title">Imposter Syndrome: Are We All Just Winging It?</div>
+        <div class="ep-desc">That voice in your head saying you're not good enough? Turns out every founder has it. Harrison and Tom open up about their own battles with self-doubt.</div>
+        <div class="ep-meta"><span>🎧 256 listens</span><span>⏱️ 35 min</span><span>📅 May 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#fef3c7;">7</div>
+      <div class="ep-body">
+        <div class="ep-title">Instagram Marketing on a £0 Budget</div>
+        <div class="ep-desc">No budget? No problem. Two teen founders share exactly how they grew to 5,000 followers and their first customers using nothing but their phone.</div>
+        <div class="ep-meta"><span>🎧 298 listens</span><span>⏱️ 39 min</span><span>📅 Apr 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#d1fae5;">6</div>
+      <div class="ep-body">
+        <div class="ep-title">Parents: Help or Hindrance?</div>
+        <div class="ep-desc">Your parents want to help but sometimes they just don't get it. We talk about navigating family support, setting boundaries, and when to listen.</div>
+        <div class="ep-meta"><span>🎧 167 listens</span><span>⏱️ 44 min</span><span>📅 Apr 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+    <div class="episode-card" onclick="toggleVideo(this)">
+      <div class="ep-number" style="background:#fce7f3;">5</div>
+      <div class="ep-body">
+        <div class="ep-title">Our Biggest Failures (So Far)</div>
+        <div class="ep-desc">Harrison and Tom share their own knockback stories — the products nobody bought, the partnerships that fell apart, and what they'd do differently.</div>
+        <div class="ep-meta"><span>🎧 345 listens</span><span>⏱️ 48 min</span><span>📅 Mar 2026</span></div>
+        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+      </div>
+      <button class="ep-play">▶</button>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleVideo(card) {
+      const video = card.querySelector('.ep-video-area');
+      const isShowing = video.classList.contains('show');
+      // Close all
+      document.querySelectorAll('.ep-video-area').forEach(v => v.classList.remove('show'));
+      // Toggle this one
+      if (!isShowing) video.classList.add('show');
+    }
+  </script>
+
+  <script>
+    function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show');}
+    function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none';}
+    document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show');});
+  </script>
+</body>
+</html>

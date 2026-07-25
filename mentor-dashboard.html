@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Mentor Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo">
+      <span class="logo-circle">LY</span>LinkY<span class="yellow">101</span>
+    </a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East Lincolnshire..."></div>
+    <div class="topnav-links">
+      <a href="mentor-dashboard.html" class="active">📊 <span>Dashboard</span></a>
+      <a href="mentor-founders.html">👥 <span>My Founders</span></a>
+      <a href="mentor-requests.html">🔔 <span>Requests</span></a>
+      <a href="mentor-knockbacks.html">💪 <span>Knockbacks</span></a>
+      <a href="mentor-help-topics.html">🔥 <span>Help Topics</span></a>
+      <a href="mentor-profile.html">👤 <span>Profile</span></a>
+    </div>
+    <div class="role-badge role-badge-mentor">Mentor</div>
+  </nav>
+
+  <div class="page-grid">
+
+    <!-- LEFT SIDEBAR -->
+    <aside>
+      <div class="card profile-sidebar">
+        <div class="profile-banner banner-mentor"></div>
+        <div class="avatar" style="background:#38bdf8">JT</div>
+        <div class="name">James T.</div>
+        <div class="role-line">Business Mentor · CEO <span class="badge badge-green" style="font-size:11px">🤝 Mentor</span></div>
+        <div style="margin-top:8px;">
+          <span class="badge badge-yellow">🔥 7-day streak</span>
+        </div>
+        <div class="profile-stats">
+          <div>Founders helped <span>5</span></div>
+          <div>Reactions <span>38</span></div>
+          <div>Profile views <span>12</span></div>
+        </div>
+        <div class="location-badge">📍 London, UK</div>
+      </div>
+
+      <div class="card sidebar-nav" style="margin-top:16px">
+        <a href="mentor-dashboard.html" class="active">📊 Dashboard</a>
+        <a href="mentor-founders.html">👥 My Founders</a>
+        <a href="mentor-requests.html">🔔 Requests</a>
+        <a href="mentor-knockbacks.html">💪 Knockbacks</a>
+        <a href="mentor-help-topics.html">🔥 Help Topics</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      <!-- Welcome Banner -->
+      <div class="hero-banner banner-mentor" style="margin-bottom:20px;">
+        <div>
+          <h2>👋 Welcome back, James</h2>
+          <p>You have 3 pending connection requests from young founders</p>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+        <div class="stat-box stat-box-green">
+          <div class="stat-num">5</div>
+          <div class="stat-label">Founders Helped</div>
+        </div>
+        <div class="stat-box stat-box-pink">
+          <div class="stat-num">38</div>
+          <div class="stat-label">Reactions</div>
+        </div>
+        <div class="stat-box" style="background:#d1fae5;">
+          <div class="stat-num" style="color:#059669;">3</div>
+          <div class="stat-label">Pending Requests</div>
+        </div>
+        <div class="stat-box stat-box-yellow">
+          <div class="stat-num">12</div>
+          <div class="stat-label">Profile Views</div>
+        </div>
+      </div>
+
+      <!-- Latest Requests -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">🔔 Latest Requests</div>
+
+        <div class="request-card" style="border-left-color:#ff6b9d;">
+          <div class="post-header">
+            <div class="post-avatar" style="background:#ff6b9d;color:white">SM</div>
+            <div class="post-meta">
+              <div class="post-name">Sophie M. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
+              <div class="post-info">Sustainable Fashion · Grimsby</div>
+            </div>
+          </div>
+          <div class="request-btns">
+            <button class="btn-accept">✓ Accept</button>
+            <button class="btn-decline">✕ Decline</button>
+          </div>
+        </div>
+
+        <div class="request-card" style="border-left-color:#38bdf8;">
+          <div class="post-header">
+            <div class="post-avatar" style="background:#38bdf8;color:white">AK</div>
+            <div class="post-meta">
+              <div class="post-name">Aisha K. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
+              <div class="post-info">Tutoring Platform · NEL</div>
+            </div>
+          </div>
+          <div class="request-btns">
+            <button class="btn-accept">✓ Accept</button>
+            <button class="btn-decline">✕ Decline</button>
+          </div>
+        </div>
+
+        <div class="request-card" style="border-left-color:#a78bfa;">
+          <div class="post-header">
+            <div class="post-avatar" style="background:#a78bfa;color:white">HR</div>
+            <div class="post-meta">
+              <div class="post-name">Hatty R. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
+              <div class="post-info">Handmade Jewellery · Cleethorpes</div>
+            </div>
+          </div>
+          <div class="request-btns">
+            <button class="btn-accept">✓ Accept</button>
+            <button class="btn-decline">✕ Decline</button>
+          </div>
+        </div>
+
+        <div style="text-align:right;margin-top:8px;">
+          <a href="mentor-requests.html" style="font-size:13px;font-weight:700;color:var(--navy);">View all requests →</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside>
+      <!-- Impact -->
+      <div class="card">
+        <div class="card-header">📊 Your Impact</div>
+        <div class="impact-widget">
+          <div class="impact-num">
+            <div class="num" style="color:#059669;">5</div>
+            <div class="label">Founders</div>
+          </div>
+          <div class="impact-num">
+            <div class="num" style="color:#db2777;">38</div>
+            <div class="label">Reactions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">⚡ Recent Activity</div>
+        <div class="activity-item">🔥 Sophie M. reacted to your post · 2h</div>
+        <div class="activity-item">💬 Aisha K. commented · 5h</div>
+        <div class="activity-item">🤝 Hatty R. connected · 1d</div>
+        <div class="activity-item">🏆 Jake H. hit a milestone · 2d</div>
+      </div>
+
+      <!-- Streak -->
+      <div class="card streak-widget" style="margin-top:16px;">
+        <div class="card-header">🔥 Your Streak</div>
+        <div class="streak-number" style="color:#f97316;">7</div>
+        <div class="streak-text">day streak — keep it going!</div>
+        <div class="streak-days">
+          <div class="streak-day" style="background:#f97316;color:white;">M</div>
+          <div class="streak-day" style="background:#f97316;color:white;">T</div>
+          <div class="streak-day" style="background:#f97316;color:white;">W</div>
+          <div class="streak-day" style="background:#f97316;color:white;">T</div>
+          <div class="streak-day" style="background:#f97316;color:white;">F</div>
+          <div class="streak-day" style="background:#f97316;color:white;">S</div>
+          <div class="streak-day" style="background:#f97316;color:white;">S</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</body>
+</html>

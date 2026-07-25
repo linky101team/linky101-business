@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Ambassadors</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .amb-list { max-width:800px; margin:0 auto; }
+
+    /* Clickable ambassador card */
+    .amb-card {
+      background:var(--white); border-radius:20px; overflow:hidden;
+      box-shadow:0 4px 16px rgba(15,23,42,0.06); margin-bottom:14px;
+      cursor:pointer; transition:transform .2s, box-shadow .2s;
+    }
+    .amb-card:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(15,23,42,0.1); }
+    .amb-card.open { cursor:default; }
+    .amb-card.open:hover { transform:none; }
+
+    .amb-preview {
+      display:flex; align-items:center; gap:16px; padding:18px 22px;
+    }
+    .amb-avatar {
+      width:60px; height:60px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:22px; color:white;
+      box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    }
+    .amb-info { flex:1; }
+    .amb-name { font-size:18px; font-weight:800; color:var(--navy); }
+    .amb-org { font-size:13px; color:var(--text-muted); margin-top:1px; }
+    .amb-snippet { font-size:13px; color:var(--text-muted); margin-top:4px; }
+    .amb-pills { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+    .amb-pill { padding:3px 10px; border-radius:99px; font-size:11px; font-weight:600; background:var(--bg); color:var(--navy); }
+    .amb-arrow {
+      font-size:20px; color:var(--text-muted); transition:transform .3s;
+      flex-shrink:0;
+    }
+    .amb-card.open .amb-arrow { transform:rotate(180deg); }
+
+    /* Expanded content */
+    .amb-expanded {
+      display:none; padding:0 22px 24px;
+      border-top:1px solid var(--border);
+    }
+    .amb-card.open .amb-expanded { display:block; }
+
+    .amb-about { font-size:14px; line-height:1.7; color:var(--text); margin-top:16px; }
+
+    .amb-video {
+      margin-top:16px; border-radius:14px; overflow:hidden;
+      background:linear-gradient(135deg,#fef3c7,#fce7f3);
+      position:relative; aspect-ratio:16/9;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer;
+    }
+    .amb-video-play {
+      width:60px; height:60px; border-radius:50%;
+      background:var(--yellow); display:flex;
+      align-items:center; justify-content:center;
+      font-size:22px; color:var(--navy);
+      box-shadow:0 4px 20px rgba(0,0,0,0.15);
+      transition:transform .2s;
+    }
+    .amb-video:hover .amb-video-play { transform:scale(1.1); }
+    .amb-video-label {
+      position:absolute; bottom:12px; left:14px;
+      color:var(--navy); font-size:12px; font-weight:700;
+      background:rgba(255,255,255,0.85); padding:4px 12px; border-radius:99px;
+    }
+
+    /* Advice cards */
+    .advice-section { margin-top:20px; }
+    .advice-section h3 { font-size:16px; font-weight:800; margin-bottom:12px; color:var(--navy); }
+    .advice-card {
+      background:var(--bg); border-radius:14px; padding:16px 18px;
+      margin-bottom:10px; position:relative;
+      border-left:4px solid var(--yellow);
+    }
+    .advice-number {
+      position:absolute; top:12px; right:14px;
+      width:28px; height:28px; border-radius:50%;
+      background:var(--yellow); color:var(--navy);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:13px;
+    }
+    .advice-text { font-size:15px; font-weight:700; color:var(--navy); line-height:1.4; margin-bottom:6px; padding-right:36px; }
+    .advice-detail { font-size:13px; color:var(--text-muted); line-height:1.6; }
+
+    /* Knockback */
+    .knockback-box {
+      background:linear-gradient(135deg,#fef3c7,#fce7f3);
+      border-radius:14px; padding:18px; margin-top:16px;
+    }
+    .knockback-box h4 { font-size:13px; font-weight:800; color:var(--pink); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+    .knockback-box p { font-size:14px; color:var(--navy); line-height:1.7; font-style:italic; }
+
+    .amb-stats-row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+    .amb-stat-pill { padding:5px 12px; border-radius:99px; font-size:11px; font-weight:700; background:var(--bg); color:var(--navy); }
+
+    @media(max-width:600px){
+      .amb-preview { padding:14px 16px; gap:12px; }
+      .amb-avatar { width:48px; height:48px; font-size:18px; }
+      .amb-name { font-size:16px; }
+      .amb-expanded { padding:0 16px 18px; }
+      .advice-text { font-size:14px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html" class="active">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+    </div>
+    <button class="bell-btn" onclick="toggleNotifs()" title="Notifications">🔔<span class="bell-dot"></span></button>
+    <div class="role-badge role-badge-founder">Founder</div>
+  </nav>
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-header">🔔 Notifications<span class="mark-read" onclick="markAllRead()">Mark all read</span></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#ff6b9d">MP</div><div><div class="notif-text"><strong>Mia Patel</strong> reacted 🔥 to your post</div><div class="notif-time">2m ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#4ade80">JH</div><div><div class="notif-text"><strong>Jake Harrison</strong> sent a connection request</div><div class="notif-time">1h ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:var(--navy)">NN</div><div><div class="notif-text"><strong>Nick Newman</strong> commented on your idea</div><div class="notif-time">3h ago</div></div></div>
+  </div>
+
+  <div class="page-grid-wide" style="max-width:860px;">
+    <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#fef3c7,#fce7f3);">
+      <div>
+        <h2>🌟 LinkY101 Ambassadors</h2>
+        <p>Real business leaders sharing their stories, knockbacks, and hard-won advice. Tap to learn more.</p>
+      </div>
+    </div>
+
+    <div class="amb-list">
+
+      <!-- Nick Newman -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:var(--yellow);color:var(--navy)">NN</div>
+          <div class="amb-info">
+            <div class="amb-name">Nick Newman</div>
+            <div class="amb-org">CEO, National Careers Week CIC</div>
+            <div class="amb-snippet">Built the UK's biggest careers awareness campaign from nothing. 3 knockback stories shared.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 38 inspired</span>
+              <span class="amb-pill">🎓 Careers</span>
+              <span class="amb-pill">📍 NEL</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">
+            Founder and CEO of National Careers Week — the UK's largest careers awareness campaign reaching millions of students every year. Nick built NCW from nothing, getting rejected by dozens of organisations before it took off. He's passionate about helping young people discover what they're capable of and connecting them with the right people. A LinkY101 ambassador because he believes every teenager deserves a professional network.
+          </div>
+
+          <div class="amb-video" style="margin-top:16px;">
+            <div class="amb-video-play">▶</div>
+            <div class="amb-video-label">🎥 Nick's message to young entrepreneurs · 2:34</div>
+          </div>
+
+          <div class="advice-section">
+            <h3>💡 Nick's Advice</h3>
+            <div class="advice-card">
+              <div class="advice-number">1</div>
+              <div class="advice-text">Start building your network before you need it</div>
+              <div class="advice-detail">Don't wait until you need something to reach out to people. Build genuine relationships early — volunteer, attend events, ask questions. When the time comes, you'll already have a network that knows and trusts you.</div>
+            </div>
+            <div class="advice-card">
+              <div class="advice-number">2</div>
+              <div class="advice-text">Nobody is going to knock on your door and hand you an opportunity</div>
+              <div class="advice-detail">You have to go find it. Send that email. Ask for that meeting. Apply for that thing you don't think you're ready for. The worst they can say is no.</div>
+            </div>
+            <div class="advice-card">
+              <div class="advice-number">3</div>
+              <div class="advice-text">Your age is your superpower, not your weakness</div>
+              <div class="advice-detail">People love supporting young entrepreneurs. Be curious, be humble, and don't be afraid to ask for help. Most adults are flattered when a young person asks for their advice.</div>
+            </div>
+          </div>
+
+          <div class="knockback-box">
+            <h4>💪 Knockback Story</h4>
+            <p>"When I first pitched National Careers Week, most people didn't get it. 'Why would schools need another awareness week?' I got turned down by dozens of organisations. But I kept going, kept knocking on doors. Now NCW reaches millions of students. If you believe in something, don't let the 'no's stop you."</p>
+          </div>
+          <div class="amb-stats-row">
+            <span class="amb-stat-pill">🔥 38 inspired</span>
+            <span class="amb-stat-pill">📖 3 stories</span>
+            <span class="amb-stat-pill">📅 7 events</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owen Clater -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:#f97316;color:white">OC</div>
+          <div class="amb-info">
+            <div class="amb-name">Owen Clater</div>
+            <div class="amb-org">CEO, Becks & Clates · Angel Investor</div>
+            <div class="amb-snippet">Got laughed out of his first investor meeting. Now he IS the investor backing teen founders.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 41 inspired</span>
+              <span class="amb-pill">💰 Investment</span>
+              <span class="amb-pill">📍 Grimsby</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">Owen built Becks & Clates from the ground up after his first business idea got laughed out of the room. Now he's an angel investor backing the next generation of founders in NEL. He runs 1:1 mentoring, workshops, and pitch practice for young entrepreneurs through the Business Hive in Grimsby. He personally invested in LinkY101 because he sees the gap in the market.</div>
+          <div class="advice-section">
+            <h3>💡 Owen's Advice</h3>
+            <div class="advice-card"><div class="advice-number">1</div><div class="advice-text">Every knockback is just fuel for your next move</div><div class="advice-detail">Rejection isn't failure — it's data. The founders I invest in are the ones who take knockbacks and come back stronger.</div></div>
+            <div class="advice-card"><div class="advice-number">2</div><div class="advice-text">Don't pitch your idea. Pitch the problem you're solving.</div><div class="advice-detail">Nobody cares about your app. They care about the pain point. Lead with the problem, show you understand it, then reveal your solution.</div></div>
+            <div class="advice-card"><div class="advice-number">3</div><div class="advice-text">Revenue beats everything. Get your first paying customer.</div><div class="advice-detail">Forget the pitch deck and the logo. Get one person to pay you. That single transaction teaches you more than a year of planning.</div></div>
+          </div>
+          <div class="knockback-box"><h4>💪 Knockback Story</h4><p>"My first business idea got laughed out of the room by investors. They said the market was too small, that I didn't have the experience. I was 22 and felt crushed. But that rejection lit a fire. Every knockback is just fuel for your next move."</p></div>
+          <div class="amb-stats-row"><span class="amb-stat-pill">🔥 41 inspired</span><span class="amb-stat-pill">📖 2 stories</span><span class="amb-stat-pill">📅 5 events</span></div>
+        </div>
+      </div>
+
+      <!-- Bailey Greetham-Clark -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:#4ade80;color:var(--navy)">BG</div>
+          <div class="amb-info">
+            <div class="amb-name">Bailey Greetham-Clark</div>
+            <div class="amb-org">Founder, BeGreatFitness</div>
+            <div class="amb-snippet">Launched his first product to zero sales. Pivoted, listened to his audience, and built a brand.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 34 inspired</span>
+              <span class="amb-pill">💪 Fitness</span>
+              <span class="amb-pill">📍 NEL</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">Bailey is a young entrepreneur who built BeGreatFitness from scratch after his first product completely flopped. He pivoted, listened to his audience, and built a fitness brand that actually solved a real problem. He's an ambassador because he knows what it's like to be a teenage founder with a dream and no idea where to start.</div>
+          <div class="amb-video" style="margin-top:16px;"><div class="amb-video-play">▶</div><div class="amb-video-label">🎥 How I bounced back from zero sales · 4:12</div></div>
+          <div class="advice-section">
+            <h3>💡 Bailey's Advice</h3>
+            <div class="advice-card"><div class="advice-number">1</div><div class="advice-text">Build what people want, not what you think is cool</div><div class="advice-detail">I spent months building something I was obsessed with. Nobody else was. Ask your audience first. Build THAT instead.</div></div>
+            <div class="advice-card"><div class="advice-number">2</div><div class="advice-text">Zero sales is not the end — it's the beginning</div><div class="advice-detail">That first failure taught me humility, customer research, and how to pivot. If your first thing doesn't work, you've just learned what not to do.</div></div>
+            <div class="advice-card"><div class="advice-number">3</div><div class="advice-text">Done is better than perfect</div><div class="advice-detail">Stop tweaking your logo. Ship it. Get it out there. You can always improve later. Launch ugly, learn fast, iterate.</div></div>
+          </div>
+          <div class="knockback-box"><h4>💪 Knockback Story</h4><p>"I launched my first fitness product and put everything into it. Nobody bought it. Literally zero sales. But instead of quitting I asked my followers what they actually wanted. Turns out I was solving a problem nobody had. BeGreatFitness was born from that failure."</p></div>
+          <div class="amb-stats-row"><span class="amb-stat-pill">🔥 34 inspired</span><span class="amb-stat-pill">📖 2 stories</span><span class="amb-stat-pill">📅 4 events</span></div>
+        </div>
+      </div>
+
+      <!-- Lord Stockwood -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:#38bdf8;color:white">JS</div>
+          <div class="amb-info">
+            <div class="amb-name">Lord Jason Stockwood</div>
+            <div class="amb-org">Business Leader & Community Champion</div>
+            <div class="amb-snippet">Built and scaled multiple ventures. Believes your postcode doesn't define your potential.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 52 inspired</span>
+              <span class="amb-pill">👑 Leadership</span>
+              <span class="amb-pill">📍 NEL</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">A prominent business leader in North East Lincolnshire deeply committed to the local community. Lord Stockwood joined LinkY101 as an ambassador after visiting schools and seeing firsthand how much young people needed a platform to connect and find support.</div>
+          <div class="advice-section">
+            <h3>💡 Lord Stockwood's Advice</h3>
+            <div class="advice-card"><div class="advice-number">1</div><div class="advice-text">Purpose before profit</div><div class="advice-detail">The most successful businesses start with a genuine desire to solve a problem. The money follows purpose. If you're only in it for the cash, people can tell.</div></div>
+            <div class="advice-card"><div class="advice-number">2</div><div class="advice-text">Your postcode doesn't define your potential</div><div class="advice-detail">I've seen incredible talent come from places the world writes off. North East Lincolnshire has produced brilliant entrepreneurs. Don't let anyone tell you your town is too small for big dreams.</div></div>
+          </div>
+          <div class="amb-stats-row"><span class="amb-stat-pill">🔥 52 inspired</span><span class="amb-stat-pill">📖 4 stories</span><span class="amb-stat-pill">📅 3 events</span></div>
+        </div>
+      </div>
+
+      <!-- Sophie Surfleet -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:#a78bfa;color:white">SS</div>
+          <div class="amb-info">
+            <div class="amb-name">Sophie Surfleet</div>
+            <div class="amb-org">E-Factor NEL</div>
+            <div class="amb-snippet">Runs enterprise education across NEL. Has seen firsthand what teenagers can do when given the chance.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 28 inspired</span>
+              <span class="amb-pill">🎓 Education</span>
+              <span class="amb-pill">📍 NEL</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">Sophie leads enterprise and entrepreneurship education across NEL through E-Factor. She's worked with hundreds of young people, running workshops and school programmes that give teenagers their first taste of business.</div>
+          <div class="advice-section">
+            <h3>💡 Sophie's Advice</h3>
+            <div class="advice-card"><div class="advice-number">1</div><div class="advice-text">You don't need permission to start</div><div class="advice-detail">I've watched teenagers wait for someone to tell them it's OK to have a business idea. You don't need anyone to say yes. Start. Make something. Sell something.</div></div>
+            <div class="advice-card"><div class="advice-number">2</div><div class="advice-text">Enterprise isn't just for "business types"</div><div class="advice-detail">Some of the best entrepreneurs I've worked with were artists, coders, bakers, gamers. Enterprise is just finding a problem and figuring out how to fix it.</div></div>
+          </div>
+          <div class="amb-stats-row"><span class="amb-stat-pill">🔥 28 inspired</span><span class="amb-stat-pill">📖 2 stories</span><span class="amb-stat-pill">📅 6 events</span></div>
+        </div>
+      </div>
+
+      <!-- Becky Benfield-Humberstone -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:#ff6b9d;color:white">BB</div>
+          <div class="amb-info">
+            <div class="amb-name">Becky Benfield-Humberstone</div>
+            <div class="amb-org">Business Owner & Mentor Advocate</div>
+            <div class="amb-snippet">Was told she was too young, too inexperienced, too ambitious. Turned those into superpowers.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 22 inspired</span>
+              <span class="amb-pill">💼 Business</span>
+              <span class="amb-pill">📍 NEL</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">Becky was told she was too young, too inexperienced, and too ambitious. She turned every one of those knockbacks into fuel. Now a successful business owner and passionate advocate for mentoring young entrepreneurs in North East Lincolnshire.</div>
+          <div class="advice-section">
+            <h3>💡 Becky's Advice</h3>
+            <div class="advice-card"><div class="advice-number">1</div><div class="advice-text">The people who doubt you are not your audience</div><div class="advice-detail">For every person who says you can't, there are ten who are quietly watching and rooting for you. Focus on them. Build for them. Prove the doubters wrong by succeeding, not by arguing.</div></div>
+            <div class="advice-card"><div class="advice-number">2</div><div class="advice-text">Ask for help. Seriously. Just ask.</div><div class="advice-detail">The biggest mistake I made early on was trying to do everything myself. The moment I started asking for help — from mentors, from peers, from strangers — everything changed. People want to help. Let them.</div></div>
+          </div>
+          <div class="amb-stats-row"><span class="amb-stat-pill">🔥 22 inspired</span><span class="amb-stat-pill">📖 1 story</span><span class="amb-stat-pill">📅 3 events</span></div>
+        </div>
+      </div>
+
+      <!-- Kane Holbrook -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:#eab308;color:var(--navy)">KH</div>
+          <div class="amb-info">
+            <div class="amb-name">Kane Holbrook</div>
+            <div class="amb-org">Business Leader · NEL</div>
+            <div class="amb-snippet">Knows what it takes to build and scale ventures in North East Lincolnshire.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 18 inspired</span>
+              <span class="amb-pill">📈 Scaling</span>
+              <span class="amb-pill">📍 NEL</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">Kane brings practical, no-nonsense business experience to LinkY101. He's built and scaled ventures in North East Lincolnshire and knows the unique challenges and opportunities of building a business in this region.</div>
+          <div class="advice-section">
+            <h3>💡 Kane's Advice</h3>
+            <div class="advice-card"><div class="advice-number">1</div><div class="advice-text">Start local, think global</div><div class="advice-detail">Your first customers are probably in your town. Nail it locally first. Prove it works. Then expand. Too many founders try to go national before they've even conquered their postcode.</div></div>
+          </div>
+          <div class="amb-stats-row"><span class="amb-stat-pill">🔥 18 inspired</span><span class="amb-stat-pill">📖 1 story</span><span class="amb-stat-pill">📅 2 events</span></div>
+        </div>
+      </div>
+
+      <!-- Jaime Reid -->
+      <div class="amb-card" onclick="toggleAmb(this)">
+        <div class="amb-preview">
+          <div class="amb-avatar" style="background:#14b8a6;color:white">JR</div>
+          <div class="amb-info">
+            <div class="amb-name">Jaime Reid</div>
+            <div class="amb-org">Entrepreneur & Community Leader</div>
+            <div class="amb-snippet">Helping young people unlock their business potential one conversation at a time.</div>
+            <div class="amb-pills">
+              <span class="amb-pill">🔥 15 inspired</span>
+              <span class="amb-pill">🤝 Community</span>
+              <span class="amb-pill">📍 NEL</span>
+            </div>
+          </div>
+          <div class="amb-arrow">▼</div>
+        </div>
+        <div class="amb-expanded">
+          <div class="amb-about">Jaime is an entrepreneur and community leader passionate about unlocking the potential of young people in North East Lincolnshire. He believes that every teenager has a business idea worth exploring — they just need someone to listen and point them in the right direction.</div>
+          <div class="advice-section">
+            <h3>💡 Jaime's Advice</h3>
+            <div class="advice-card"><div class="advice-number">1</div><div class="advice-text">Talk to people. That's it. That's the advice.</div><div class="advice-detail">The best business ideas come from conversations, not spreadsheets. Talk to your customers, your friends, your teachers, strangers. Every conversation is a chance to learn something new.</div></div>
+          </div>
+          <div class="amb-stats-row"><span class="amb-stat-pill">🔥 15 inspired</span><span class="amb-stat-pill">📖 1 story</span><span class="amb-stat-pill">📅 2 events</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function toggleAmb(card) {
+      const wasOpen = card.classList.contains('open');
+      // Close all
+      document.querySelectorAll('.amb-card').forEach(c => c.classList.remove('open'));
+      // Open clicked one (if it wasn't already open)
+      if (!wasOpen) {
+        card.classList.add('open');
+        setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+      }
+    }
+  </script>
+
+  <script>
+    function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show');}
+    function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none';}
+    document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show');});
+  </script>
+</body>
+</html>

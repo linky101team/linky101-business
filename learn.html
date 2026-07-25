@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Learn</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .learn-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:18px; }
+
+    /* Featured lesson */
+    .featured-lesson {
+      background:var(--white); border-radius:20px; overflow:hidden;
+      box-shadow:0 4px 20px rgba(15,23,42,0.08); margin-bottom:24px;
+      display:flex; gap:0; cursor:pointer; transition:transform .2s, box-shadow .2s;
+    }
+    .featured-lesson:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(15,23,42,0.12); }
+    .fl-visual {
+      width:280px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+      font-size:56px; position:relative;
+    }
+    .fl-badge {
+      position:absolute; top:14px; left:14px;
+      background:var(--yellow); color:var(--navy); padding:4px 12px;
+      border-radius:99px; font-size:11px; font-weight:800;
+    }
+    .fl-body { padding:24px; flex:1; }
+    .fl-cat { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+    .fl-title { font-size:22px; font-weight:800; color:var(--navy); line-height:1.3; margin-bottom:8px; }
+    .fl-desc { font-size:14px; color:var(--text-muted); line-height:1.6; margin-bottom:14px; }
+    .fl-author { display:flex; align-items:center; gap:10px; }
+    .fl-author-av {
+      width:36px; height:36px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:13px; color:white;
+    }
+    .fl-author-name { font-size:13px; font-weight:700; color:var(--navy); }
+    .fl-author-role { font-size:11px; color:var(--text-muted); }
+    .fl-meta { display:flex; gap:12px; margin-top:12px; }
+    .fl-meta span { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
+
+    /* Lesson card */
+    .lesson-card {
+      background:var(--white); border-radius:18px; overflow:hidden;
+      box-shadow:0 4px 16px rgba(15,23,42,0.06); cursor:pointer;
+      transition:transform .2s, box-shadow .2s;
+    }
+    .lesson-card:hover { transform:translateY(-3px); box-shadow:0 6px 24px rgba(15,23,42,0.1); }
+    .lc-visual {
+      height:120px; display:flex; align-items:center; justify-content:center;
+      font-size:42px; position:relative;
+    }
+    .lc-duration {
+      position:absolute; top:10px; right:12px;
+      background:rgba(255,255,255,0.9); padding:3px 10px;
+      border-radius:99px; font-size:11px; font-weight:700; color:var(--navy);
+    }
+    .lc-type-badge {
+      position:absolute; top:10px; left:12px;
+      padding:3px 10px; border-radius:99px; font-size:10px; font-weight:700;
+    }
+    .lc-body { padding:16px 18px 18px; }
+    .lc-cat { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+    .lc-title { font-size:16px; font-weight:800; color:var(--navy); line-height:1.3; margin-bottom:6px; }
+    .lc-desc { font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:12px; }
+    .lc-footer { display:flex; align-items:center; justify-content:space-between; }
+    .lc-author { display:flex; align-items:center; gap:8px; }
+    .lc-author-av {
+      width:28px; height:28px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:10px; color:white;
+    }
+    .lc-author-name { font-size:12px; font-weight:700; color:var(--navy); }
+    .lc-reactions { font-size:12px; color:var(--text-muted); }
+
+    /* Progress bar on lessons */
+    .lc-progress { height:4px; background:#f1f5f9; border-radius:99px; margin-top:10px; overflow:hidden; }
+    .lc-progress-fill { height:100%; border-radius:99px; background:var(--green); }
+
+    @media(max-width:768px) {
+      .featured-lesson { flex-direction:column; }
+      .fl-visual { width:100%; height:140px; }
+      .learn-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:600px) {
+      .fl-title { font-size:16px; }
+      .fl-body { padding:14px; }
+      .fl-desc { font-size:13px; }
+      .fl-visual { height:120px; font-size:40px; }
+      .fl-meta { flex-wrap:wrap; gap:8px; }
+      .fl-author-av { width:30px; height:30px; }
+      .lc-visual { height:100px; font-size:34px; }
+      .lc-title { font-size:14px; }
+      .lc-desc { font-size:12px; }
+      .lc-body { padding:12px 14px 14px; }
+      .lc-author-av { width:24px; height:24px; font-size:9px; }
+      .lc-author-name { font-size:11px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html" class="active">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+    </div>
+    <button class="bell-btn" onclick="toggleNotifs()" title="Notifications">🔔<span class="bell-dot"></span></button>
+    <div class="role-badge role-badge-founder">Founder</div>
+  </nav>
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-header">🔔 Notifications<span class="mark-read" onclick="markAllRead()">Mark all read</span></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#ff6b9d">MP</div><div><div class="notif-text"><strong>Mia Patel</strong> reacted 🔥 to your post</div><div class="notif-time">2m ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:#4ade80">JH</div><div><div class="notif-text"><strong>Jake Harrison</strong> sent a connection request</div><div class="notif-time">1h ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-avatar" style="background:var(--navy)">NN</div><div><div class="notif-text"><strong>Nick Newman</strong> commented on your idea</div><div class="notif-time">3h ago</div></div></div>
+  </div>
+
+  <div class="page-grid-wide">
+    <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#d1fae5,#e0f2fe);">
+      <div>
+        <h2>📚 Learn</h2>
+        <p>Bite-sized lessons from real mentors and ambassadors. No fluff, just practical advice you can use today.</p>
+      </div>
+    </div>
+
+    <div class="filter-pills">
+      <button class="pill active">🔥 All</button>
+      <button class="pill">🚀 Getting Started</button>
+      <button class="pill">💰 Money & Pricing</button>
+      <button class="pill">📣 Marketing</button>
+      <button class="pill">🎤 Pitching</button>
+      <button class="pill">🧠 Mindset</button>
+      <button class="pill">⚖️ Legal</button>
+    </div>
+
+    <!-- FEATURED LESSON -->
+    <div class="featured-lesson">
+      <div class="fl-visual" style="background:linear-gradient(135deg,#fef3c7,#fed7aa);">
+        <div class="fl-badge">⭐ Featured</div>
+        🎯
+      </div>
+      <div class="fl-body">
+        <div class="fl-cat" style="color:#f97316;">🚀 Getting Started</div>
+        <div class="fl-title">How to Know If Your Idea Is Actually Good</div>
+        <div class="fl-desc">Every founder wonders: "Is this a real business or am I kidding myself?" Owen breaks down the 3 questions you need to answer before you spend a single penny. Spoiler: it's not about whether YOU think it's good.</div>
+        <div class="fl-author">
+          <div class="fl-author-av" style="background:#f97316;">OC</div>
+          <div>
+            <div class="fl-author-name">Owen Clater</div>
+            <div class="fl-author-role">CEO, Becks & Clates · Angel Investor</div>
+          </div>
+        </div>
+        <div class="fl-meta">
+          <span>📖 5 min read</span>
+          <span>🔥 142 views</span>
+          <span>💬 23 comments</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LESSON GRID -->
+    <div class="learn-grid">
+
+      <!-- Lesson 1 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);">
+          <div class="lc-duration">📖 3 min</div>
+          <div class="lc-type-badge" style="background:#d1fae5;color:#059669;">📝 Article</div>
+          💰
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#0284c7;">💰 Money & Pricing</div>
+          <div class="lc-title">Pricing Your Product When You're 15</div>
+          <div class="lc-desc">You don't need an economics degree. Here's a dead simple formula: find what people are willing to pay, then work backwards.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#38bdf8;">NH</div>
+              <span class="lc-author-name">Nick Howe</span>
+            </div>
+            <span class="lc-reactions">🔥 89</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 2 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#fce7f3,#fef3c7);">
+          <div class="lc-duration">🎥 4 min</div>
+          <div class="lc-type-badge" style="background:#fef3c7;color:#d97706;">🎥 Video</div>
+          🎤
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#db2777;">🎤 Pitching</div>
+          <div class="lc-title">Your 60-Second Pitch: What to Say and What to Skip</div>
+          <div class="lc-desc">You've got one minute to hook an investor. Nick breaks down the exact structure: problem, solution, traction, ask. Nothing else.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:var(--navy);">NN</div>
+              <span class="lc-author-name">Nick Newman</span>
+            </div>
+            <span class="lc-reactions">🔥 134</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 3 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);">
+          <div class="lc-duration">📖 4 min</div>
+          <div class="lc-type-badge" style="background:#d1fae5;color:#059669;">📝 Article</div>
+          📣
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#059669;">📣 Marketing</div>
+          <div class="lc-title">Finding Your First 10 Customers (Without Spending a Penny)</div>
+          <div class="lc-desc">Forget ads. Your first customers come from conversations, not campaigns. Here's exactly where to find them and what to say.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#f97316;">OC</div>
+              <span class="lc-author-name">Owen Clater</span>
+            </div>
+            <span class="lc-reactions">🔥 112</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 4 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#ede9fe,#e0e7ff);">
+          <div class="lc-duration">📖 3 min</div>
+          <div class="lc-type-badge" style="background:#ede9fe;color:#7c3aed;">🧠 Mindset</div>
+          🧠
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#7c3aed;">🧠 Mindset</div>
+          <div class="lc-title">Imposter Syndrome: You're Not a Fraud, You're Just 15</div>
+          <div class="lc-desc">Every young founder feels like they don't belong in the room. Here's why that feeling is actually a sign you're exactly where you need to be.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#14b8a6;">BG</div>
+              <span class="lc-author-name">Bailey Greetham-Clark</span>
+            </div>
+            <span class="lc-reactions">🔥 156</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 5 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">
+          <div class="lc-duration">📖 5 min</div>
+          <div class="lc-type-badge" style="background:#fef3c7;color:#d97706;">📝 Article</div>
+          ⚖️
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#d97706;">⚖️ Legal</div>
+          <div class="lc-title">Can You Actually Run a Business Under 18?</div>
+          <div class="lc-desc">Yes. But there are rules. Here's what you need to know about trading as a minor in the UK — from registering with HMRC to getting parental consent.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#6366f1;">SS</div>
+              <span class="lc-author-name">Sophie Surfleet</span>
+            </div>
+            <span class="lc-reactions">🔥 98</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 6 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#fee2e2,#fce7f3);">
+          <div class="lc-duration">🎥 6 min</div>
+          <div class="lc-type-badge" style="background:#fef3c7;color:#d97706;">🎥 Video</div>
+          💪
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#dc2626;">🧠 Mindset</div>
+          <div class="lc-title">What Zero Sales Taught Me About Business</div>
+          <div class="lc-desc">Bailey launched his first product to zero sales. Instead of quitting, he asked one question that changed everything. This is that story.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#14b8a6;">BG</div>
+              <span class="lc-author-name">Bailey Greetham-Clark</span>
+            </div>
+            <span class="lc-reactions">🔥 178</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 7 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);">
+          <div class="lc-duration">📖 3 min</div>
+          <div class="lc-type-badge" style="background:#d1fae5;color:#059669;">📝 Article</div>
+          🤖
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#059669;">🚀 Getting Started</div>
+          <div class="lc-title">Using AI to Build Your Business 10x Faster</div>
+          <div class="lc-desc">You don't need a team. AI tools can help you write copy, design logos, build websites, and create business plans — all for free. Here's how.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#ec4899;">SK</div>
+              <span class="lc-author-name">Sepehr Khosravi</span>
+            </div>
+            <span class="lc-reactions">🔥 201</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 8 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#e0f2fe,#dbeafe);">
+          <div class="lc-duration">📖 4 min</div>
+          <div class="lc-type-badge" style="background:#e0f2fe;color:#0284c7;">📝 Article</div>
+          📋
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#0284c7;">🚀 Getting Started</div>
+          <div class="lc-title">Your First Business Plan on One Page</div>
+          <div class="lc-desc">Forget 30-page documents. Nick Howe's one-page business plan template covers everything an investor needs to see. Download and fill it in.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#38bdf8;">NH</div>
+              <span class="lc-author-name">Nick Howe</span>
+            </div>
+            <span class="lc-reactions">🔥 145</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson 9 -->
+      <div class="lesson-card">
+        <div class="lc-visual" style="background:linear-gradient(135deg,#fce7f3,#ede9fe);">
+          <div class="lc-duration">📖 2 min</div>
+          <div class="lc-type-badge" style="background:#fce7f3;color:#db2777;">💡 Quick Tip</div>
+          🎯
+        </div>
+        <div class="lc-body">
+          <div class="lc-cat" style="color:#db2777;">📣 Marketing</div>
+          <div class="lc-title">The Instagram Bio That Gets You Followers</div>
+          <div class="lc-desc">Your bio is your pitch. In 150 characters you need to say who you are, what you do, and why someone should follow. Here's the formula.</div>
+          <div class="lc-footer">
+            <div class="lc-author">
+              <div class="lc-author-av" style="background:#ff6b9d;">BB</div>
+              <span class="lc-author-name">Becky Benfield-Humberstone</span>
+            </div>
+            <span class="lc-reactions">🔥 67</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show');}
+    function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none';}
+    document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show');});
+  </script>
+</body>
+</html>
