@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LinkY101 — Welcome</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <meta name="description" content="LinkY101 is the UK's first professional network for young entrepreneurs aged 13–19. Connect, learn, and build.">
+  <meta property="og:title" content="LinkY101 — Welcome">
+  <meta property="og:description" content="LinkY101 is the UK's first professional network for young entrepreneurs aged 13–19. Connect, learn, and build.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <style>
     .landing { max-width:560px; margin:40px auto; padding:0 20px; }
     .landing h1 { text-align:center; font-size:28px; margin-bottom:4px; }
@@ -53,6 +59,20 @@
     }
 
     .form-divider { height:1px; background:var(--border); margin:18px 0; }
+
+    .form-error { color:#dc2626; font-size:13px; margin-top:10px; display:none; line-height:1.4; }
+    .form-error.show { display:block; }
+    .spinner {
+      display:inline-block; width:14px; height:14px;
+      border:2px solid rgba(255,255,255,0.4); border-top-color:currentColor;
+      border-radius:50%; animation:linky-spin .7s linear infinite;
+      margin-right:8px; vertical-align:-2px;
+    }
+    @keyframes linky-spin { to { transform:rotate(360deg); } }
+    .form-btn:disabled { opacity:0.7; cursor:not-allowed; }
+    .auth-switch-link { text-align:center; font-size:13px; color:var(--text-muted); margin-top:18px; }
+    .auth-switch-link .link-action { color:var(--navy); font-weight:700; cursor:pointer; text-decoration:underline; }
+    .field-hint { font-size:11px; color:var(--text-muted); margin-top:3px; }
 
     .success-panel { text-align:center; padding:40px 20px; }
     .success-panel .success-icon { font-size:56px; margin-bottom:14px; }
@@ -140,6 +160,33 @@
       <p style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:16px;">
         LinkY101 is currently in pilot across North East Lincolnshire
       </p>
+
+      <div class="auth-switch-link">
+        Already have an account? <span class="link-action" onclick="showPanel('panel-login')">Log in →</span>
+      </div>
+    </div>
+
+    <!-- PANEL: Log In -->
+    <div class="form-panel" id="panel-login">
+      <div class="form-back" onclick="showPanel('panel-roles')">← Back</div>
+      <h2>👋 Welcome Back</h2>
+      <p class="form-sub">Log in to your LinkY101 account.</p>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="Your email address">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Your password">
+      </div>
+
+      <button class="form-btn form-btn-primary" id="login-submit-btn" onclick="submitLogin()">Log In →</button>
+      <div class="form-error" id="login-error"></div>
+
+      <div class="auth-switch-link">
+        Don't have an account? <span class="link-action" onclick="showPanel('panel-roles')">Sign up →</span>
+      </div>
     </div>
 
     <!-- PANEL 2: Young Person -->
@@ -215,11 +262,17 @@
         <textarea id="apply-bio" placeholder="What are you interested in? Got a business idea? Tell us!"></textarea>
       </div>
       <div class="form-group">
+        <label>Password (16 and over only)</label>
+        <input type="password" id="apply-password" placeholder="Create a password">
+        <div class="field-hint">If you're under 16 you don't need one yet — a parent/guardian will need to consent first.</div>
+      </div>
+      <div class="form-group">
         <label>Parent/Guardian Email (required for under 16)</label>
         <input type="email" id="apply-parent" placeholder="Your parent's email address">
       </div>
 
-      <button class="form-btn form-btn-primary" onclick="submitYoungApplication()">Submit Application →</button>
+      <button class="form-btn form-btn-primary" id="apply-submit-btn" onclick="submitYoungApplication()">Submit Application →</button>
+      <div class="form-error" id="apply-error"></div>
     </div>
 
     <!-- PANEL 2c: Young Person with Code -->
@@ -249,11 +302,21 @@
         <input type="email" id="code-email" placeholder="Your school email if you have one">
       </div>
       <div class="form-group">
+        <label>Password (16 and over only)</label>
+        <input type="password" id="code-password" placeholder="Create a password">
+        <div class="field-hint">If you're under 16 you don't need one yet — a parent/guardian will need to consent first.</div>
+      </div>
+      <div class="form-group">
+        <label>Parent/Guardian Email (required for under 16)</label>
+        <input type="email" id="code-parent" placeholder="Your parent's email address">
+      </div>
+      <div class="form-group">
         <label>Got a business idea? (optional)</label>
         <textarea id="code-idea" placeholder="What would you build if you could?"></textarea>
       </div>
 
-      <button class="form-btn form-btn-primary" onclick="submitWithCode()">Join LinkY101 →</button>
+      <button class="form-btn form-btn-primary" id="code-submit-btn" onclick="submitWithCode()">Join LinkY101 →</button>
+      <div class="form-error" id="code-error"></div>
     </div>
 
     <!-- PANEL 3: School / Teacher -->
@@ -299,8 +362,13 @@
         <label>Subject / Role</label>
         <input type="text" id="school-role" placeholder="e.g. Business Studies, Enterprise Lead">
       </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="school-password" placeholder="Create a password">
+      </div>
 
-      <button class="form-btn form-btn-primary" onclick="submitSchool()">Register School →</button>
+      <button class="form-btn form-btn-primary" id="school-submit-btn" onclick="submitSchool()">Register School →</button>
+      <div class="form-error" id="school-error"></div>
     </div>
 
     <!-- PANEL 4: Mentor -->
@@ -333,8 +401,13 @@
         <label>LinkedIn Profile (optional)</label>
         <input type="url" id="mentor-linkedin" placeholder="https://linkedin.com/in/...">
       </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="mentor-password" placeholder="Create a password">
+      </div>
 
-      <button class="form-btn form-btn-primary" onclick="submitMentor()">Apply to be a Mentor →</button>
+      <button class="form-btn form-btn-primary" id="mentor-submit-btn" onclick="submitMentor()">Apply to be a Mentor →</button>
+      <div class="form-error" id="mentor-error"></div>
     </div>
 
     <!-- PANEL 5: Ambassador -->
@@ -359,8 +432,13 @@
         <label>What advice would you give young entrepreneurs?</label>
         <textarea id="amb-advice" placeholder="Your top piece of advice"></textarea>
       </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="amb-password" placeholder="Create a password">
+      </div>
 
-      <button class="form-btn form-btn-primary" onclick="submitAmbassador()">Apply to be an Ambassador →</button>
+      <button class="form-btn form-btn-primary" id="amb-submit-btn" onclick="submitAmbassador()">Apply to be an Ambassador →</button>
+      <div class="form-error" id="amb-error"></div>
     </div>
 
     <!-- SUCCESS PANEL -->
@@ -393,10 +471,62 @@
   <script>
     initSupabase();
 
+    let currentInviteSchool = '';
+
     function showPanel(id) {
       document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       window.scrollTo(0, 0);
+    }
+
+    function showError(id, message) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+    }
+    function clearError(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+    function setLoading(btn, loading, loadingText) {
+      if (loading) {
+        btn.dataset.originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>' + (loadingText || 'Please wait…');
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.originalText) btn.innerHTML = btn.dataset.originalText;
+      }
+    }
+    function randomAvatarColor() {
+      const colors = ['#4ade80', '#ff6b9d', '#38bdf8', '#a78bfa', '#f97316', '#ec4899', '#14b8a6', '#eab308'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+    function initialsOf(name) {
+      return name.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    }
+    function goToFeed() {
+      window.location.href = 'feed.html';
+    }
+
+    // === LOG IN ===
+    async function submitLogin() {
+      clearError('login-error');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!email || !password) { showError('login-error', 'Please enter your email and password.'); return; }
+
+      const btn = document.getElementById('login-submit-btn');
+      setLoading(btn, true, 'Logging in…');
+      const { error } = await signInAccount(email, password);
+      setLoading(btn, false);
+
+      if (error) { showError('login-error', friendlyAuthError(error)); return; }
+      goToFeed();
     }
 
     // === INVITE CODE ===
@@ -413,114 +543,155 @@
       }
 
       // Valid code — show the sign-up form
+      currentInviteSchool = data.school_name || 'Your School';
       document.getElementById('code-school-name').innerHTML =
-        '<span class="badge badge-yellow" style="font-size:14px;padding:6px 16px;">🏫 ' + (data.school_name || 'Your School') + '</span>';
+        '<span class="badge badge-yellow" style="font-size:14px;padding:6px 16px;">🏫 ' + currentInviteSchool + '</span>';
       showPanel('panel-young-code');
     }
 
     // === YOUNG PERSON WITH CODE ===
     async function submitWithCode() {
+      clearError('code-error');
       const name = document.getElementById('code-name').value.trim();
       const age = document.getElementById('code-age').value;
       const email = document.getElementById('code-email').value.trim();
+      const password = document.getElementById('code-password').value;
+      const parentEmail = document.getElementById('code-parent').value.trim();
       const idea = document.getElementById('code-idea').value.trim();
 
-      if (!name || !age || !email) { alert('Please fill in your name, age, and email'); return; }
+      if (!name || !age || !email) { showError('code-error', 'Please fill in your name, age, and email.'); return; }
+      const ageNum = parseInt(age);
+      const school = currentInviteSchool || 'Your School';
 
-      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-      const colors = ['#4ade80', '#ff6b9d', '#38bdf8', '#a78bfa', '#f97316', '#ec4899', '#14b8a6', '#eab308'];
-      const color = colors[Math.floor(Math.random() * colors.length)];
+      const btn = document.getElementById('code-submit-btn');
 
-      const { error } = await sb.from('users').insert([{
-        name: name,
-        email: email,
-        role: 'rising',
-        role_color: color,
-        initials: initials,
-        bio: '',
-        location: 'NEL',
-        idea: idea || '',
-        inspire: ''
-      }]);
+      if (ageNum < 16) {
+        if (!parentEmail) { showError('code-error', 'Parent/guardian email is required for under 16s.'); return; }
 
-      if (error) {
-        console.error(error);
-        alert('Something went wrong. Please try again.');
+        setLoading(btn, true, 'Submitting…');
+        const { error } = await sb.from('profiles').insert([{
+          name: name, email: email, role: 'founder', role_color: randomAvatarColor(), initials: initialsOf(name),
+          bio: '', location: school, idea: idea || '', inspire: '', age: ageNum,
+          school_name: school, parent_email: parentEmail, status: 'pending_consent'
+        }]);
+        setLoading(btn, false);
+
+        if (error) { showError('code-error', friendlyAuthError(error)); return; }
+
+        document.getElementById('pending-msg').textContent = "We've sent a consent request to your parent/guardian. Once they approve, you'll be able to log in.";
+        showPanel('panel-pending');
+        return;
+      }
+
+      if (!password || password.length < 6) { showError('code-error', 'Please choose a password of at least 6 characters.'); return; }
+
+      setLoading(btn, true, 'Creating your account…');
+      const { error, needsConfirmation } = await signUpAccount(email, password, {
+        name: name, role: 'founder', role_color: randomAvatarColor(), initials: initialsOf(name),
+        bio: '', location: school, idea: idea || '', inspire: '', age: ageNum,
+        school_name: school, status: 'active'
+      });
+      setLoading(btn, false);
+
+      if (error) { showError('code-error', friendlyAuthError(error)); return; }
+
+      if (needsConfirmation) {
+        document.getElementById('pending-msg').textContent = 'Check your email to confirm your account, then log in to get started.';
+        showPanel('panel-pending');
         return;
       }
 
       document.getElementById('success-title').textContent = "You're in, " + name.split(' ')[0] + "!";
-      document.getElementById('success-msg').textContent = "Welcome to LinkY101. Start exploring, connect with mentors, and share your ideas.";
+      document.getElementById('success-msg').textContent = 'Welcome to LinkY101. Start exploring, connect with mentors, and share your ideas.';
+      document.getElementById('success-btn').textContent = 'Enter LinkY101 →';
+      document.getElementById('success-btn').onclick = goToFeed;
       showPanel('panel-success');
     }
 
     // === YOUNG PERSON APPLICATION (no code) ===
     async function submitYoungApplication() {
+      clearError('apply-error');
       const name = document.getElementById('apply-name').value.trim();
       const age = document.getElementById('apply-age').value;
       const email = document.getElementById('apply-email').value.trim();
+      const password = document.getElementById('apply-password').value;
       const school = document.getElementById('apply-school').value;
       const bio = document.getElementById('apply-bio').value.trim();
       const parent = document.getElementById('apply-parent').value.trim();
 
-      if (!name || !age || !email) { alert('Please fill in your name, age, and email'); return; }
-      if (parseInt(age) < 16 && !parent) { alert('Parent/guardian email is required for under 16s'); return; }
+      if (!name || !age || !email) { showError('apply-error', 'Please fill in your name, age, and email.'); return; }
+      const ageNum = parseInt(age);
+      if (ageNum < 16 && !parent) { showError('apply-error', 'Parent/guardian email is required for under 16s.'); return; }
 
-      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-      const colors = ['#4ade80', '#ff6b9d', '#38bdf8', '#a78bfa', '#f97316', '#ec4899', '#14b8a6', '#eab308'];
-      const color = colors[Math.floor(Math.random() * colors.length)];
+      const btn = document.getElementById('apply-submit-btn');
 
-      const { error } = await sb.from('users').insert([{
-        name: name,
-        email: email,
-        role: 'rising',
-        role_color: color,
-        initials: initials,
-        bio: bio,
-        location: school || 'NEL',
-        idea: '',
-        inspire: ''
-      }]);
+      if (ageNum < 16) {
+        setLoading(btn, true, 'Submitting…');
+        const { error } = await sb.from('profiles').insert([{
+          name: name, email: email, role: 'founder', role_color: randomAvatarColor(), initials: initialsOf(name),
+          bio: bio, location: school || 'NEL', idea: '', inspire: '', age: ageNum,
+          school_name: school || '', parent_email: parent, status: 'pending_consent'
+        }]);
+        setLoading(btn, false);
 
-      if (error) {
-        console.error(error);
-        alert('Something went wrong. Please try again.');
+        if (error) { showError('apply-error', friendlyAuthError(error)); return; }
+
+        document.getElementById('pending-msg').textContent = "We've sent a consent request to your parent/guardian. Once they approve, you're in!";
+        showPanel('panel-pending');
         return;
       }
 
-      document.getElementById('pending-msg').textContent =
-        parseInt(age) < 16
-          ? "We've sent a consent request to your parent/guardian. Once they approve, you're in!"
-          : "Our safeguarding lead will review your application and get back to you shortly.";
-      showPanel('panel-pending');
+      if (!password || password.length < 6) { showError('apply-error', 'Please choose a password of at least 6 characters.'); return; }
+
+      setLoading(btn, true, 'Submitting…');
+      const { error, needsConfirmation } = await signUpAccount(email, password, {
+        name: name, role: 'founder', role_color: randomAvatarColor(), initials: initialsOf(name),
+        bio: bio, location: school || 'NEL', idea: '', inspire: '', age: ageNum,
+        school_name: school || '', status: 'pending'
+      });
+      setLoading(btn, false);
+
+      if (error) { showError('apply-error', friendlyAuthError(error)); return; }
+
+      if (needsConfirmation) {
+        document.getElementById('pending-msg').textContent = 'Check your email to confirm your account, then log in — our safeguarding lead will review your application shortly after.';
+        showPanel('panel-pending');
+        return;
+      }
+
+      document.getElementById('success-title').textContent = 'Thanks, ' + name.split(' ')[0] + '!';
+      document.getElementById('success-msg').textContent = "You're in — our safeguarding lead will review your application shortly, but you can start exploring LinkY101 now.";
+      document.getElementById('success-btn').textContent = 'Enter LinkY101 →';
+      document.getElementById('success-btn').onclick = goToFeed;
+      showPanel('panel-success');
     }
 
     // === SCHOOL / TEACHER ===
     async function submitSchool() {
+      clearError('school-error');
       const name = document.getElementById('school-teacher-name').value.trim();
       const email = document.getElementById('school-email').value.trim();
       const school = document.getElementById('school-name').value;
       const role = document.getElementById('school-role').value.trim();
+      const password = document.getElementById('school-password').value;
 
-      if (!name || !email || !school) { alert('Please fill in all fields'); return; }
+      if (!name || !email || !school) { showError('school-error', 'Please fill in all required fields.'); return; }
+      if (!password || password.length < 6) { showError('school-error', 'Please choose a password of at least 6 characters.'); return; }
 
-      const initials = school.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      const btn = document.getElementById('school-submit-btn');
+      setLoading(btn, true, 'Registering…');
 
-      const { error } = await sb.from('users').insert([{
-        name: school,
-        email: email,
-        role: 'school',
-        role_color: '#eab308',
-        initials: initials,
-        bio: name + ' · ' + role,
-        location: 'NEL',
-        idea: '',
-        inspire: ''
-      }]);
+      const { error, needsConfirmation } = await signUpAccount(email, password, {
+        name: school, role: 'school', role_color: '#eab308', initials: initialsOf(school),
+        bio: name + ' · ' + role, location: 'NEL', idea: '', inspire: '', status: 'active'
+      });
 
-      if (error) {
-        console.error(error);
-        alert('Something went wrong. Please try again.');
+      if (error) { setLoading(btn, false); showError('school-error', friendlyAuthError(error)); return; }
+
+      if (needsConfirmation) {
+        setLoading(btn, false);
+        document.getElementById('pending-msg').textContent = 'Check your email to confirm your account, then log in to set up your school.';
+        showPanel('panel-pending');
         return;
       }
 
@@ -532,80 +703,105 @@
         teacher_email: email,
         status: 'active'
       }]);
+      setLoading(btn, false);
 
       document.getElementById('success-icon').textContent = '🏫';
-      document.getElementById('success-title').textContent = school + " is registered!";
-      document.getElementById('success-msg').innerHTML = "Your invite code for students is: <br><strong style='font-size:28px;letter-spacing:6px;color:var(--navy);'>" + code + "</strong><br><br>Share this with your students so they can join LinkY101.";
-      document.getElementById('success-btn').textContent = "Go to School Dashboard →";
-      document.getElementById('success-btn').onclick = function() { window.location.href = 'schools.html'; };
+      document.getElementById('success-title').textContent = school + ' is registered!';
+      document.getElementById('success-msg').innerHTML = 'Your invite code for students is: <br><strong style=\'font-size:28px;letter-spacing:6px;color:var(--navy);\'>' + code + '</strong><br><br>Share this with your students so they can join LinkY101.';
+      document.getElementById('success-btn').textContent = 'Enter LinkY101 →';
+      document.getElementById('success-btn').onclick = goToFeed;
       showPanel('panel-success');
     }
 
-    // === MENTOR APPLICATION ===
+    // === MENTOR ===
     async function submitMentor() {
+      clearError('mentor-error');
       const name = document.getElementById('mentor-name').value.trim();
       const email = document.getElementById('mentor-email').value.trim();
       const org = document.getElementById('mentor-org').value.trim();
       const title = document.getElementById('mentor-title').value.trim();
       const why = document.getElementById('mentor-why').value.trim();
+      const linkedin = document.getElementById('mentor-linkedin').value.trim();
+      const password = document.getElementById('mentor-password').value;
 
-      if (!name || !email || !org) { alert('Please fill in your name, email, and organisation'); return; }
+      if (!name || !email || !org) { showError('mentor-error', 'Please fill in your name, email, and organisation.'); return; }
+      if (!password || password.length < 6) { showError('mentor-error', 'Please choose a password of at least 6 characters.'); return; }
 
-      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      const btn = document.getElementById('mentor-submit-btn');
+      setLoading(btn, true, 'Submitting…');
 
-      const { error } = await sb.from('users').insert([{
-        name: name,
-        email: email,
-        role: 'mentor',
-        role_color: '#4ade80',
-        initials: initials,
-        bio: title + ' at ' + org + '. ' + (why || ''),
-        location: 'NEL',
-        idea: '',
-        inspire: ''
-      }]);
+      const { error, needsConfirmation } = await signUpAccount(email, password, {
+        name: name, role: 'mentor', role_color: '#4ade80', initials: initialsOf(name),
+        bio: title + ' at ' + org + '. ' + (why || ''), location: 'NEL', idea: '', inspire: '',
+        org: org, title: title, linkedin: linkedin, status: 'pending'
+      });
+      setLoading(btn, false);
 
-      if (error) {
-        console.error(error);
-        alert('Something went wrong. Please try again.');
+      if (error) { showError('mentor-error', friendlyAuthError(error)); return; }
+
+      if (needsConfirmation) {
+        document.getElementById('pending-msg').textContent = 'Check your email to confirm your account, then log in — our safeguarding lead will verify your application shortly after.';
+        showPanel('panel-pending');
         return;
       }
 
-      document.getElementById('pending-msg').textContent = "Thanks " + name.split(' ')[0] + "! Our safeguarding lead will verify your application and you'll hear from us soon.";
-      showPanel('panel-pending');
+      document.getElementById('success-title').textContent = 'Thanks, ' + name.split(' ')[0] + '!';
+      document.getElementById('success-msg').textContent = "You're in — our safeguarding lead will verify your application shortly, but you can start exploring LinkY101 now.";
+      document.getElementById('success-btn').textContent = 'Enter LinkY101 →';
+      document.getElementById('success-btn').onclick = goToFeed;
+      showPanel('panel-success');
     }
 
-    // === AMBASSADOR APPLICATION ===
+    // === AMBASSADOR ===
     async function submitAmbassador() {
+      clearError('amb-error');
       const name = document.getElementById('amb-name').value.trim();
       const email = document.getElementById('amb-email').value.trim();
       const about = document.getElementById('amb-about').value.trim();
+      const advice = document.getElementById('amb-advice').value.trim();
+      const password = document.getElementById('amb-password').value;
 
-      if (!name || !email) { alert('Please fill in your name and email'); return; }
+      if (!name || !email) { showError('amb-error', 'Please fill in your name and email.'); return; }
+      if (!password || password.length < 6) { showError('amb-error', 'Please choose a password of at least 6 characters.'); return; }
 
-      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      const btn = document.getElementById('amb-submit-btn');
+      setLoading(btn, true, 'Submitting…');
 
-      const { error } = await sb.from('users').insert([{
-        name: name,
-        email: email,
-        role: 'ambassador',
-        role_color: '#f97316',
-        initials: initials,
-        bio: about,
-        location: 'NEL',
-        idea: '',
-        inspire: ''
-      }]);
+      const { error, needsConfirmation } = await signUpAccount(email, password, {
+        name: name, role: 'ambassador', role_color: '#f97316', initials: initialsOf(name),
+        bio: about, location: 'NEL', idea: '', inspire: advice || '', status: 'pending'
+      });
+      setLoading(btn, false);
 
-      if (error) {
-        console.error(error);
-        alert('Something went wrong. Please try again.');
+      if (error) { showError('amb-error', friendlyAuthError(error)); return; }
+
+      if (needsConfirmation) {
+        document.getElementById('pending-msg').textContent = 'Check your email to confirm your account, then log in — ambassador applications are reviewed personally, and we\'ll be in touch.';
+        showPanel('panel-pending');
         return;
       }
 
-      document.getElementById('pending-msg').textContent = "Thanks " + name.split(' ')[0] + "! Ambassador applications are reviewed personally. We'll be in touch.";
-      showPanel('panel-pending');
+      document.getElementById('success-title').textContent = 'Thanks, ' + name.split(' ')[0] + '!';
+      document.getElementById('success-msg').textContent = "You're in — ambassador applications are reviewed personally, so we'll be in touch, but you can start exploring LinkY101 now.";
+      document.getElementById('success-btn').textContent = 'Enter LinkY101 →';
+      document.getElementById('success-btn').onclick = goToFeed;
+      showPanel('panel-success');
     }
   </script>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand"><span class="logo-circle">LY</span>LinkY101</div>
+      <div class="site-footer-links">
+        <a href="about.html">About</a>
+        <a href="safeguarding.html">Safeguarding</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="site-footer-copy">&copy; 2026 LinkY101 &middot; Pilot across North East Lincolnshire</div>
+    </div>
+  </footer>
 </body>
+
 </html>

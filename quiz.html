@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LinkY101 — Find Your Business Idea</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <meta name="description" content="Find your business idea with LinkY101's interactive quiz.">
+  <meta property="og:title" content="LinkY101 — Find Your Business Idea">
+  <meta property="og:description" content="Find your business idea with LinkY101's interactive quiz.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <style>
     .quiz-container { max-width:640px; margin:30px auto; padding:0 20px; }
 
@@ -103,6 +109,9 @@
       .result-title { font-size:16px; }
     }
   </style>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth-guard.js"></script>
 </head>
 <body>
   <nav class="topnav">
@@ -117,7 +126,8 @@
       <a href="opportunities.html">💼 <span>Opportunities</span></a>
     </div>
     <div class="role-badge role-badge-founder">Founder</div>
-  </nav>
+    <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
+</nav>
 
   <div class="quiz-container" id="quizContainer"></div>
 
@@ -346,5 +356,20 @@
 
     render();
   </script>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand"><span class="logo-circle">LY</span>LinkY101</div>
+      <div class="site-footer-links">
+        <a href="about.html">About</a>
+        <a href="safeguarding.html">Safeguarding</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="site-footer-copy">&copy; 2026 LinkY101 &middot; Pilot across North East Lincolnshire</div>
+    </div>
+  </footer>
 </body>
+
 </html>

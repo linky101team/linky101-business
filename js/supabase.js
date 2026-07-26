@@ -44,6 +44,88 @@ async function getUsersByRoles(roles) {
   return data || [];
 }
 
+// ===== AUTH =====
+async function signUpAccount(email, password, profileData) {
+  const { data, error } = await sb.auth.signUp({ email, password });
+  if (error) return { error };
+
+  const authUserId = data.user ? data.user.id : null;
+  const needsConfirmation = !data.session;
+  const row = Object.assign({ email, auth_user_id: authUserId }, profileData);
+
+  if (needsConfirmation) {
+    // No active session yet (email confirmation required) — stash the profile
+    // and create it for real on first login, once we have a session to insert under.
+    localStorage.setItem('linky_pending_profile_' + email.toLowerCase(), JSON.stringify(row));
+    return { needsConfirmation: true };
+  }
+
+  const { error: profileError } = await sb.from('profiles').insert([row]);
+  if (profileError) return { error: profileError };
+  return { data: row };
+}
+
+async function signInAccount(email, password) {
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) return { error };
+
+  const userId = data.user.id;
+  let profile = null;
+  const { data: existing } = await sb.from('profiles').select('*').eq('auth_user_id', userId).maybeSingle();
+  profile = existing;
+
+  if (!profile) {
+    const pendingKey = 'linky_pending_profile_' + email.toLowerCase();
+    const pending = localStorage.getItem(pendingKey);
+    if (pending) {
+      const row = JSON.parse(pending);
+      row.auth_user_id = userId;
+      const { data: created } = await sb.from('profiles').insert([row]).select().maybeSingle();
+      profile = created;
+      localStorage.removeItem(pendingKey);
+    }
+  }
+
+  return { data: { user: data.user, profile } };
+}
+
+// Redirects to index.html if there's no active session. Call on every protected page.
+async function requireAuth() {
+  initSupabase();
+  const { data } = await sb.auth.getSession();
+  if (!data.session) {
+    window.location.replace('index.html');
+    return null;
+  }
+  return data.session;
+}
+
+async function logout() {
+  if (sb) await sb.auth.signOut();
+  window.location.href = 'index.html';
+}
+
+function friendlyAuthError(error) {
+  if (!error) return 'Something went wrong. Please try again.';
+  const msg = (error.message || '').toLowerCase();
+  if (msg.includes('already registered') || msg.includes('already exists')) {
+    return 'That email is already registered. Try logging in instead.';
+  }
+  if (msg.includes('invalid login credentials')) {
+    return 'Incorrect email or password.';
+  }
+  if (msg.includes('password') && (msg.includes('character') || msg.includes('short') || msg.includes('length'))) {
+    return 'Password must be at least 6 characters.';
+  }
+  if (msg.includes('valid email') || msg.includes('invalid email')) {
+    return 'Please enter a valid email address.';
+  }
+  if (msg.includes('rate limit')) {
+    return 'Too many attempts. Please wait a moment and try again.';
+  }
+  return error.message || 'Something went wrong. Please try again.';
+}
+
 // ===== HELPER: Render a post card =====
 function renderPostHTML(post) {
   const categoryColors = {

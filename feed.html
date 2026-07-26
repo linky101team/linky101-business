@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LinkY101 — Feed</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <meta name="description" content="Your LinkY101 feed — updates from founders, mentors, and schools.">
+  <meta property="og:title" content="LinkY101 — Feed">
+  <meta property="og:description" content="Your LinkY101 feed — updates from founders, mentors, and schools.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <style>
     .idea-land{margin-top:14px}
     .idea-land-label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
@@ -85,6 +91,9 @@
       .comment-send{width:28px;height:28px;font-size:12px}
     }
   </style>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth-guard.js"></script>
 </head>
 <body>
 
@@ -101,6 +110,7 @@
   </div>
   <button class="bell-btn" onclick="toggleNotifs()">🔔<span class="bell-dot"></span></button>
   <div class="role-badge role-badge-founder">Founder</div>
+  <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
 <div class="notif-dropdown" id="notifDropdown">
@@ -920,5 +930,20 @@ function timeAgo(d){
 
 loadRealPosts();
 </script>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand"><span class="logo-circle">LY</span>LinkY101</div>
+      <div class="site-footer-links">
+        <a href="about.html">About</a>
+        <a href="safeguarding.html">Safeguarding</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="site-footer-copy">&copy; 2026 LinkY101 &middot; Pilot across North East Lincolnshire</div>
+    </div>
+  </footer>
 </body>
+
 </html>
