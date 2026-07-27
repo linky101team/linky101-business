@@ -50,13 +50,16 @@
     .mc-avail-dot { width:8px; height:8px; border-radius:50%; }
     .mc-avail-dot.green { background:#4ade80; }
     .mc-avail-dot.yellow { background:#eab308; }
-    .mc-response { font-size:11px; color:var(--text-muted); }
+    .mc-avail-dot.grey { background:#94a3b8; }
+    .mc-response { font-size:11px; color:var(--text-muted); margin-bottom:10px; }
     .mc-connect {
       padding:8px 20px; border-radius:99px; border:2px solid var(--navy);
       background:transparent; font-size:13px; font-weight:700; color:var(--navy);
       cursor:pointer; transition:all .2s;
     }
     .mc-connect:hover { background:var(--navy); color:white; }
+    .mc-connect:disabled { opacity:.6; cursor:not-allowed; }
+    .mc-connect:disabled:hover { background:transparent; color:var(--navy); }
     @media(max-width:600px){
       .mentor-grid { grid-template-columns:1fr; }
       .mc-stats { gap:4px; }
@@ -78,7 +81,13 @@
       <a href="dream-wall.html">🏠 <span>Dream Wall</span></a>
       <a href="opportunities.html">💼 <span>Opportunities</span></a>
     </div>
-    <div class="role-badge role-badge-founder">Founder</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -99,208 +108,124 @@
       <button class="pill">⚖️ Legal</button>
     </div>
 
-    <div class="mentor-grid">
-
-      <!-- Nick Newman -->
-      <div class="mentor-card">
-        <div class="mc-banner" style="background:linear-gradient(135deg,#fef3c7,#e0f2fe);"></div>
-        <div class="mc-avatar-row">
-          <div class="mc-avatar" style="background:var(--navy)">NN</div>
-          <div class="mc-name-block">
-            <div class="mc-name">Nick Newman</div>
-            <div class="mc-org">CEO, National Careers Week CIC</div>
-          </div>
-        </div>
-        <div class="mc-body">
-          <div class="mc-quote">
-            <div class="mc-quote-text">The best time to start building your network is before you need it. Start now, start young.</div>
-          </div>
-          <div class="mc-stats">
-            <div class="mc-stat"><div class="mc-stat-num">12</div><div class="mc-stat-label">Founders Helped</div></div>
-            <div class="mc-stat"><div class="mc-stat-num">4.9</div><div class="mc-stat-label">⭐ Rating</div></div>
-            </div>
-          <div class="mc-expertise">
-            <span class="mc-tag">💼 Strategy</span>
-            <span class="mc-tag">🤝 Networking</span>
-            <span class="mc-tag">🎓 Careers</span>
-            <span class="mc-tag">📣 Pitching</span>
-          </div>
-          <div class="mc-footer">
-            <div>
-              Taking mentees</div>
-              </div>
-            <button class="mc-connect">Request →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Owen Clater -->
-      <div class="mentor-card">
-        <div class="mc-banner" style="background:linear-gradient(135deg,#fed7aa,#fef3c7);"></div>
-        <div class="mc-avatar-row">
-          <div class="mc-avatar" style="background:#f97316">OC</div>
-          <div class="mc-name-block">
-            <div class="mc-name">Owen Clater</div>
-            <div class="mc-org">CEO, Becks & Clates · Angel Investor</div>
-          </div>
-        </div>
-        <div class="mc-body">
-          <div class="mc-quote">
-            <div class="mc-quote-text">Every knockback is just fuel for your next move. I invest in founders who refuse to quit.</div>
-          </div>
-          <div class="mc-stats">
-            <div class="mc-stat"><div class="mc-stat-num">8</div><div class="mc-stat-label">Founders Helped</div></div>
-            <div class="mc-stat"><div class="mc-stat-num">5.0</div><div class="mc-stat-label">⭐ Rating</div></div>
-            </div>
-          <div class="mc-expertise">
-            <span class="mc-tag">💰 Funding</span>
-            <span class="mc-tag">📊 Investment</span>
-            <span class="mc-tag">🎤 Pitching</span>
-            <span class="mc-tag">📈 Scaling</span>
-          </div>
-          <div class="mc-footer">
-            <div>
-              Taking mentees</div>
-              </div>
-            <button class="mc-connect">Request →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Nick Howe -->
-      <div class="mentor-card">
-        <div class="mc-banner" style="background:linear-gradient(135deg,#bae6fd,#e0f2fe);"></div>
-        <div class="mc-avatar-row">
-          <div class="mc-avatar" style="background:#38bdf8">NH</div>
-          <div class="mc-name-block">
-            <div class="mc-name">Nick Howe</div>
-            <div class="mc-org">NatWest Entrepreneur Accelerator</div>
-          </div>
-        </div>
-        <div class="mc-body">
-          <div class="mc-quote">
-            <div class="mc-quote-text">Don't wait for the perfect plan. Start with what you have, learn fast, and adjust.</div>
-          </div>
-          <div class="mc-stats">
-            <div class="mc-stat"><div class="mc-stat-num">15</div><div class="mc-stat-label">Founders Helped</div></div>
-            <div class="mc-stat"><div class="mc-stat-num">4.8</div><div class="mc-stat-label">⭐ Rating</div></div>
-            </div>
-          <div class="mc-expertise">
-            <span class="mc-tag">📋 Business Plans</span>
-            <span class="mc-tag">💰 Finance</span>
-            <span class="mc-tag">📈 Growth</span>
-            <span class="mc-tag">🏦 Banking</span>
-          </div>
-          <div class="mc-footer">
-            <div>
-              Taking mentees</div>
-              </div>
-            <button class="mc-connect">Request →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Richard Harley -->
-      <div class="mentor-card">
-        <div class="mc-banner" style="background:linear-gradient(135deg,#e0e7ff,#ede9fe);"></div>
-        <div class="mc-avatar-row">
-          <div class="mc-avatar" style="background:#6366f1">RH</div>
-          <div class="mc-name-block">
-            <div class="mc-name">Richard Harley</div>
-            <div class="mc-org">Founder, ScholarPak</div>
-          </div>
-        </div>
-        <div class="mc-body">
-          <div class="mc-quote">
-            <div class="mc-quote-text">Read The Cold Start Problem. Recruit your mentors first, then the users will follow.</div>
-          </div>
-          <div class="mc-stats">
-            <div class="mc-stat"><div class="mc-stat-num">6</div><div class="mc-stat-label">Founders Helped</div></div>
-            <div class="mc-stat"><div class="mc-stat-num">4.9</div><div class="mc-stat-label">⭐ Rating</div></div>
-            </div>
-          <div class="mc-expertise">
-            <span class="mc-tag">🚀 Product</span>
-            <span class="mc-tag">📈 Growth</span>
-            <span class="mc-tag">🧲 Cold Start</span>
-            <span class="mc-tag">💡 Startups</span>
-          </div>
-          <div class="mc-footer">
-            <div>
-              Taking mentees</div>
-              </div>
-            <button class="mc-connect">Request →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sepehr Khosravi -->
-      <div class="mentor-card">
-        <div class="mc-banner" style="background:linear-gradient(135deg,#fce7f3,#fee2e2);"></div>
-        <div class="mc-avatar-row">
-          <div class="mc-avatar" style="background:#ec4899">SK</div>
-          <div class="mc-name-block">
-            <div class="mc-name">Sepehr Khosravi</div>
-            <div class="mc-org">AI Squads</div>
-          </div>
-        </div>
-        <div class="mc-body">
-          <div class="mc-quote">
-            <div class="mc-quote-text">AI is the great equaliser. A 14-year-old with the right tools can outbuild a team of ten.</div>
-          </div>
-          <div class="mc-stats">
-            <div class="mc-stat"><div class="mc-stat-num">20+</div><div class="mc-stat-label">Founders Helped</div></div>
-            <div class="mc-stat"><div class="mc-stat-num">5.0</div><div class="mc-stat-label">⭐ Rating</div></div>
-            </div>
-          <div class="mc-expertise">
-            <span class="mc-tag">🤖 AI</span>
-            <span class="mc-tag">💻 Technology</span>
-            <span class="mc-tag">🚀 Innovation</span>
-            <span class="mc-tag">📱 No-Code</span>
-          </div>
-          <div class="mc-footer">
-            <div>
-              Limited spots</div>
-              </div>
-            <button class="mc-connect">Request →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sophie Surfleet -->
-      <div class="mentor-card">
-        <div class="mc-banner" style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);"></div>
-        <div class="mc-avatar-row">
-          <div class="mc-avatar" style="background:#059669">SS</div>
-          <div class="mc-name-block">
-            <div class="mc-name">Sophie Surfleet</div>
-            <div class="mc-org">E-Factor NEL</div>
-          </div>
-        </div>
-        <div class="mc-body">
-          <div class="mc-quote">
-            <div class="mc-quote-text">Enterprise isn't just for adults. The best ideas I've seen have come from teenagers with nothing to lose.</div>
-          </div>
-          <div class="mc-stats">
-            <div class="mc-stat"><div class="mc-stat-num">10</div><div class="mc-stat-label">Founders Helped</div></div>
-            <div class="mc-stat"><div class="mc-stat-num">4.7</div><div class="mc-stat-label">⭐ Rating</div></div>
-            </div>
-          <div class="mc-expertise">
-            <span class="mc-tag">🏢 Enterprise</span>
-            <span class="mc-tag">🎓 Education</span>
-            <span class="mc-tag">📍 NEL</span>
-            <span class="mc-tag">🤝 Events</span>
-          </div>
-          <div class="mc-footer">
-            <div>
-              Taking mentees</div>
-              </div>
-            <button class="mc-connect">Request →</button>
-          </div>
-        </div>
-      </div>
-
+    <div class="mentor-grid" id="mentorGrid">
+      <div class="card" style="grid-column:1/-1;"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading mentors…</div></div></div>
     </div>
   </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+
+    const availabilityMeta = {
+      open: { dot: 'green', label: 'Taking mentees' },
+      limited: { dot: 'yellow', label: 'Limited spots' },
+      closed: { dot: 'grey', label: 'Not taking mentees' }
+    };
+
+    function mentorCardHTML(m){
+      const avail = availabilityMeta[m.availability] || availabilityMeta.open;
+      const skillTags = m.skills.slice(0, 4).map(function(s){ return '<span class="mc-tag">🏷️ ' + escapeHtml(s) + '</span>'; }).join('');
+      const orgLine = (m.title && m.org) ? (m.title + ', ' + m.org) : (m.org || m.title || 'LinkY101 Mentor');
+      const quote = m.bio || "This mentor hasn't shared a bio yet.";
+
+      let connectHtml;
+      if (m.availability === 'closed') {
+        connectHtml = '<button class="mc-connect" disabled>Not Available</button>';
+      } else if (m.requestStatus === 'accepted') {
+        connectHtml = '<button class="mc-connect" disabled>✓ Connected</button>';
+      } else if (m.requestStatus === 'pending') {
+        connectHtml = '<button class="mc-connect" disabled>✓ Requested</button>';
+      } else {
+        connectHtml = '<button class="mc-connect" onclick="sendMentorRequest(\'' + m.id + '\', this)">Request →</button>';
+      }
+
+      return '' +
+        '<div class="mentor-card">' +
+          '<div class="mc-banner" style="background:linear-gradient(135deg,' + m.color + '33,' + m.color + '11);"></div>' +
+          '<div class="mc-avatar-row">' +
+            '<div class="mc-avatar" style="background:' + m.color + '">' + escapeHtml(m.initials) + '</div>' +
+            '<div class="mc-name-block">' +
+              '<div class="mc-name">' + escapeHtml(m.name) + '</div>' +
+              '<div class="mc-org">' + escapeHtml(orgLine) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mc-body">' +
+            '<div class="mc-quote"><div class="mc-quote-text">' + escapeHtml(quote) + '</div></div>' +
+            '<div class="mc-stats">' +
+              '<div class="mc-stat"><div class="mc-stat-num">' + m.foundersHelped + '</div><div class="mc-stat-label">Founders Helped</div></div>' +
+            '</div>' +
+            (skillTags ? '<div class="mc-expertise">' + skillTags + '</div>' : '') +
+            '<div class="mc-response">⏱️ ' + escapeHtml(m.responseTime) + '</div>' +
+            '<div class="mc-footer">' +
+              '<div class="mc-availability"><span class="mc-avail-dot ' + avail.dot + '"></span>' + avail.label + '</div>' +
+              connectHtml +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    async function sendMentorRequest(mentorId, btn){
+      if (!myProfile) { alert('You need to be logged in to request a mentor.'); return; }
+      setLoading(btn, true, 'Sending…');
+      const res = await sb.from('connections').insert([{ requester_id: myProfile.id, recipient_id: mentorId, status: 'pending' }]);
+      setLoading(btn, false);
+      if (res.error) {
+        if ((res.error.message || '').toLowerCase().includes('duplicate')) {
+          btn.textContent = '✓ Requested'; btn.disabled = true; return;
+        }
+        alert('Could not send request: ' + res.error.message);
+        return;
+      }
+      btn.textContent = '✓ Requested';
+      btn.disabled = true;
+    }
+
+    async function loadMentors(){
+      const grid = document.getElementById('mentorGrid');
+      grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + loadingStateHTML('Loading mentors…') + '</div>';
+
+      const sessionRes = await sb.auth.getSession();
+      const myUserId = sessionRes.data.session ? sessionRes.data.session.user.id : null;
+      myProfile = myUserId ? (await sb.from('profiles').select('*').eq('auth_user_id', myUserId).maybeSingle()).data : null;
+
+      const res = await sb.from('profiles').select('*').eq('role', 'mentor').order('created_at', { ascending: false });
+      if (res.error) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + errorStateHTML('loadMentors', "We couldn't load mentors.") + '</div>';
+        return;
+      }
+      const rows = (res.data || []).filter(function(p){ return !myProfile || p.id !== myProfile.id; });
+
+      if (rows.length === 0) {
+        grid.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;grid-column:1/-1;"><div style="font-size:40px;">🤝</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No mentors yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Check back soon.</div></div>';
+        return;
+      }
+
+      let myRequests = [];
+      if (myProfile) {
+        const reqRes = await sb.from('connections').select('recipient_id,status').eq('requester_id', myProfile.id);
+        myRequests = reqRes.data || [];
+      }
+
+      const mentors = [];
+      for (const p of rows) {
+        const skills = Array.isArray(p.skills) ? p.skills.filter(Boolean) : [];
+        const foundersHelped = await countFoundersHelped(p.id);
+        const existingReq = myRequests.find(function(r){ return r.recipient_id === p.id; });
+        mentors.push({
+          id: p.id, name: p.name || 'Unnamed', initials: p.initials || '??',
+          color: p.role_color || '#4ade80', org: p.org, title: p.title,
+          bio: p.bio, skills: skills, availability: p.availability || 'open',
+          responseTime: p.response_time || 'Usually responds within 2 days',
+          foundersHelped: foundersHelped, requestStatus: existingReq ? existingReq.status : null
+        });
+      }
+
+      grid.innerHTML = mentors.map(mentorCardHTML).join('');
+    }
+
+    loadMentors();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

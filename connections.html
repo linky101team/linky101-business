@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Connections</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <meta name="description" content="Manage your connections and requests on LinkY101.">
+  <meta property="og:title" content="LinkY101 — Connections">
+  <meta property="og:description" content="Manage your connections and requests on LinkY101.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <style>
+    .conn-card {
+      background: var(--white); border-radius: 16px; padding: 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+      margin-bottom: 12px; display: flex; gap: 14px; align-items: flex-start; border-left: 4px solid var(--border);
+    }
+    .conn-avatar {
+      width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: white; flex-shrink: 0;
+    }
+    .conn-body { flex: 1; }
+    .conn-name { font-size: 15px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .conn-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .conn-message { font-size: 13px; color: var(--text); background: var(--bg); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+    .conn-btns { display: flex; gap: 8px; margin-top: 12px; }
+    .conn-btns button, .conn-btns a {
+      padding: 8px 18px; border-radius: var(--radius-pill); border: none; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-accept { background: #059669; color: white; }
+    .btn-decline { background: white; color: #dc2626; border: 2px solid #dc2626 !important; }
+    .btn-view-profile { background: var(--yellow); color: var(--navy); }
+    .conn-waiting { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 10px; }
+  </style>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth-guard.js"></script>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html" class="active">🤝 <span>Connections</span></a>
+    </div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
+</nav>
+
+  <div class="page-grid-wide" style="max-width:800px;">
+    <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#e0f2fe,#fce7f3);">
+      <div>
+        <h2>🤝 Connections</h2>
+        <p>Manage the people you're connected with and the requests waiting for you.</p>
+      </div>
+    </div>
+
+    <div class="filter-pills">
+      <button class="pill active" onclick="setTab('pending', this)">🔔 Pending <span id="pending-count"></span></button>
+      <button class="pill" onclick="setTab('sent', this)">📤 Sent</button>
+      <button class="pill" onclick="setTab('connections', this)">✅ Connections</button>
+    </div>
+
+    <div id="conn-list">
+      <div class="card" style="text-align:center;padding:48px 24px;">
+        <div style="color:var(--text-muted);font-weight:600;">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+    let currentTab = 'pending';
+
+    function setTab(tab, btn){
+      currentTab = tab;
+      document.querySelectorAll('.filter-pills .pill').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      loadConnections();
+    }
+
+    async function respondToRequest(requestId, status, btn){
+      const card = btn.closest('.conn-card');
+      btn.disabled = true;
+      const res = await sb.from('connections').update({ status: status }).eq('id', requestId);
+      if (res.error) { alert('Could not update request: ' + res.error.message); btn.disabled = false; return; }
+      card.style.opacity = '0.5';
+      setTimeout(loadConnections, 300);
+    }
+
+    function renderEmpty(list, emoji, title, sub){
+      list.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">' + emoji + '</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">' + title + '</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">' + sub + '</div></div>';
+    }
+
+    async function loadConnections(){
+      const list = document.getElementById('conn-list');
+      list.innerHTML = '<div class="card">' + loadingStateHTML('Loading…') + '</div>';
+
+      // Pending count badge always reflects incoming requests, regardless of active tab.
+      const pendingRes = await sb.from('connections').select('id').eq('recipient_id', myProfile.id).eq('status', 'pending');
+      const pendingCount = (pendingRes.data || []).length;
+      document.getElementById('pending-count').textContent = pendingCount > 0 ? '(' + pendingCount + ')' : '';
+
+      if (currentTab === 'pending') {
+        const res = await sb.from('connections').select('id,requester_id,created_at,message')
+          .eq('recipient_id', myProfile.id).eq('status', 'pending')
+          .order('created_at', { ascending: false });
+        if (res.error) { list.innerHTML = errorStateHTML('loadConnections', "We couldn't load your requests."); return; }
+        const rows = res.data || [];
+        if (rows.length === 0) { renderEmpty(list, '🔔', "You're all caught up", 'No pending requests right now.'); return; }
+
+        const profs = await sb.from('profiles').select('*').in('id', rows.map(function(r){ return r.requester_id; }));
+        const profiles = profs.data || [];
+
+        list.innerHTML = rows.map(function(r){
+          const p = profiles.find(function(x){ return x.id === r.requester_id; });
+          if (!p) return '';
+          return '' +
+            '<div class="conn-card" style="border-left-color:' + (p.role_color || '#4ade80') + '">' +
+              '<div class="conn-avatar" style="background:' + (p.role_color || '#4ade80') + '">' + escapeHtml(p.initials || '??') + '</div>' +
+              '<div class="conn-body">' +
+                '<div class="conn-name">' + escapeHtml(p.name) + ' <span class="badge badge-green" style="font-size:10px">' + getRoleBadge(p.role) + '</span></div>' +
+                '<div class="conn-meta">' + escapeHtml(p.location || 'NEL') + ' · Sent ' + getTimeAgo(r.created_at) + '</div>' +
+                (r.message ? '<div class="conn-message">💬 ' + escapeHtml(r.message) + '</div>' : '') +
+                '<div class="conn-btns">' +
+                  '<button class="btn-accept" onclick="respondToRequest(\'' + r.id + '\',\'accepted\',this)">✓ Accept</button>' +
+                  '<button class="btn-decline" onclick="respondToRequest(\'' + r.id + '\',\'declined\',this)">✕ Decline</button>' +
+                  '<a class="btn-view-profile" href="profile.html?id=' + p.id + '">View Profile</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+        return;
+      }
+
+      if (currentTab === 'sent') {
+        const res = await sb.from('connections').select('id,recipient_id,created_at,status,message')
+          .eq('requester_id', myProfile.id).eq('status', 'pending')
+          .order('created_at', { ascending: false });
+        if (res.error) { list.innerHTML = errorStateHTML('loadConnections', "We couldn't load your sent requests."); return; }
+        const rows = res.data || [];
+        if (rows.length === 0) { renderEmpty(list, '📤', 'No requests sent', "Requests you send will show up here until they're answered."); return; }
+
+        const profs = await sb.from('profiles').select('*').in('id', rows.map(function(r){ return r.recipient_id; }));
+        const profiles = profs.data || [];
+
+        list.innerHTML = rows.map(function(r){
+          const p = profiles.find(function(x){ return x.id === r.recipient_id; });
+          if (!p) return '';
+          return '' +
+            '<div class="conn-card" style="border-left-color:' + (p.role_color || '#4ade80') + '">' +
+              '<div class="conn-avatar" style="background:' + (p.role_color || '#4ade80') + '">' + escapeHtml(p.initials || '??') + '</div>' +
+              '<div class="conn-body">' +
+                '<div class="conn-name">' + escapeHtml(p.name) + ' <span class="badge badge-green" style="font-size:10px">' + getRoleBadge(p.role) + '</span></div>' +
+                '<div class="conn-meta">' + escapeHtml(p.location || 'NEL') + ' · Sent ' + getTimeAgo(r.created_at) + '</div>' +
+                (r.message ? '<div class="conn-message">💬 ' + escapeHtml(r.message) + '</div>' : '') +
+                '<div class="conn-waiting">⏳ Waiting for a response</div>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+        return;
+      }
+
+      // currentTab === 'connections' — accepted, from either side.
+      const res = await sb.from('connections').select('id,requester_id,recipient_id,created_at')
+        .or('requester_id.eq.' + myProfile.id + ',recipient_id.eq.' + myProfile.id)
+        .eq('status', 'accepted')
+        .order('created_at', { ascending: false });
+      if (res.error) { list.innerHTML = errorStateHTML('loadConnections', "We couldn't load your connections."); return; }
+      const rows = res.data || [];
+      if (rows.length === 0) { renderEmpty(list, '🤝', 'No connections yet', 'Accepted requests will show up here.'); return; }
+
+      const counterpartIds = rows.map(function(r){ return r.requester_id === myProfile.id ? r.recipient_id : r.requester_id; });
+      const profs = await sb.from('profiles').select('*').in('id', counterpartIds);
+      const profiles = profs.data || [];
+
+      list.innerHTML = rows.map(function(r){
+        const otherId = r.requester_id === myProfile.id ? r.recipient_id : r.requester_id;
+        const p = profiles.find(function(x){ return x.id === otherId; });
+        if (!p) return '';
+        return '' +
+          '<div class="conn-card" style="border-left-color:' + (p.role_color || '#4ade80') + '">' +
+            '<div class="conn-avatar" style="background:' + (p.role_color || '#4ade80') + '">' + escapeHtml(p.initials || '??') + '</div>' +
+            '<div class="conn-body">' +
+              '<div class="conn-name">' + escapeHtml(p.name) + ' <span class="badge badge-green" style="font-size:10px">' + getRoleBadge(p.role) + '</span></div>' +
+              '<div class="conn-meta">' + escapeHtml(p.location || 'NEL') + ' · Connected ' + getTimeAgo(r.created_at) + '</div>' +
+              '<div class="conn-btns"><a class="btn-view-profile" href="profile.html?id=' + p.id + '">View Profile</a></div>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      const sessionRes = await sb.auth.getSession();
+      const session = sessionRes.data.session;
+      if (!session) return;
+      const res = await sb.from('profiles').select('*').eq('auth_user_id', session.user.id).maybeSingle();
+      myProfile = res.data;
+      if (!myProfile) return;
+      await loadConnections();
+    }
+
+    init();
+  </script>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand"><span class="logo-circle">LY</span>LinkY101</div>
+      <div class="site-footer-links">
+        <a href="about.html">About</a>
+        <a href="safeguarding.html">Safeguarding</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="site-footer-copy">&copy; 2026 LinkY101 &middot; Pilot across North East Lincolnshire</div>
+    </div>
+  </footer>
+</body>
+
+</html>

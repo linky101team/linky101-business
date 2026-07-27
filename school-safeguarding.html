@@ -11,6 +11,49 @@
   <meta property="og:description" content="Safeguarding tools and reporting for schools on LinkY101.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus { border-color: var(--yellow); }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+    .edit-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .edit-modal-overlay.show { display: flex; }
+    .edit-modal {
+      background: white; border-radius: 20px; max-width: 440px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .edit-modal-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-modal-header h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .edit-close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-muted); }
+    .edit-modal-body { padding: 24px; }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -27,7 +70,13 @@
       <a href="school-safeguarding.html" class="active">🛡️ <span>Safeguarding</span></a>
       <a href="school-settings.html">⚙️ <span>Settings</span></a>
     </div>
-    <div class="role-badge role-badge-school">HA</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -70,12 +119,98 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-header">📞 Report a Concern</div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">📞 Report a Concern (LinkY101)</div>
       <p style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">If you have any safeguarding concerns about a student or user on LinkY101, please contact our Designated Safeguarding Lead immediately.</p>
-      <a href="#" style="display:inline-block;padding:10px 28px;background:var(--pink);color:white;border-radius:var(--radius-pill);font-weight:700;font-size:14px;">🛡️ Contact DSL →</a>
+      <a href="contact.html" style="display:inline-block;padding:10px 28px;background:var(--pink);color:white;border-radius:var(--radius-pill);font-weight:700;font-size:14px;text-decoration:none;">🛡️ Contact LinkY101 →</a>
+    </div>
+
+    <div class="card">
+      <div class="card-header">🏫 Your School's Designated Safeguarding Lead</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Keep this up to date so LinkY101 and other schools know who to contact about a student at your school.</p>
+      <div id="dsl-display" style="font-size:14px;">Loading…</div>
+      <button class="form-btn form-btn-primary" onclick="openDslModal()" style="margin-top:14px;">✏️ Update Safeguarding Lead</button>
     </div>
   </div>
+
+  <!-- Edit DSL Modal -->
+  <div class="edit-modal-overlay" id="dslModal">
+    <div class="edit-modal">
+      <div class="edit-modal-header"><h3>🛡️ Update Safeguarding Lead</h3><button class="edit-close" onclick="closeDslModal()">✕</button></div>
+      <div class="edit-modal-body">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="dsl-name" placeholder="e.g. Stephen Logan">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="dsl-email" placeholder="e.g. s.logan@school.ac.uk">
+        </div>
+        <div class="form-group">
+          <label>Phone (optional)</label>
+          <input type="text" id="dsl-phone" placeholder="e.g. 01472 123456">
+        </div>
+        <button class="form-btn form-btn-primary" id="save-dsl-btn" style="width:100%;" onclick="saveDsl()">Save →</button>
+        <div class="form-error" id="dsl-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+    let mySchool = null;
+
+    function renderDsl(){
+      const el = document.getElementById('dsl-display');
+      if (!mySchool.dsl_name) {
+        el.innerHTML = '<span style="color:var(--text-muted);">No safeguarding lead set yet.</span>';
+        return;
+      }
+      el.innerHTML =
+        '<div><strong>' + escapeHtml(mySchool.dsl_name) + '</strong></div>' +
+        (mySchool.dsl_email ? '<div style="color:var(--text-muted);margin-top:2px;">✉️ ' + escapeHtml(mySchool.dsl_email) + '</div>' : '') +
+        (mySchool.dsl_phone ? '<div style="color:var(--text-muted);margin-top:2px;">📞 ' + escapeHtml(mySchool.dsl_phone) + '</div>' : '');
+    }
+
+    function openDslModal(){
+      clearError('dsl-error');
+      document.getElementById('dsl-name').value = mySchool.dsl_name || '';
+      document.getElementById('dsl-email').value = mySchool.dsl_email || '';
+      document.getElementById('dsl-phone').value = mySchool.dsl_phone || '';
+      document.getElementById('dslModal').classList.add('show');
+    }
+    function closeDslModal(){
+      document.getElementById('dslModal').classList.remove('show');
+    }
+
+    async function saveDsl(){
+      clearError('dsl-error');
+      const dslName = document.getElementById('dsl-name').value.trim();
+      const dslEmail = document.getElementById('dsl-email').value.trim();
+      const dslPhone = document.getElementById('dsl-phone').value.trim();
+
+      if (!dslName) { showError('dsl-error', 'Enter the safeguarding lead\'s name.'); return; }
+
+      const btn = document.getElementById('save-dsl-btn');
+      setLoading(btn, true, 'Saving…');
+      const res = await sb.from('profiles').update({ dsl_name: dslName, dsl_email: dslEmail, dsl_phone: dslPhone }).eq('id', mySchool.id);
+      setLoading(btn, false);
+
+      if (res.error) { showError('dsl-error', res.error.message); return; }
+
+      mySchool.dsl_name = dslName; mySchool.dsl_email = dslEmail; mySchool.dsl_phone = dslPhone;
+      renderDsl();
+      closeDslModal();
+    }
+
+    async function init(){
+      mySchool = await requireRole('school');
+      if (!mySchool) return;
+      renderDsl();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

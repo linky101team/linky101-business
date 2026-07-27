@@ -11,6 +11,47 @@
   <meta property="og:description" content="Manage the topics you support as a LinkY101 ambassador.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--yellow); }
+    .form-group textarea { min-height: 80px; resize: none; }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+
+    .topic-composer {
+      background: var(--white); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .topic-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+      border-left: 4px solid var(--yellow);
+    }
+    .topic-card h3 { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .topic-card p { font-size: 14px; color: var(--text); margin-top: 6px; line-height: 1.6; }
+    .topic-card .topic-time { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -26,7 +67,13 @@
       <a href="ambassador-events.html">📅 <span>Events</span></a>
       <a href="ambassador-profile.html">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-ambassador">Ambassador</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -34,78 +81,95 @@
     <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#fef3c7,#fce7f3) !important;">
       <div>
         <h2>💡 My Topics</h2>
-        <p>Questions and discussions where your expertise can make a difference</p>
+        <p>Discussion topics you've started for young founders to learn from</p>
       </div>
     </div>
 
-    <div class="filter-pills">
-      <button class="pill active">🔥 All Topics</button>
-      <button class="pill">💬 Needs Your Reply</button>
-      <button class="pill">✅ Replied</button>
+    <div class="topic-composer">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="topic-title" placeholder="e.g. How do you deal with imposter syndrome?">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="topic-description" placeholder="Add some context or a question to kick off the discussion..."></textarea>
+      </div>
+      <button class="form-btn form-btn-primary" id="save-topic-btn" onclick="saveTopic()">Start Topic 💡</button>
+      <div class="form-error" id="topic-error"></div>
     </div>
 
-    <div class="post-card" style="border-left-color:#ff6b9d;margin-bottom:14px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#a78bfa;color:white">AK</div>
-        <div class="post-meta">
-          <div class="post-name">Aisha K. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-          <div class="post-info">NEL · 5h ago</div>
-        </div>
-      </div>
-      <div class="post-body" style="font-size:15px;"><strong>How do you deal with imposter syndrome when you're 15 and pitching to adults?</strong><br><span style="color:var(--text-muted)">Asking for a friend (me) 😅</span></div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-        <span style="font-size:12px;color:var(--text-muted);">🔥 52 · 💬 19</span>
-        <span class="badge badge-yellow" style="font-size:10px;margin-left:auto;">💬 Needs your reply</span>
-      </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Ambassador →</button>
-    </div>
-
-    <div class="post-card" style="border-left-color:#4ade80;margin-bottom:14px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#ff6b9d;color:white">SM</div>
-        <div class="post-meta">
-          <div class="post-name">Sophie M. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-          <div class="post-info">Grimsby · 2h ago</div>
-        </div>
-      </div>
-      <div class="post-body" style="font-size:15px;"><strong>Just hit 100 customers! Any tips on scaling from here?</strong><br><span style="color:var(--text-muted)">Should I be looking at wholesale or stick with DTC?</span></div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-        <span style="font-size:12px;color:var(--text-muted);">🔥 24 · 💬 8</span>
-        <span class="badge badge-yellow" style="font-size:10px;margin-left:auto;">💬 Needs your reply</span>
-      </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Ambassador →</button>
-    </div>
-
-    <div class="post-card" style="border-left-color:#38bdf8;margin-bottom:14px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#38bdf8;color:white">ET</div>
-        <div class="post-meta">
-          <div class="post-name">Ethan T. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-          <div class="post-info">Grimsby · 1d ago</div>
-        </div>
-      </div>
-      <div class="post-body" style="font-size:15px;"><strong>Is it better to build an app or start with a simple website?</strong><br><span style="color:var(--text-muted)">I keep getting told different things and I don't know where to begin</span></div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-        <span style="font-size:12px;color:var(--text-muted);">🔥 15 · 💬 6</span>
-        <span class="badge badge-green" style="font-size:10px;margin-left:auto;">✅ You replied</span>
-      </div>
-    </div>
-
-    <div class="post-card" style="border-left-color:#eab308;margin-bottom:14px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#eab308;color:var(--navy)">OW</div>
-        <div class="post-meta">
-          <div class="post-name">Oliver W. <span class="badge badge-sky" style="font-size:10px">🌱 Rising</span></div>
-          <div class="post-info">Humberston · 2d ago</div>
-        </div>
-      </div>
-      <div class="post-body" style="font-size:15px;"><strong>How do you handle bad reviews when you're just starting out?</strong><br><span style="color:var(--text-muted)">Got my first negative comment and it stings</span></div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-        <span style="font-size:12px;color:var(--text-muted);">🔥 28 · 💬 14</span>
-        <span class="badge badge-green" style="font-size:10px;margin-left:auto;">✅ You replied</span>
-      </div>
+    <div id="topicsList">
+      <div class="card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading your topics…</div></div></div>
     </div>
   </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+
+    function timeAgo(d){
+      if (!d) return 'Just now';
+      const s = Math.floor((Date.now() - new Date(d)) / 1000);
+      if (s < 60) return 'Just now';
+      if (s < 3600) return Math.floor(s / 60) + 'm ago';
+      if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+      if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+      return new Date(d).toLocaleDateString();
+    }
+
+    async function saveTopic(){
+      clearError('topic-error');
+      const title = document.getElementById('topic-title').value.trim();
+      const description = document.getElementById('topic-description').value.trim();
+
+      if (!title) { showError('topic-error', 'Give your topic a title.'); return; }
+      if (!myProfile) { showError('topic-error', 'You need an ambassador profile to start a topic.'); return; }
+
+      const btn = document.getElementById('save-topic-btn');
+      setLoading(btn, true, 'Posting…');
+      const res = await sb.from('ambassador_topics').insert([{ ambassador_id: myProfile.id, title, description }]);
+      setLoading(btn, false);
+
+      if (res.error) { showError('topic-error', res.error.message); return; }
+
+      document.getElementById('topic-title').value = '';
+      document.getElementById('topic-description').value = '';
+      loadTopics();
+    }
+
+    async function loadTopics(){
+      const list = document.getElementById('topicsList');
+      list.innerHTML = '<div class="card">' + loadingStateHTML('Loading your topics…') + '</div>';
+      const res = await sb.from('ambassador_topics').select('*').eq('ambassador_id', myProfile.id).order('created_at', { ascending: false });
+      if (res.error) {
+        list.innerHTML = '<div class="card">' + errorStateHTML('loadTopics', "We couldn't load your topics.") + '</div>';
+        return;
+      }
+      const topics = res.data || [];
+
+      if (topics.length === 0) {
+        list.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">💡</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No topics yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Start one above to kick off a discussion.</div></div>';
+        return;
+      }
+
+      list.innerHTML = topics.map(function(t){
+        return '' +
+          '<div class="topic-card">' +
+            '<h3>' + escapeHtml(t.title) + '</h3>' +
+            (t.description ? '<p>' + escapeHtml(t.description) + '</p>' : '') +
+            '<div class="topic-time">' + timeAgo(t.created_at) + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      myProfile = await requireRole('ambassador');
+      if (!myProfile) return;
+      await loadTopics();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

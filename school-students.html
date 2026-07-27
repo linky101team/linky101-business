@@ -27,95 +27,112 @@
       <a href="school-safeguarding.html">🛡️ <span>Safeguarding</span></a>
       <a href="school-settings.html">⚙️ <span>Settings</span></a>
     </div>
-    <div class="role-badge role-badge-school">HA</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
   <div class="page-grid-wide">
     <div class="hero-banner banner-school" style="margin-bottom:20px;">
       <div>
-        <h2>🎒 Student Roster — Healing Academy</h2>
-        <p>8 students registered · 3 active this week</p>
+        <h2 id="page-heading">🎒 Student Roster</h2>
+        <p id="page-sub">Loading students…</p>
       </div>
     </div>
 
-    <div class="filter-pills">
-      <button class="pill active">👥 All Students</button>
-      <button class="pill">🔥 Active</button>
-      <button class="pill">🌱 New</button>
-      <button class="pill">🏆 Top Performers</button>
-    </div>
-
-    <div class="people-grid">
-      <div class="person-card">
-        <div class="p-avatar" style="background:#ff6b9d;color:white">SM</div>
-        <div class="p-name">Sophie M.</div>
-        <div class="p-role"><span class="badge badge-green">🚀 Founder</span> <span class="badge badge-yellow" style="font-size:10px">🔥 Active</span></div>
-        <div class="p-bio">Sustainable Fashion · Year 10<br>💰 100 customers · 🤝 1 mentor</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 2h ago</div>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#4ade80;color:var(--navy)">JH</div>
-        <div class="p-name">Jake H.</div>
-        <div class="p-role"><span class="badge badge-green">🚀 Founder</span> <span class="badge badge-yellow" style="font-size:10px">🔥 Active</span></div>
-        <div class="p-bio">Jump Bike Revival · Year 11<br>🚲 10 bikes restored · 🤝 1 mentor</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 1d ago</div>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#a78bfa;color:white">HY</div>
-        <div class="p-name">Helena Y.</div>
-        <div class="p-role"><span class="badge badge-sky">🌱 Rising</span> <span class="badge badge-yellow" style="font-size:10px">🔥 Active</span></div>
-        <div class="p-bio">Candle making · Year 9<br>💡 1 idea posted · 🤝 1 mentor</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 2d ago</div>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#eab308;color:var(--navy)">AB</div>
-        <div class="p-name">Amara B.</div>
-        <div class="p-role"><span class="badge badge-green">🚀 Founder</span></div>
-        <div class="p-bio">GCSE Tutoring · Year 10<br>📚 8 clients · £340 revenue</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 1w ago</div>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#f97316;color:white">OW</div>
-        <div class="p-name">Oliver W.</div>
-        <div class="p-role"><span class="badge badge-sky">🌱 Rising</span></div>
-        <div class="p-bio">Car Detailing · Year 10<br>🚗 3 customers</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 3d ago</div>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#ec4899;color:white">IA</div>
-        <div class="p-name">Isla A.</div>
-        <div class="p-role"><span class="badge badge-green">🚀 Founder</span></div>
-        <div class="p-bio">Graphic Design · Year 11<br>🎨 12 logos designed</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 5d ago</div>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#38bdf8;color:white">ET</div>
-        <div class="p-name">Ethan T.</div>
-        <div class="p-role"><span class="badge badge-green">🚀 Founder</span></div>
-        <div class="p-bio">Jobs App · Year 10<br>💻 Looking for a tech co-founder</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 4d ago</div>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#a78bfa;color:white">SJ</div>
-        <div class="p-name">Sophie J.</div>
-        <div class="p-role"><span class="badge badge-sky">🌱 Rising</span></div>
-        <div class="p-bio">Baking · Year 9<br>🎂 Just getting started</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Last active: 5d ago</div>
-      </div>
+    <div class="people-grid" id="studentsGrid">
+      <div class="card" style="grid-column:1/-1;"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading students…</div></div></div>
     </div>
 
     <div style="text-align:center;margin-top:20px;">
-      <a href="#" style="display:inline-block;padding:10px 28px;background:var(--yellow);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;">+ Invite a Student</a>
+      <button onclick="showInviteCode()" style="display:inline-block;padding:10px 28px;background:var(--yellow);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;border:none;cursor:pointer;">+ Invite a Student</button>
     </div>
   </div>
+
+  <script>
+    initSupabase();
+    let mySchool = null;
+
+    function timeAgo(d){
+      if (!d) return 'recently';
+      const s = Math.floor((Date.now() - new Date(d)) / 1000);
+      if (s < 60) return 'Just now';
+      if (s < 3600) return Math.floor(s / 60) + 'm ago';
+      if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+      if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+      return new Date(d).toLocaleDateString();
+    }
+
+    async function showInviteCode(){
+      const res = await sb.from('invites').select('code').eq('teacher_email', mySchool.email).eq('status', 'active').order('created_at', { ascending: false }).limit(1).maybeSingle();
+      if (res.data && res.data.code) {
+        alert('Your student invite code is: ' + res.data.code + '\n\nShare this with students so they can join LinkY101.');
+      } else {
+        alert("No active invite code found for your school yet. Contact LinkY101 support if you think this is a mistake.");
+      }
+    }
+
+    async function loadStudents(){
+      const grid = document.getElementById('studentsGrid');
+      grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + loadingStateHTML('Loading students…') + '</div>';
+
+      const res = await sb.from('profiles').select('*')
+        .eq('role', 'founder').eq('school_name', mySchool.name).neq('status', 'pending_consent')
+        .order('created_at', { ascending: false });
+      if (res.error) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + errorStateHTML('loadStudents', "We couldn't load students.") + '</div>';
+        return;
+      }
+      const students = res.data || [];
+
+      document.getElementById('page-heading').textContent = '🎒 Student Roster — ' + mySchool.name;
+      document.getElementById('page-sub').textContent = students.length + ' student' + (students.length !== 1 ? 's' : '') + ' registered';
+
+      if (students.length === 0) {
+        grid.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;grid-column:1/-1;"><div style="font-size:40px;">🎒</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No students yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Share your invite code below to get your first student on LinkY101.</div></div>';
+        return;
+      }
+
+      // Connections use profile IDs, so mentor-connection status is reliable.
+      // (Post activity isn't, since posts store author as free text, not a profile id — so we don't show it here.)
+      const studentIds = students.map(function(s){ return s.id; });
+      const connRes = await sb.from('connections').select('requester_id,recipient_id,status')
+        .eq('status', 'accepted')
+        .or('requester_id.in.(' + studentIds.join(',') + '),recipient_id.in.(' + studentIds.join(',') + ')');
+      const connections = connRes.data || [];
+      const connectedIds = new Set();
+      connections.forEach(function(c){
+        if (studentIds.indexOf(c.requester_id) !== -1) connectedIds.add(c.requester_id);
+        if (studentIds.indexOf(c.recipient_id) !== -1) connectedIds.add(c.recipient_id);
+      });
+
+      grid.innerHTML = students.map(function(p){
+        const connectedBadge = connectedIds.has(p.id) ? ' <span class="badge badge-yellow" style="font-size:10px">🤝 Has a mentor</span>' : '';
+        return '' +
+          '<div class="person-card">' +
+            '<div class="p-avatar" style="background:' + (p.role_color || '#4ade80') + ';color:white">' + escapeHtml(p.initials || '??') + '</div>' +
+            '<div class="p-name">' + escapeHtml(p.name) + '</div>' +
+            '<div class="p-role"><span class="badge badge-green">🚀 Founder</span>' + connectedBadge + '</div>' +
+            '<div class="p-bio">' + escapeHtml(p.idea || p.bio || "Hasn't shared an idea yet.") + '</div>' +
+            '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Joined ' + timeAgo(p.created_at) + '</div>' +
+            '<a href="profile.html?id=' + p.id + '" class="connect-btn" style="display:inline-block;text-decoration:none;margin-top:8px;">View Profile →</a>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      mySchool = await requireRole('school');
+      if (!mySchool) return;
+      await loadStudents();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

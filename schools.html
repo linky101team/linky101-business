@@ -30,7 +30,13 @@
       <a href="school-safeguarding.html">🛡️ <span>Safeguarding</span></a>
       <a href="school-settings.html">⚙️ <span>Settings</span></a>
     </div>
-    <div class="role-badge role-badge-school">HA</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -40,15 +46,15 @@
     <aside>
       <div class="card profile-sidebar">
         <div class="profile-banner banner-school"></div>
-        <div class="avatar" style="background:var(--yellow);color:var(--navy)">HA</div>
-        <div class="name">Healing Academy</div>
-        <div class="role-line">Secondary School · Grimsby <span class="badge badge-yellow" style="font-size:11px">🏫 School</span></div>
+        <div class="avatar" id="sidebar-avatar" style="background:var(--yellow);color:var(--navy)">--</div>
+        <div class="name" id="sidebar-name">Loading…</div>
+        <div class="role-line" id="sidebar-role-line"><span class="badge badge-yellow" style="font-size:11px">🏫 School</span></div>
         <div class="profile-stats">
-          <div>Students <span>8</span></div>
-          <div>Active <span>3</span></div>
-          <div>Milestones <span>5</span></div>
+          <div>Students <span id="stat-students-mini">0</span></div>
+          <div>Mentors connected <span id="stat-mentors-mini">0</span></div>
+          <div>Opportunities <span id="stat-opportunities-mini">0</span></div>
         </div>
-        <div class="location-badge">📍 North East Lincolnshire</div>
+        <div class="location-badge" id="sidebar-location">📍 North East Lincolnshire</div>
       </div>
 
       <div class="card sidebar-nav" style="margin-top:16px">
@@ -57,6 +63,7 @@
         <a href="school-opportunities.html">💼 Opportunities</a>
         <a href="school-ambassadors.html">🌟 Ambassadors</a>
         <a href="school-safeguarding.html">🛡️ Safeguarding</a>
+        <a href="school-settings.html">⚙️ Settings</a>
       </div>
     </aside>
 
@@ -65,28 +72,28 @@
       <!-- Welcome Banner -->
       <div class="hero-banner banner-school" style="margin-bottom:20px;">
         <div>
-          <h2>🏫 Welcome, Healing Academy</h2>
-          <p>3 of your students were active on LinkY101 this week</p>
+          <h2 id="welcome-heading">🏫 Welcome</h2>
+          <p id="welcome-sub">Loading your school's stats…</p>
         </div>
       </div>
 
       <!-- Stat Cards -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
         <div class="stat-box stat-box-pink">
-          <div class="stat-num">8</div>
-          <div class="stat-label">Student Founders</div>
-        </div>
-        <div class="stat-box stat-box-green">
-          <div class="stat-num">3</div>
-          <div class="stat-label">Active This Week</div>
-        </div>
-        <div class="stat-box stat-box-yellow">
-          <div class="stat-num">5</div>
-          <div class="stat-label">Milestones Hit</div>
+          <div class="stat-num" id="stat-students-box">0</div>
+          <div class="stat-label">Students on LinkY101</div>
         </div>
         <div class="stat-box stat-box-sky">
-          <div class="stat-num">2</div>
+          <div class="stat-num" id="stat-mentors-box">0</div>
           <div class="stat-label">Mentors Connected</div>
+        </div>
+        <div class="stat-box stat-box-yellow">
+          <div class="stat-num" id="stat-ambassadors-box">0</div>
+          <div class="stat-label">Active Ambassadors</div>
+        </div>
+        <div class="stat-box stat-box-green">
+          <div class="stat-num" id="stat-opportunities-box">0</div>
+          <div class="stat-label">Upcoming Opportunities</div>
         </div>
       </div>
 
@@ -194,12 +201,12 @@
         <div class="card-header">📊 School Stats</div>
         <div class="impact-widget" style="background:#fef3c7;">
           <div class="impact-num">
-            <div class="num" style="color:#d97706;">8</div>
+            <div class="num" style="color:#d97706;" id="stat-students-impact">0</div>
             <div class="label">Students</div>
           </div>
           <div class="impact-num">
-            <div class="num" style="color:#059669;">3</div>
-            <div class="label">Active</div>
+            <div class="num" style="color:#059669;" id="stat-mentors-impact">0</div>
+            <div class="label">Mentors</div>
           </div>
         </div>
       </div>
@@ -207,17 +214,93 @@
       <!-- Quick Actions -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">🔗 Quick Actions</div>
-        <a href="#" style="display:block;text-align:center;padding:10px 20px;background:var(--yellow);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;margin-bottom:10px;">
+        <button onclick="showInviteCode()" style="width:100%;display:block;text-align:center;padding:10px 20px;background:var(--yellow);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;margin-bottom:10px;border:none;cursor:pointer;">
           + Invite a Student
-        </a>
-        <a href="#" style="display:block;text-align:center;padding:10px 20px;border:2px solid var(--navy);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;">
-          👩‍🏫 Share with Staff
+        </button>
+        <a href="school-students.html" style="display:block;text-align:center;padding:10px 20px;border:2px solid var(--navy);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;text-decoration:none;">
+          🎒 View All Students
         </a>
       </div>
     </aside>
 
   </div>
 
+  <script>
+    initSupabase();
+    let mySchool = null;
+
+    async function showInviteCode(){
+      const res = await sb.from('invites').select('code').eq('teacher_email', mySchool.email).eq('status', 'active').order('created_at', { ascending: false }).limit(1).maybeSingle();
+      if (res.data && res.data.code) {
+        alert('Your student invite code is: ' + res.data.code + '\n\nShare this with students so they can join LinkY101.');
+      } else {
+        alert("No active invite code found for your school yet. Contact LinkY101 support if you think this is a mistake.");
+      }
+    }
+
+    async function loadDashboard(){
+      mySchool = await requireRole('school');
+      if (!mySchool) return;
+
+      document.getElementById('sidebar-avatar').textContent = mySchool.initials || '??';
+      document.getElementById('sidebar-avatar').style.background = mySchool.role_color || 'var(--yellow)';
+      document.getElementById('sidebar-name').textContent = mySchool.name || 'School';
+      document.getElementById('sidebar-role-line').innerHTML = '<span class="badge badge-yellow" style="font-size:11px">🏫 School</span>';
+      document.getElementById('sidebar-location').textContent = '📍 ' + (mySchool.location || 'North East Lincolnshire');
+
+      // Students: founder accounts registered under this school's name, excluding
+      // under-16 applicants who haven't had parental consent yet (no real account).
+      const studentsRes = await sb.from('profiles').select('*')
+        .eq('role', 'founder').eq('school_name', mySchool.name).neq('status', 'pending_consent');
+      if (studentsRes.error) {
+        document.getElementById('welcome-sub').textContent = "We couldn't load your school's stats — try refreshing.";
+        return;
+      }
+      const students = studentsRes.data || [];
+      const studentIds = students.map(function(s){ return s.id; });
+
+      // Mentors connected: distinct mentors with an accepted connection to one of this school's students.
+      let mentorsConnectedCount = 0;
+      if (studentIds.length) {
+        const connRes = await sb.from('connections').select('requester_id,recipient_id')
+          .eq('status', 'accepted')
+          .or('requester_id.in.(' + studentIds.join(',') + '),recipient_id.in.(' + studentIds.join(',') + ')');
+        const connections = connRes.data || [];
+        const counterpartIds = new Set();
+        connections.forEach(function(c){
+          const requesterIsStudent = studentIds.indexOf(c.requester_id) !== -1;
+          const other = requesterIsStudent ? c.recipient_id : c.requester_id;
+          if (studentIds.indexOf(other) === -1) counterpartIds.add(other);
+        });
+        if (counterpartIds.size) {
+          const mentorRes = await sb.from('profiles').select('id,role').in('id', Array.from(counterpartIds));
+          mentorsConnectedCount = (mentorRes.data || []).filter(function(p){ return p.role === 'mentor'; }).length;
+        }
+      }
+
+      // Active ambassadors — LinkY101 has no school-affiliation field for ambassadors,
+      // so this is the platform-wide count, not specific to this school.
+      const ambRes = await sb.from('profiles').select('id', { count: 'exact', head: true })
+        .eq('role', 'ambassador').neq('status', 'pending_consent');
+      const ambassadorsCount = ambRes.count || 0;
+
+      // Upcoming opportunities — platform-wide (no school-specific targeting yet).
+      const oppRes = await sb.from('opportunities').select('id', { count: 'exact', head: true });
+      const opportunitiesCount = oppRes.count || 0;
+
+      ['stat-students-mini', 'stat-students-box', 'stat-students-impact'].forEach(function(id){ document.getElementById(id).textContent = students.length; });
+      ['stat-mentors-mini', 'stat-mentors-box', 'stat-mentors-impact'].forEach(function(id){ document.getElementById(id).textContent = mentorsConnectedCount; });
+      document.getElementById('stat-ambassadors-box').textContent = ambassadorsCount;
+      ['stat-opportunities-mini', 'stat-opportunities-box'].forEach(function(id){ document.getElementById(id).textContent = opportunitiesCount; });
+
+      document.getElementById('welcome-heading').textContent = '🏫 Welcome, ' + (mySchool.name || 'your school');
+      document.getElementById('welcome-sub').textContent = students.length > 0
+        ? students.length + ' student' + (students.length > 1 ? 's' : '') + ' from your school ' + (students.length > 1 ? 'are' : 'is') + ' on LinkY101'
+        : 'No students have joined from your school yet — share your invite code to get started.';
+    }
+
+    loadDashboard();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

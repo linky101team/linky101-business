@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Profile</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <meta name="description" content="View a LinkY101 member's profile — their bio, skills, and role in the community.">
+  <meta property="og:title" content="LinkY101 — Profile">
+  <meta property="og:description" content="View a LinkY101 member's profile — their bio, skills, and role in the community.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <style>
+    .profile-page { max-width: 700px; margin: 32px auto; padding: 0 20px; }
+
+    .profile-hero { text-align: center; padding-bottom: 24px; }
+    .profile-hero-banner {
+      height: 140px; border-radius: var(--radius) var(--radius) 0 0;
+      background: var(--gradient-profile); margin: -20px -20px 0 -20px;
+    }
+    .profile-hero-avatar {
+      width: 96px; height: 96px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 32px; color: white;
+      margin: -48px auto 0; border: 4px solid var(--white);
+    }
+    .profile-hero-name { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 12px; }
+    .profile-hero-meta { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .profile-hero-meta .location-badge { margin-top: 0; }
+    .profile-hero-joined { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+    .profile-hero-actions { margin-top: 18px; display: flex; justify-content: center; gap: 10px; }
+    .profile-hero-actions .form-btn { width: auto; padding: 10px 28px; display: inline-flex; align-items: center; gap: 6px; }
+
+    .profile-bio-text { font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+    .skills-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ---- Form + modal (matches index.html's signup form styling) ---- */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--yellow); }
+    .form-group textarea { min-height: 90px; resize: none; }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text-muted); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+
+    .edit-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .edit-modal-overlay.show { display: flex; }
+    .edit-modal {
+      background: white; border-radius: 20px; max-width: 480px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .edit-modal-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-modal-header h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .edit-close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-muted); }
+    .edit-modal-body { padding: 24px; }
+  </style>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth-guard.js"></script>
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html">🤝 <span>Connections</span></a>
+    </div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
+  </nav>
+
+  <div class="profile-page">
+
+    <div class="card" id="profile-loading">
+      <div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading profile…</div></div>
+    </div>
+
+    <div class="card" id="profile-not-found" style="display:none;text-align:center;padding:60px 24px;">
+      <div style="font-size:40px;">🔍</div>
+      <div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">Profile not found</div>
+      <div style="margin-top:4px;font-size:13px;color:var(--text-muted);">This profile doesn't exist or the link is incorrect.</div>
+      <a href="feed.html" class="form-btn form-btn-outline" style="display:inline-block;margin-top:16px;text-decoration:none;">← Back to Feed</a>
+    </div>
+
+    <div class="card" id="profile-error" style="display:none;"></div>
+
+    <div id="profile-content" style="display:none;">
+      <div class="card profile-hero">
+        <div class="profile-hero-banner" id="profile-banner"></div>
+        <div class="profile-hero-avatar" id="profile-avatar">--</div>
+        <div class="profile-hero-name" id="profile-name"></div>
+        <div class="profile-hero-meta">
+          <span class="badge badge-green" id="profile-role-badge"></span>
+          <span class="location-badge" id="profile-location"></span>
+          <span class="badge badge-sky" id="profile-entrepreneur-type" style="display:none;"></span>
+        </div>
+        <div class="profile-hero-joined" id="profile-joined"></div>
+        <div class="profile-hero-actions">
+          <button id="edit-profile-btn" class="form-btn form-btn-primary" style="display:none;" onclick="openEditModal()">✏️ Edit Profile</button>
+          <button id="connect-btn" class="form-btn form-btn-primary" style="display:none;" onclick="sendConnectRequest()">🤝 Connect</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">📝 About</div>
+        <p class="profile-bio-text" id="profile-bio"></p>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">🛠️ Skills</div>
+        <div class="skills-tags" id="profile-skills"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="edit-modal-overlay" id="editModal">
+    <div class="edit-modal">
+      <div class="edit-modal-header"><h3>✏️ Edit Profile</h3><button class="edit-close" onclick="closeEditModal()">✕</button></div>
+      <div class="edit-modal-body">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="edit-name" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea id="edit-bio" placeholder="Tell people about yourself..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Skills</label>
+          <input type="text" id="edit-skills" placeholder="e.g. Marketing, Baking, Social Media">
+          <div class="field-hint">Separate each skill with a comma</div>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="edit-location" placeholder="e.g. Grimsby, NEL">
+        </div>
+        <button class="form-btn form-btn-primary" id="save-profile-btn" style="width:100%;" onclick="saveProfile()">Save Changes →</button>
+        <div class="form-error" id="edit-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+
+    var params = new URLSearchParams(window.location.search);
+    var profileId = params.get('id');
+    var viewedProfile = null;
+    var myProfile = null;
+
+    function showLoadingState(){
+      document.getElementById('profile-loading').style.display = 'block';
+      document.getElementById('profile-not-found').style.display = 'none';
+      document.getElementById('profile-error').style.display = 'none';
+      document.getElementById('profile-content').style.display = 'none';
+    }
+    function showNotFound(){
+      document.getElementById('profile-loading').style.display = 'none';
+      document.getElementById('profile-not-found').style.display = 'block';
+      document.getElementById('profile-error').style.display = 'none';
+      document.getElementById('profile-content').style.display = 'none';
+    }
+    function showLoadError(){
+      document.getElementById('profile-loading').style.display = 'none';
+      document.getElementById('profile-not-found').style.display = 'none';
+      document.getElementById('profile-error').style.display = 'block';
+      document.getElementById('profile-error').innerHTML = errorStateHTML('loadProfile', "We couldn't load this profile.");
+      document.getElementById('profile-content').style.display = 'none';
+    }
+    function showContent(){
+      document.getElementById('profile-loading').style.display = 'none';
+      document.getElementById('profile-not-found').style.display = 'none';
+      document.getElementById('profile-error').style.display = 'none';
+      document.getElementById('profile-content').style.display = 'block';
+    }
+
+    function showError(id, message){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+    }
+    function clearError(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+    function setLoading(btn, loading, loadingText){
+      if (loading) {
+        btn.dataset.originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>' + (loadingText || 'Please wait…');
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.originalText) btn.innerHTML = btn.dataset.originalText;
+      }
+    }
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, function(c){
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+      });
+    }
+    function formatJoinDate(d){
+      if (!d) return 'recently';
+      return new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    }
+
+    async function getMyProfile(){
+      var sessionRes = await sb.auth.getSession();
+      var session = sessionRes.data && sessionRes.data.session;
+      if (!session) return null;
+      var res = await sb.from('profiles').select('*').eq('auth_user_id', session.user.id).maybeSingle();
+      return res.data || null;
+    }
+
+    function renderProfile(){
+      var p = viewedProfile;
+
+      var avatar = document.getElementById('profile-avatar');
+      avatar.textContent = p.initials || '??';
+      avatar.style.background = p.role_color || '#0f172a';
+
+      document.getElementById('profile-banner').className = 'profile-hero-banner banner-' + (p.role || 'founder');
+      document.getElementById('profile-name').textContent = p.name || 'Unnamed';
+      document.getElementById('profile-role-badge').textContent = getRoleBadge(p.role);
+      document.getElementById('profile-location').textContent = '📍 ' + (p.location || 'Unknown');
+      document.getElementById('profile-joined').textContent = 'Joined ' + formatJoinDate(p.created_at);
+      document.getElementById('profile-bio').textContent = p.bio || "This user hasn't written a bio yet.";
+
+      var typeBadge = document.getElementById('profile-entrepreneur-type');
+      if (p.entrepreneur_type) {
+        typeBadge.textContent = (p.entrepreneur_type_emoji || '🎯') + ' ' + p.entrepreneur_type;
+        typeBadge.style.display = 'inline-flex';
+      } else {
+        typeBadge.style.display = 'none';
+      }
+
+      var skills = Array.isArray(p.skills) ? p.skills.filter(Boolean) : [];
+      var skillsEl = document.getElementById('profile-skills');
+      skillsEl.innerHTML = skills.length
+        ? skills.map(function(s){ return '<span class="badge badge-sky">' + escapeHtml(s) + '</span>'; }).join('')
+        : '<span style="color:var(--text-muted);font-size:13px;">No skills listed yet.</span>';
+    }
+
+    async function loadProfile(){
+      showLoadingState();
+
+      if (!profileId) { showNotFound(); return; }
+
+      var res = await sb.from('profiles').select('*').eq('id', profileId).maybeSingle();
+      if (res.error) { showLoadError(); return; }
+      if (!res.data) { showNotFound(); return; }
+      viewedProfile = res.data;
+
+      myProfile = await getMyProfile();
+      var isOwnProfile = !!(myProfile && myProfile.id === viewedProfile.id);
+
+      renderProfile();
+      showContent();
+
+      if (isOwnProfile) {
+        document.getElementById('edit-profile-btn').style.display = 'inline-flex';
+      } else {
+        document.getElementById('connect-btn').style.display = 'inline-flex';
+        checkExistingConnection();
+      }
+    }
+
+    async function checkExistingConnection(){
+      if (!myProfile) return;
+      var res = await sb.from('connections').select('status').eq('requester_id', myProfile.id).eq('recipient_id', viewedProfile.id).maybeSingle();
+      if (res.data) setConnectButtonState(res.data.status);
+    }
+
+    function setConnectButtonState(status){
+      var btn = document.getElementById('connect-btn');
+      if (status === 'accepted') { btn.textContent = '✓ Connected'; btn.disabled = true; }
+      else if (status === 'pending') { btn.textContent = '✓ Requested'; btn.disabled = true; }
+    }
+
+    async function sendConnectRequest(){
+      if (!myProfile) { alert('You need to be logged in with a profile to connect.'); return; }
+      var btn = document.getElementById('connect-btn');
+      setLoading(btn, true, 'Sending…');
+      var res = await sb.from('connections').insert([{ requester_id: myProfile.id, recipient_id: viewedProfile.id, status: 'pending' }]);
+      setLoading(btn, false);
+      if (res.error) {
+        if ((res.error.message || '').toLowerCase().includes('duplicate')) { setConnectButtonState('pending'); return; }
+        alert('Could not send connect request: ' + res.error.message);
+        return;
+      }
+      setConnectButtonState('pending');
+    }
+
+    function openEditModal(){
+      clearError('edit-error');
+      document.getElementById('edit-name').value = viewedProfile.name || '';
+      document.getElementById('edit-bio').value = viewedProfile.bio || '';
+      document.getElementById('edit-skills').value = Array.isArray(viewedProfile.skills) ? viewedProfile.skills.join(', ') : '';
+      document.getElementById('edit-location').value = viewedProfile.location || '';
+      document.getElementById('editModal').classList.add('show');
+    }
+    function closeEditModal(){
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    async function saveProfile(){
+      clearError('edit-error');
+      var name = document.getElementById('edit-name').value.trim();
+      var bio = document.getElementById('edit-bio').value.trim();
+      var skillsRaw = document.getElementById('edit-skills').value.trim();
+      var location = document.getElementById('edit-location').value.trim();
+
+      if (!name) { showError('edit-error', 'Name is required.'); return; }
+      var skills = skillsRaw ? skillsRaw.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [];
+
+      var btn = document.getElementById('save-profile-btn');
+      setLoading(btn, true, 'Saving…');
+      var res = await sb.from('profiles').update({ name: name, bio: bio, skills: skills, location: location }).eq('id', viewedProfile.id);
+      setLoading(btn, false);
+
+      if (res.error) { showError('edit-error', res.error.message); return; }
+
+      viewedProfile.name = name;
+      viewedProfile.bio = bio;
+      viewedProfile.skills = skills;
+      viewedProfile.location = location;
+      renderProfile();
+      closeEditModal();
+    }
+
+    loadProfile();
+  </script>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand"><span class="logo-circle">LY</span>LinkY101</div>
+      <div class="site-footer-links">
+        <a href="about.html">About</a>
+        <a href="safeguarding.html">Safeguarding</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="site-footer-copy">&copy; 2026 LinkY101 &middot; Pilot across North East Lincolnshire</div>
+    </div>
+  </footer>
+</body>
+
+</html>

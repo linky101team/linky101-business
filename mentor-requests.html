@@ -27,7 +27,13 @@
       <a href="mentor-help-topics.html">🔥 <span>Help Topics</span></a>
       <a href="mentor-profile.html">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-mentor">Mentor</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -40,59 +46,108 @@
     </div>
 
     <div class="filter-pills">
-      <button class="pill active">🔔 Pending (3)</button>
-      <button class="pill">✅ Accepted</button>
-      <button class="pill">⏳ Maybe Later</button>
+      <button class="pill active" onclick="setStatusFilter('pending', this)">🔔 Pending <span id="pending-count"></span></button>
+      <button class="pill" onclick="setStatusFilter('accepted', this)">✅ Accepted</button>
+      <button class="pill" onclick="setStatusFilter('declined', this)">✕ Declined</button>
     </div>
 
-    <div class="request-card" style="border-left-color:#ff6b9d;max-width:800px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#ff6b9d;color:white">SM</div>
-        <div class="post-meta">
-          <div class="post-name">Sophie M. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-          <div class="post-info">Sustainable Fashion · Grimsby · Sent 2h ago</div>
-        </div>
-      </div>
-      <div class="post-body" style="margin:10px 0;">Hi! I'm building a sustainable fashion brand for teens and would love your advice on business planning and finding my first customers. Would you be willing to mentor me?</div>
-      <div class="request-btns">
-        <button class="btn-accept">✓ Accept</button>
-        <button class="btn-decline">✕ Decline</button>
-        <button class="btn-decline">⏳ Maybe Later</button>
-      </div>
-    </div>
-
-    <div class="request-card" style="border-left-color:#38bdf8;max-width:800px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#38bdf8;color:white">ET</div>
-        <div class="post-meta">
-          <div class="post-name">Ethan T. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-          <div class="post-info">Jobs App for Under 18s · Grimsby · Sent 5h ago</div>
-        </div>
-      </div>
-      <div class="post-body" style="margin:10px 0;">I'm trying to build an Indeed for teenagers. I have the business plan but need help with the tech side and funding. Could you help me figure out the right approach?</div>
-      <div class="request-btns">
-        <button class="btn-accept">✓ Accept</button>
-        <button class="btn-decline">✕ Decline</button>
-        <button class="btn-decline">⏳ Maybe Later</button>
-      </div>
-    </div>
-
-    <div class="request-card" style="border-left-color:#a78bfa;max-width:800px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#a78bfa;color:white">AK</div>
-        <div class="post-meta">
-          <div class="post-name">Aisha K. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-          <div class="post-info">Tutoring Platform · NEL · Sent 1d ago</div>
-        </div>
-      </div>
-      <div class="post-body" style="margin:10px 0;">I've been running a tutoring service and want to turn it into an online platform. I'd really value advice on how to scale without losing the personal touch.</div>
-      <div class="request-btns">
-        <button class="btn-accept">✓ Accept</button>
-        <button class="btn-decline">✕ Decline</button>
-        <button class="btn-decline">⏳ Maybe Later</button>
-      </div>
+    <div id="requestsList" style="max-width:800px;">
+      <div class="card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading requests…</div></div></div>
     </div>
   </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+    let statusFilter = 'pending';
+
+    function timeAgo(d){
+      if (!d) return 'Just now';
+      const s = Math.floor((Date.now() - new Date(d)) / 1000);
+      if (s < 60) return 'Just now';
+      if (s < 3600) return Math.floor(s / 60) + 'm ago';
+      if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+      if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+      return new Date(d).toLocaleDateString();
+    }
+
+    function setStatusFilter(status, btn){
+      statusFilter = status;
+      document.querySelectorAll('.filter-pills .pill').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      loadRequests();
+    }
+
+    async function respondToRequest(requestId, status, btn){
+      const card = btn.closest('.request-card');
+      btn.disabled = true;
+      const res = await sb.from('connections').update({ status: status }).eq('id', requestId);
+      if (res.error) { alert('Could not update request: ' + res.error.message); btn.disabled = false; return; }
+      card.style.opacity = '0.5';
+      setTimeout(function(){ loadRequests(); }, 300);
+    }
+
+    async function loadRequests(){
+      const list = document.getElementById('requestsList');
+      list.innerHTML = '<div class="card">' + loadingStateHTML('Loading requests…') + '</div>';
+
+      const allRes = await sb.from('connections').select('status').eq('recipient_id', myProfile.id);
+      const pendingCount = (allRes.data || []).filter(function(r){ return r.status === 'pending'; }).length;
+      document.getElementById('pending-count').textContent = pendingCount > 0 ? '(' + pendingCount + ')' : '';
+
+      const res = await sb.from('connections').select('id,requester_id,created_at,status,message')
+        .eq('recipient_id', myProfile.id).eq('status', statusFilter)
+        .order('created_at', { ascending: false });
+      if (res.error) {
+        list.innerHTML = '<div class="card">' + errorStateHTML('loadRequests', "We couldn't load your requests.") + '</div>';
+        return;
+      }
+      const rows = res.data || [];
+
+      if (rows.length === 0) {
+        const emptyText = statusFilter === 'pending' ? "You're all caught up — no pending requests." :
+          statusFilter === 'accepted' ? "You haven't accepted any requests yet." : "You haven't declined any requests.";
+        list.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">🔔</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">Nothing here</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">' + emptyText + '</div></div>';
+        return;
+      }
+
+      const requesterIds = rows.map(function(r){ return r.requester_id; });
+      const profRes = await sb.from('profiles').select('*').in('id', requesterIds);
+      const profiles = profRes.data || [];
+
+      list.innerHTML = rows.map(function(r){
+        const p = profiles.find(function(x){ return x.id === r.requester_id; });
+        if (!p) return '';
+        const actionsHtml = statusFilter === 'pending'
+          ? '<div class="request-btns">' +
+              '<button class="btn-accept" onclick="respondToRequest(\'' + r.id + '\',\'accepted\',this)">✓ Accept</button>' +
+              '<button class="btn-decline" onclick="respondToRequest(\'' + r.id + '\',\'declined\',this)">✕ Decline</button>' +
+            '</div>'
+          : '';
+        return '' +
+          '<div class="request-card" style="border-left-color:' + (p.role_color || '#4ade80') + ';">' +
+            '<div class="post-header">' +
+              '<div class="post-avatar" style="background:' + (p.role_color || '#4ade80') + ';color:white">' + escapeHtml(p.initials || '??') + '</div>' +
+              '<div class="post-meta">' +
+                '<div class="post-name">' + escapeHtml(p.name) + ' <span class="badge badge-green" style="font-size:10px">' + getRoleBadge(p.role) + '</span></div>' +
+                '<div class="post-info">' + escapeHtml(p.location || 'NEL') + ' · Sent ' + timeAgo(r.created_at) + '</div>' +
+              '</div>' +
+            '</div>' +
+            (p.bio ? '<div class="post-body" style="margin:10px 0;">' + escapeHtml(p.bio) + '</div>' : '') +
+            (r.message ? '<div class="post-body" style="margin:6px 0;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;">💬 ' + escapeHtml(r.message) + '</div>' : '') +
+            actionsHtml +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      myProfile = await requireRole('mentor');
+      if (!myProfile) return;
+      await loadRequests();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

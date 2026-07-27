@@ -30,7 +30,13 @@
       <a href="mentor-help-topics.html">🔥 <span>Help Topics</span></a>
       <a href="mentor-profile.html">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-mentor">Mentor</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -40,18 +46,15 @@
     <aside>
       <div class="card profile-sidebar">
         <div class="profile-banner banner-mentor"></div>
-        <div class="avatar" style="background:#38bdf8">JT</div>
-        <div class="name">James T.</div>
-        <div class="role-line">Business Mentor · CEO <span class="badge badge-green" style="font-size:11px">🤝 Mentor</span></div>
-        <div style="margin-top:8px;">
-          <span class="badge badge-yellow">🔥 7-day streak</span>
-        </div>
+        <div class="avatar" id="sidebar-avatar" style="background:#38bdf8">--</div>
+        <div class="name" id="sidebar-name">Loading…</div>
+        <div class="role-line" id="sidebar-role-line"><span class="badge badge-green" style="font-size:11px">🤝 Mentor</span></div>
         <div class="profile-stats">
-          <div>Founders helped <span>5</span></div>
-          <div>Reactions <span>38</span></div>
-          <div>Profile views <span>12</span></div>
+          <div>Founders helped <span id="stat-founders-mini">0</span></div>
+          <div>Active sessions <span id="stat-sessions-mini">0</span></div>
+          <div>Response rate <span id="stat-response-mini">—</span></div>
         </div>
-        <div class="location-badge">📍 London, UK</div>
+        <div class="location-badge" id="sidebar-location">📍 North East Lincolnshire</div>
       </div>
 
       <div class="card sidebar-nav" style="margin-top:16px">
@@ -60,6 +63,7 @@
         <a href="mentor-requests.html">🔔 Requests</a>
         <a href="mentor-knockbacks.html">💪 Knockbacks</a>
         <a href="mentor-help-topics.html">🔥 Help Topics</a>
+        <a href="mentor-profile.html">👤 Profile</a>
       </div>
     </aside>
 
@@ -68,28 +72,28 @@
       <!-- Welcome Banner -->
       <div class="hero-banner banner-mentor" style="margin-bottom:20px;">
         <div>
-          <h2>👋 Welcome back, James</h2>
-          <p>You have 3 pending connection requests from young founders</p>
+          <h2 id="welcome-heading">👋 Welcome back</h2>
+          <p id="welcome-sub">Loading your requests…</p>
         </div>
       </div>
 
       <!-- Stat Cards -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
         <div class="stat-box stat-box-green">
-          <div class="stat-num">5</div>
+          <div class="stat-num" id="stat-founders-box">0</div>
           <div class="stat-label">Founders Helped</div>
         </div>
-        <div class="stat-box stat-box-pink">
-          <div class="stat-num">38</div>
-          <div class="stat-label">Reactions</div>
+        <div class="stat-box stat-box-sky">
+          <div class="stat-num" id="stat-sessions-box">0</div>
+          <div class="stat-label">Active Sessions</div>
         </div>
         <div class="stat-box" style="background:#d1fae5;">
-          <div class="stat-num" style="color:#059669;">3</div>
+          <div class="stat-num" id="stat-pending-box" style="color:#059669;">0</div>
           <div class="stat-label">Pending Requests</div>
         </div>
         <div class="stat-box stat-box-yellow">
-          <div class="stat-num">12</div>
-          <div class="stat-label">Profile Views</div>
+          <div class="stat-num" id="stat-response-box">—</div>
+          <div class="stat-label">Response Rate</div>
         </div>
       </div>
 
@@ -97,46 +101,8 @@
       <div class="card" style="margin-bottom:16px;">
         <div class="card-header">🔔 Latest Requests</div>
 
-        <div class="request-card" style="border-left-color:#ff6b9d;">
-          <div class="post-header">
-            <div class="post-avatar" style="background:#ff6b9d;color:white">SM</div>
-            <div class="post-meta">
-              <div class="post-name">Sophie M. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-              <div class="post-info">Sustainable Fashion · Grimsby</div>
-            </div>
-          </div>
-          <div class="request-btns">
-            <button class="btn-accept">✓ Accept</button>
-            <button class="btn-decline">✕ Decline</button>
-          </div>
-        </div>
-
-        <div class="request-card" style="border-left-color:#38bdf8;">
-          <div class="post-header">
-            <div class="post-avatar" style="background:#38bdf8;color:white">AK</div>
-            <div class="post-meta">
-              <div class="post-name">Aisha K. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-              <div class="post-info">Tutoring Platform · NEL</div>
-            </div>
-          </div>
-          <div class="request-btns">
-            <button class="btn-accept">✓ Accept</button>
-            <button class="btn-decline">✕ Decline</button>
-          </div>
-        </div>
-
-        <div class="request-card" style="border-left-color:#a78bfa;">
-          <div class="post-header">
-            <div class="post-avatar" style="background:#a78bfa;color:white">HR</div>
-            <div class="post-meta">
-              <div class="post-name">Hatty R. <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>
-              <div class="post-info">Handmade Jewellery · Cleethorpes</div>
-            </div>
-          </div>
-          <div class="request-btns">
-            <button class="btn-accept">✓ Accept</button>
-            <button class="btn-decline">✕ Decline</button>
-          </div>
+        <div id="latestRequests">
+          <div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">Loading…</div>
         </div>
 
         <div style="text-align:right;margin-top:8px;">
@@ -152,12 +118,16 @@
         <div class="card-header">📊 Your Impact</div>
         <div class="impact-widget">
           <div class="impact-num">
-            <div class="num" style="color:#059669;">5</div>
-            <div class="label">Founders</div>
+            <div class="num" style="color:#059669;" id="stat-founders-impact">0</div>
+            <div class="label">Founders Helped</div>
           </div>
           <div class="impact-num">
-            <div class="num" style="color:#db2777;">38</div>
-            <div class="label">Reactions</div>
+            <div class="num" style="color:#0284c7;" id="stat-sessions-impact">0</div>
+            <div class="label">Active Sessions</div>
+          </div>
+          <div class="impact-num">
+            <div class="num" style="color:#d97706;" id="stat-response-impact">—</div>
+            <div class="label">Response Rate</div>
           </div>
         </div>
       </div>
@@ -190,6 +160,93 @@
 
   </div>
 
+  <script>
+    initSupabase();
+    let myProfile = null;
+
+    function formatPercent(n){ return n === null ? '—' : n + '%'; }
+
+    async function loadLatestRequests(){
+      const container = document.getElementById('latestRequests');
+      const res = await sb.from('connections').select('id,requester_id,created_at')
+        .eq('recipient_id', myProfile.id).eq('status', 'pending')
+        .order('created_at', { ascending: false }).limit(3);
+      const pending = res.data || [];
+
+      if (pending.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">No pending requests right now.</div>';
+        return;
+      }
+
+      const requesterIds = pending.map(function(r){ return r.requester_id; });
+      const profRes = await sb.from('profiles').select('*').in('id', requesterIds);
+      const profiles = profRes.data || [];
+
+      container.innerHTML = pending.map(function(r){
+        const p = profiles.find(function(x){ return x.id === r.requester_id; });
+        if (!p) return '';
+        return '' +
+          '<div class="request-card" style="border-left-color:' + (p.role_color || '#4ade80') + ';" data-request-id="' + r.id + '">' +
+            '<div class="post-header">' +
+              '<div class="post-avatar" style="background:' + (p.role_color || '#4ade80') + ';color:white">' + escapeHtml(p.initials || '??') + '</div>' +
+              '<div class="post-meta">' +
+                '<div class="post-name">' + escapeHtml(p.name) + ' <span class="badge badge-green" style="font-size:10px">' + getRoleBadge(p.role) + '</span></div>' +
+                '<div class="post-info">' + escapeHtml(p.location || 'NEL') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="request-btns">' +
+              '<button class="btn-accept" onclick="respondToRequest(\'' + r.id + '\',\'accepted\',this)">✓ Accept</button>' +
+              '<button class="btn-decline" onclick="respondToRequest(\'' + r.id + '\',\'declined\',this)">✕ Decline</button>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function respondToRequest(requestId, status, btn){
+      const card = btn.closest('.request-card');
+      btn.disabled = true;
+      const res = await sb.from('connections').update({ status: status }).eq('id', requestId);
+      if (res.error) { alert('Could not update request: ' + res.error.message); btn.disabled = false; return; }
+      card.style.opacity = '0.5';
+      setTimeout(function(){ card.remove(); loadDashboard(); }, 300);
+    }
+
+    async function loadDashboard(){
+      myProfile = await requireRole('mentor');
+      if (!myProfile) return;
+
+      document.getElementById('sidebar-avatar').textContent = myProfile.initials || '??';
+      document.getElementById('sidebar-avatar').style.background = myProfile.role_color || '#38bdf8';
+      document.getElementById('sidebar-name').textContent = myProfile.name || 'Mentor';
+      const orgLine = (myProfile.title && myProfile.org) ? (myProfile.title + ', ' + myProfile.org) : (myProfile.org || myProfile.title || '');
+      document.getElementById('sidebar-role-line').innerHTML = (orgLine ? escapeHtml(orgLine) + ' ' : '') + '<span class="badge badge-green" style="font-size:11px">🤝 Mentor</span>';
+      document.getElementById('sidebar-location').textContent = '📍 ' + (myProfile.location || 'North East Lincolnshire');
+
+      const foundersHelped = await countFoundersHelped(myProfile.id);
+      const activeSessions = foundersHelped; // no separate mentorship-lifecycle tracking yet — same underlying accepted connections
+
+      const reqRes = await sb.from('connections').select('status').eq('recipient_id', myProfile.id);
+      const requests = reqRes.data || [];
+      const pendingCount = requests.filter(function(r){ return r.status === 'pending'; }).length;
+      const respondedCount = requests.filter(function(r){ return r.status === 'accepted' || r.status === 'declined'; }).length;
+      const responseRate = requests.length ? Math.round(respondedCount / requests.length * 100) : null;
+
+      ['stat-founders-mini', 'stat-founders-box', 'stat-founders-impact'].forEach(function(id){ document.getElementById(id).textContent = foundersHelped; });
+      ['stat-sessions-mini', 'stat-sessions-box', 'stat-sessions-impact'].forEach(function(id){ document.getElementById(id).textContent = activeSessions; });
+      ['stat-response-mini', 'stat-response-box', 'stat-response-impact'].forEach(function(id){ document.getElementById(id).textContent = formatPercent(responseRate); });
+      document.getElementById('stat-pending-box').textContent = pendingCount;
+
+      const firstName = (myProfile.name || 'there').split(' ')[0];
+      document.getElementById('welcome-heading').textContent = '👋 Welcome back, ' + firstName;
+      document.getElementById('welcome-sub').textContent = pendingCount > 0
+        ? 'You have ' + pendingCount + ' pending connection request' + (pendingCount > 1 ? 's' : '') + ' from young founders'
+        : "You're all caught up on requests.";
+
+      await loadLatestRequests();
+    }
+
+    loadDashboard();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

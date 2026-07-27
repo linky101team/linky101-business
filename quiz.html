@@ -124,8 +124,15 @@
       <a href="learn.html">📚 <span>Learn</span></a>
       <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
       <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html">🤝 <span>Connections</span></a>
     </div>
-    <div class="role-badge role-badge-founder">Founder</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -215,6 +222,91 @@
       { title:"Photography service", emoji:"📸", gradient:"linear-gradient(135deg,#a78bfa,#ec4899)", tags:["creative","content","social","local","zero-cost","low-cost"], why:"You've got a good eye and a decent phone camera. Local businesses, events, and families all need photos — and most can't afford a professional photographer.", step:"Do 2 free photo shoots this weekend — one product shoot for a local business, one portrait for a friend. Post the results. Start charging £30-£75 per shoot.", cost:"Start for £0" },
     ];
 
+    // Entrepreneur "type" — a fun headline derived from the same answer tags,
+    // grouped into broader personality buckets. Sits alongside the existing
+    // top-3 business idea matching, doesn't replace it.
+    const typeMeta = {
+      maker:       { name: "The Creative Maker",  emoji: "🎨", desc: "You love making things with your hands or your imagination — art, food, crafts, products. You turn ideas into real, tangible things." },
+      digital:     { name: "The Digital Native",  emoji: "💻", desc: "You think in apps, platforms, and code. Tech and digital tools aren't obstacles for you — they're your natural playground." },
+      hustler:     { name: "The Hustler",         emoji: "🛍️", desc: "You've got an eye for a deal and the drive to chase it. Buying, selling, spotting opportunities — that's your zone." },
+      teacher:     { name: "The Teacher",         emoji: "📚", desc: "You're patient, you explain things well, and you genuinely like helping people understand. Education is your superpower." },
+      connector:   { name: "The Connector",       emoji: "🤝", desc: "You're at your best talking to people face-to-face. Sales, relationships, community — you build businesses through people." },
+      storyteller: { name: "The Storyteller",     emoji: "🎥", desc: "You know how to hold attention. Content, video, writing — you turn moments into something people want to watch or read." },
+      motivator:   { name: "The Motivator",       emoji: "💪", desc: "You're active, energetic, and you inspire others to move too. Fitness and momentum are at the heart of what drives you." },
+      changemaker: { name: "The Changemaker",     emoji: "♻️", desc: "You care about something bigger than profit — the planet, wellbeing, animals. Purpose leads everything you build." },
+      strategist:  { name: "The Strategist",      emoji: "💼", desc: "You think in numbers, plans, and long-term value. Finance, careers, and smart decision-making are where you shine." }
+    };
+    const tagToType = {
+      creative:'maker', maker:'maker', product:'maker', food:'maker',
+      tech:'digital', digital:'digital', online:'digital',
+      commerce:'hustler', hustle:'hustler',
+      education:'teacher', helper:'teacher',
+      social:'connector', sales:'connector', local:'connector',
+      content:'storyteller', entertainment:'storyteller',
+      fitness:'motivator', active:'motivator',
+      sustainability:'changemaker', animals:'changemaker', nature:'changemaker', wellbeing:'changemaker',
+      finance:'strategist', careers:'strategist'
+    };
+    function computeEntrepreneurType(allTags){
+      const counts = {};
+      allTags.forEach(function(t){
+        const type = tagToType[t];
+        if (type) counts[type] = (counts[type] || 0) + 1;
+      });
+      let best = 'maker', bestCount = -1;
+      Object.keys(typeMeta).forEach(function(key){
+        const c = counts[key] || 0;
+        if (c > bestCount) { bestCount = c; best = key; }
+      });
+      return best;
+    }
+
+    initSupabase();
+    let myProfile = null;
+    let lastResultType = null;
+    let lastResultTopIdea = null;
+
+    async function loadMyProfile(){
+      const sessionRes = await sb.auth.getSession();
+      const session = sessionRes.data.session;
+      if (!session) return null;
+      const res = await sb.from('profiles').select('*').eq('auth_user_id', session.user.id).maybeSingle();
+      return res.data || null;
+    }
+
+    async function saveProgress(){
+      if (!myProfile) return;
+      try {
+        await sb.from('quiz_results').upsert(
+          [{ profile_id: myProfile.id, answers: answers, updated_at: new Date().toISOString() }],
+          { onConflict: 'profile_id' }
+        );
+      } catch (e) { /* non-fatal — quiz still works locally even if a save hiccups */ }
+    }
+
+    async function shareResult(){
+      if (!myProfile) { alert('You need to be logged in to share your result.'); return; }
+      const btn = document.getElementById('shareBtn');
+      setLoading(btn, true, 'Sharing…');
+      const text = '🎯 I just took the LinkY101 Entrepreneur Quiz and I\'m ' + lastResultType.name + ' ' + lastResultType.emoji +
+        '!\n\nMy top business idea match: ' + lastResultTopIdea + '\n\nTake the quiz and find yours →';
+      const res = await sb.from('posts').insert([{
+        text: text, author: myProfile.name, initials: myProfile.initials, av_color: myProfile.role_color,
+        role: myProfile.role, role_color: myProfile.role_color, location: myProfile.location || 'NEL'
+      }]);
+      setLoading(btn, false);
+      if (res.error) { alert('Could not share: ' + res.error.message); return; }
+      btn.textContent = '✓ Shared! View on Feed →';
+      btn.disabled = false;
+      btn.onclick = function(){ window.location.href = 'feed.html'; };
+    }
+
+    function retakeQuiz(){
+      currentStep = 0;
+      answers = [];
+      render();
+    }
+
     let currentStep = 0;
     let answers = [];
 
@@ -290,6 +382,7 @@
       selectedSingle = -1;
       selectedMulti = [];
       currentStep++;
+      saveProgress();
       render();
     }
 
@@ -297,11 +390,12 @@
       if (currentStep > 0) {
         currentStep--;
         answers.pop();
+        saveProgress();
         render();
       }
     }
 
-    function showResults() {
+    async function showResults() {
       // Collect all tags from answers
       const allTags = answers.flatMap(a => a.tags);
       const tagCount = {};
@@ -313,18 +407,39 @@
         idea.tags.forEach(t => { if (tagCount[t]) score += tagCount[t]; });
         return { ...idea, score };
       });
-
-      // Sort by score and take top 3
       scored.sort((a, b) => b.score - a.score);
       const top3 = scored.slice(0, 3);
+
+      const typeKey = computeEntrepreneurType(allTags);
+      const type = typeMeta[typeKey];
+
+      renderResultsScreen(type, top3);
+
+      if (myProfile) {
+        const nowIso = new Date().toISOString();
+        await sb.from('quiz_results').upsert([{
+          profile_id: myProfile.id, answers: answers, entrepreneur_type: type.name,
+          entrepreneur_type_emoji: type.emoji, top_ideas: top3.map(function(i){ return i.title; }),
+          completed_at: nowIso, updated_at: nowIso
+        }], { onConflict: 'profile_id' });
+        await sb.from('profiles').update({ entrepreneur_type: type.name, entrepreneur_type_emoji: type.emoji }).eq('id', myProfile.id);
+      }
+    }
+
+    function renderResultsScreen(type, top3){
+      lastResultType = type;
+      lastResultTopIdea = top3[0] ? top3[0].title : '';
 
       const container = document.getElementById('quizContainer');
       container.innerHTML = `
         <div class="quiz-progress"><div class="quiz-progress-fill" style="width:100%"></div></div>
         <div class="results-header">
-          <div style="font-size:48px;margin-bottom:10px;">🎯</div>
-          <h1>Your Business Ideas</h1>
-          <p>Based on your answers, here are the 3 best businesses you could start right now</p>
+          <div style="font-size:56px;margin-bottom:10px;">${type.emoji}</div>
+          <h1>You're ${type.name}!</h1>
+          <p>${type.desc}</p>
+        </div>
+        <div class="results-header" style="margin-bottom:14px;">
+          <p style="font-size:13px;">Based on your answers, here are the 3 best businesses you could start right now</p>
         </div>
         ${top3.map((idea, i) => `
           <div class="result-card">
@@ -347,14 +462,37 @@
 
         <div class="share-results">
           <p style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">Found an idea you love?</p>
-          <a href="feed.html" class="form-btn form-btn-primary" style="display:block;max-width:400px;margin:0 auto;text-align:center;text-decoration:none;padding:14px;">Share it on LinkY101 →</a>
-          <button onclick="currentStep=0;answers=[];render();" class="form-btn form-btn-outline" style="max-width:400px;margin:10px auto;display:block;">🔄 Retake Quiz</button>
+          <button id="shareBtn" onclick="shareResult()" class="form-btn form-btn-primary" style="display:block;width:100%;max-width:400px;margin:0 auto;text-align:center;padding:14px;border:none;">📣 Share on LinkY101 Feed</button>
+          <button onclick="retakeQuiz()" class="form-btn form-btn-outline" style="max-width:400px;margin:10px auto;display:block;">🔄 Retake Quiz</button>
         </div>
       `;
       window.scrollTo(0, 0);
     }
 
-    render();
+    async function loadPreviousResult(){
+      if (!myProfile) return false;
+      const res = await sb.from('quiz_results').select('*').eq('profile_id', myProfile.id).maybeSingle();
+      if (res.data && res.data.completed_at) {
+        const typeKey = Object.keys(typeMeta).find(function(k){ return typeMeta[k].name === res.data.entrepreneur_type; }) || 'maker';
+        const type = typeMeta[typeKey];
+        const topIdeas = (res.data.top_ideas || [])
+          .map(function(title){ return businessIdeas.find(function(b){ return b.title === title; }); })
+          .filter(Boolean);
+        if (topIdeas.length) {
+          renderResultsScreen(type, topIdeas);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    async function init(){
+      myProfile = await loadMyProfile();
+      const hadPrevious = await loadPreviousResult();
+      if (!hadPrevious) render();
+    }
+
+    init();
   </script>
 
   <footer class="site-footer">

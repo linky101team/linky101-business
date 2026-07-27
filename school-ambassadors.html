@@ -27,7 +27,13 @@
       <a href="school-safeguarding.html">🛡️ <span>Safeguarding</span></a>
       <a href="school-settings.html">⚙️ <span>Settings</span></a>
     </div>
-    <div class="role-badge role-badge-school">HA</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -39,56 +45,81 @@
       </div>
     </div>
 
-    <div class="people-grid">
-      <div class="person-card">
-        <div class="p-avatar" style="background:var(--navy)">NN</div>
-        <div class="p-name">Nick Newman</div>
-        <div class="p-role"><span class="badge badge-yellow">🌟 Ambassador</span></div>
-        <div class="p-bio">CEO, National Careers Week CIC. Available for school talks on careers and entrepreneurship.</div>
-        <button class="connect-btn">Invite to School →</button>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#f97316">OC</div>
-        <div class="p-name">Owen Clater</div>
-        <div class="p-role"><span class="badge badge-yellow">🌟 Ambassador</span></div>
-        <div class="p-bio">CEO, Becks & Clates. Angel investor. Talks on starting a business and finding investment.</div>
-        <button class="connect-btn">Invite to School →</button>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#6366f1">SS</div>
-        <div class="p-name">Sophie Surfleet</div>
-        <div class="p-role"><span class="badge badge-yellow">🌟 Ambassador</span></div>
-        <div class="p-bio">E-Factor. Enterprise education specialist. Workshops and activity days for schools.</div>
-        <button class="connect-btn">Invite to School →</button>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#059669">JS</div>
-        <div class="p-name">Lord Jason Stockwood</div>
-        <div class="p-role"><span class="badge badge-yellow">🌟 Ambassador</span></div>
-        <div class="p-bio">Business leader and community champion. Inspirational talks on leadership and purpose.</div>
-        <button class="connect-btn">Invite to School →</button>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#14b8a6">BG</div>
-        <div class="p-name">Bailey Greetham-Clark</div>
-        <div class="p-role"><span class="badge badge-yellow">🌟 Ambassador</span></div>
-        <div class="p-bio">Founder, BeGreatFitness. Young entrepreneur — relatable talks on starting a business as a teenager.</div>
-        <button class="connect-btn">Invite to School →</button>
-      </div>
-
-      <div class="person-card">
-        <div class="p-avatar" style="background:#8b5cf6">KH</div>
-        <div class="p-name">Kane Holbrook</div>
-        <div class="p-role"><span class="badge badge-yellow">🌟 Ambassador</span></div>
-        <div class="p-bio">Business leader. Practical advice on building and scaling ventures in NEL.</div>
-        <button class="connect-btn">Invite to School →</button>
-      </div>
+    <div class="people-grid" id="ambassadorsGrid">
+      <div class="card" style="grid-column:1/-1;"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading ambassadors…</div></div></div>
     </div>
   </div>
+
+  <script>
+    initSupabase();
+    let mySchool = null;
+    let linkedIds = [];
+
+    async function linkAmbassador(ambassadorId, btn){
+      setLoading(btn, true, 'Linking…');
+      const res = await sb.from('school_ambassador_links').insert([{ school_id: mySchool.id, ambassador_id: ambassadorId }]);
+      setLoading(btn, false);
+      if (res.error) {
+        if ((res.error.message || '').toLowerCase().includes('duplicate')) {
+          btn.textContent = '✓ Linked to your school'; btn.disabled = true; return;
+        }
+        alert('Could not link ambassador: ' + res.error.message);
+        return;
+      }
+      btn.textContent = '✓ Linked to your school';
+      btn.disabled = true;
+    }
+
+    async function loadAmbassadors(){
+      const grid = document.getElementById('ambassadorsGrid');
+      grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + loadingStateHTML('Loading ambassadors…') + '</div>';
+
+      const linkRes = await sb.from('school_ambassador_links').select('ambassador_id').eq('school_id', mySchool.id);
+      linkedIds = (linkRes.data || []).map(function(l){ return l.ambassador_id; });
+
+      const res = await sb.from('profiles').select('*').eq('role', 'ambassador').neq('status', 'pending_consent').order('created_at', { ascending: false });
+      if (res.error) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + errorStateHTML('loadAmbassadors', "We couldn't load ambassadors.") + '</div>';
+        return;
+      }
+      const ambassadors = res.data || [];
+
+      if (ambassadors.length === 0) {
+        grid.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;grid-column:1/-1;"><div style="font-size:40px;">🌟</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No ambassadors yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Check back soon.</div></div>';
+        return;
+      }
+
+      // Show linked ambassadors first
+      ambassadors.sort(function(a, b){
+        const aLinked = linkedIds.indexOf(a.id) !== -1 ? 0 : 1;
+        const bLinked = linkedIds.indexOf(b.id) !== -1 ? 0 : 1;
+        return aLinked - bLinked;
+      });
+
+      grid.innerHTML = ambassadors.map(function(p){
+        const isLinked = linkedIds.indexOf(p.id) !== -1;
+        const btnHtml = isLinked
+          ? '<button class="connect-btn" disabled>✓ Linked to your school</button>'
+          : '<button class="connect-btn" onclick="linkAmbassador(\'' + p.id + '\', this)">Invite to School →</button>';
+        return '' +
+          '<div class="person-card">' +
+            '<div class="p-avatar" style="background:' + (p.role_color || '#f97316') + ';color:white">' + escapeHtml(p.initials || '??') + '</div>' +
+            '<div class="p-name">' + escapeHtml(p.name) + '</div>' +
+            '<div class="p-role"><span class="badge badge-yellow">🌟 Ambassador</span></div>' +
+            '<div class="p-bio">' + escapeHtml(p.bio || "Hasn't shared a bio yet.") + '</div>' +
+            btnHtml +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      mySchool = await requireRole('school');
+      if (!mySchool) return;
+      await loadAmbassadors();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

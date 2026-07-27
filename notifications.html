@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Notifications</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <meta name="description" content="Your notifications on LinkY101.">
+  <meta property="og:title" content="LinkY101 — Notifications">
+  <meta property="og:description" content="Your notifications on LinkY101.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <style>
+    .notif-card {
+      background: var(--white); border-radius: 14px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+      margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+      border-left: 4px solid transparent; transition: transform .15s, box-shadow .15s;
+    }
+    .notif-card:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(15,23,42,0.09); }
+    .notif-card.unread { border-left-color: var(--yellow); background: #fffdf5; }
+    .notif-icon {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--bg); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .notif-body { flex: 1; }
+    .notif-text { font-size: 14px; color: var(--navy); line-height: 1.4; }
+    .notif-card.unread .notif-text { font-weight: 700; }
+    .notif-time { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .notif-unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); flex-shrink: 0; margin-top: 6px; }
+    .mark-all-btn {
+      display: block; margin: 0 auto 20px; padding: 10px 24px;
+      border-radius: var(--radius-pill); border: 2px solid var(--border); background: white;
+      color: var(--navy); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .mark-all-btn:hover { border-color: var(--yellow); }
+  </style>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth-guard.js"></script>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search North East"></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html">🤝 <span>Connections</span></a>
+    </div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
+</nav>
+
+  <div class="page-grid-wide" style="max-width:700px;">
+    <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#fef3c7,#e0f2fe);">
+      <div>
+        <h2>🔔 Notifications</h2>
+        <p>Reactions, comments, requests, and support — all in one place.</p>
+      </div>
+    </div>
+
+    <button class="mark-all-btn" id="mark-all-btn" style="display:none;" onclick="markAllRead()">✓ Mark all as read</button>
+
+    <div id="notif-list">
+      <div class="card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading notifications…</div></div></div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+    let allNotifications = [];
+
+    const TYPE_ICONS = {
+      reaction: '🔥',
+      comment: '💬',
+      connection_request: '🤝',
+      connection_accepted: '✅',
+      message: '✉️',
+      dream_support: '💛'
+    };
+
+    async function loadNotifications(){
+      const list = document.getElementById('notif-list');
+      list.innerHTML = '<div class="card">' + loadingStateHTML('Loading notifications…') + '</div>';
+      const res = await sb.from('notifications').select('*').eq('profile_id', myProfile.id).order('created_at', { ascending: false });
+      if (res.error) { list.innerHTML = '<div class="card">' + errorStateHTML('loadNotifications', "We couldn't load your notifications.") + '</div>'; return; }
+      allNotifications = res.data || [];
+      renderNotifications();
+    }
+
+    function renderNotifications(){
+      const list = document.getElementById('notif-list');
+      const unreadCount = allNotifications.filter(function(n){ return !n.read; }).length;
+      document.getElementById('mark-all-btn').style.display = unreadCount > 0 ? 'block' : 'none';
+
+      if (allNotifications.length === 0) {
+        list.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">🔔</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No notifications yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Reactions, comments, and requests will show up here.</div></div>';
+        return;
+      }
+
+      list.innerHTML = allNotifications.map(function(n){
+        const icon = TYPE_ICONS[n.type] || '🔔';
+        return '' +
+          '<div class="notif-card' + (n.read ? '' : ' unread') + '" data-id="' + n.id + '" data-link="' + escapeHtml(n.link || '') + '" onclick="openNotification(this)">' +
+            '<div class="notif-icon">' + icon + '</div>' +
+            '<div class="notif-body">' +
+              '<div class="notif-text">' + escapeHtml(n.text) + '</div>' +
+              '<div class="notif-time">' + getTimeAgo(n.created_at) + '</div>' +
+            '</div>' +
+            (n.read ? '' : '<div class="notif-unread-dot"></div>') +
+          '</div>';
+      }).join('');
+    }
+
+    async function openNotification(card){
+      const id = card.dataset.id;
+      const link = card.dataset.link;
+      const notif = allNotifications.find(function(n){ return n.id === id; });
+
+      if (notif && !notif.read) {
+        notif.read = true;
+        card.classList.remove('unread');
+        const dot = card.querySelector('.notif-unread-dot');
+        if (dot) dot.remove();
+        await sb.from('notifications').update({ read: true }).eq('id', id);
+      }
+
+      if (link) window.location.href = link;
+    }
+
+    async function markAllRead(){
+      const unread = allNotifications.filter(function(n){ return !n.read; });
+      if (unread.length === 0) return;
+      unread.forEach(function(n){ n.read = true; });
+      renderNotifications();
+      await sb.from('notifications').update({ read: true }).eq('profile_id', myProfile.id).eq('read', false);
+    }
+
+    async function init(){
+      const sessionRes = await sb.auth.getSession();
+      const session = sessionRes.data.session;
+      if (!session) return;
+      const res = await sb.from('profiles').select('*').eq('auth_user_id', session.user.id).maybeSingle();
+      myProfile = res.data;
+      if (!myProfile) return;
+      await loadNotifications();
+    }
+
+    init();
+  </script>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand"><span class="logo-circle">LY</span>LinkY101</div>
+      <div class="site-footer-links">
+        <a href="about.html">About</a>
+        <a href="safeguarding.html">Safeguarding</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="site-footer-copy">&copy; 2026 LinkY101 &middot; Pilot across North East Lincolnshire</div>
+    </div>
+  </footer>
+</body>
+
+</html>

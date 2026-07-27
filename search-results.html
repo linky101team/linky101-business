@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkY101 — Search Results</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <meta name="description" content="Search results on LinkY101.">
+  <meta property="og:title" content="LinkY101 — Search Results">
+  <meta property="og:description" content="Search results on LinkY101.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <style>
+    .sr-searchbox {
+      display: flex; align-items: center; gap: 8px; background: white; border-radius: var(--radius-pill);
+      padding: 10px 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); margin-bottom: 24px; max-width: 480px;
+    }
+    .sr-searchbox input { flex: 1; border: none; outline: none; font-size: 14px; font-family: inherit; }
+    .sr-section { margin-bottom: 28px; }
+    .sr-section-header { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .sr-count { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+    .sr-people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .sr-person-card {
+      background: white; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+      display: flex; gap: 10px; align-items: flex-start; text-decoration: none; color: inherit;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .sr-person-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,23,42,0.1); }
+    .sr-person-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; }
+    .sr-person-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .sr-person-bio { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+
+    .sr-post-card {
+      background: white; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+      display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: inherit; margin-bottom: 10px;
+    }
+    .sr-post-card:hover { box-shadow: 0 6px 20px rgba(15,23,42,0.1); }
+    .sr-post-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: white; }
+    .sr-post-author { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .sr-post-text { font-size: 13px; color: var(--text); margin-top: 3px; line-height: 1.5; }
+    .sr-post-time { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    .sr-lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .sr-lesson-card {
+      background: white; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+      display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: inherit;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .sr-lesson-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,23,42,0.1); }
+    .sr-lesson-emoji { width: 40px; height: 40px; border-radius: 12px; background: var(--bg); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .sr-lesson-title { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .sr-lesson-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+  </style>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth-guard.js"></script>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="topnav-logo"><span class="logo-circle">LY</span>LinkY<span class="yellow">101</span></a>
+    <div class="topnav-search">🔍 <input type="text" placeholder="Search LinkY101..."></div>
+    <div class="topnav-links">
+      <a href="feed.html">🏠 <span>Feed</span></a>
+      <a href="discover.html">👥 <span>Discover</span></a>
+      <a href="ambassadors.html">🌟 <span>Ambassadors</span></a>
+      <a href="learn.html">📚 <span>Learn</span></a>
+      <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
+      <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html">🤝 <span>Connections</span></a>
+    </div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
+</nav>
+
+  <div class="page-grid-wide" style="max-width:900px;">
+    <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#e0f2fe,#fef3c7);">
+      <div>
+        <h2>🔍 Search Results</h2>
+        <p id="sr-query-line">Search across people, posts, opportunities, and lessons.</p>
+      </div>
+    </div>
+
+    <div class="sr-searchbox">
+      🔍 <input type="text" id="sr-input" placeholder="Search LinkY101...">
+    </div>
+
+    <div id="sr-results">
+      <div class="card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Searching…</div></div></div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+
+    function getQueryParam(name){
+      return new URLSearchParams(window.location.search).get(name) || '';
+    }
+
+    function runSearch(q){
+      if (q) window.location.href = 'search-results.html?q=' + encodeURIComponent(q);
+    }
+
+    function formatDate(d){
+      if (!d) return '';
+      return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function renderPeopleSection(people){
+      if (!people.length) return '';
+      return '' +
+        '<div class="sr-section">' +
+          '<div class="sr-section-header">👤 People <span class="sr-count">(' + people.length + ')</span></div>' +
+          '<div class="sr-people-grid">' +
+            people.map(function(p){
+              return '<a class="sr-person-card" href="profile.html?id=' + p.id + '">' +
+                '<span class="sr-person-avatar" style="background:' + (p.role_color || '#0f172a') + '">' + escapeHtml(p.initials || '??') + '</span>' +
+                '<span><span class="sr-person-name">' + escapeHtml(p.name || 'Unnamed') + '</span> ' +
+                '<span class="badge badge-green" style="font-size:10px">' + getRoleBadge(p.role) + '</span>' +
+                '<div class="sr-person-bio">' + escapeHtml(p.bio || p.location || '') + '</div></span></a>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    function renderPostsSection(posts){
+      if (!posts.length) return '';
+      return '' +
+        '<div class="sr-section">' +
+          '<div class="sr-section-header">📝 Posts <span class="sr-count">(' + posts.length + ')</span></div>' +
+          posts.map(function(p){
+            return '<a class="sr-post-card" href="feed.html">' +
+              '<span class="sr-post-avatar" style="background:' + (p.av_color || '#0f172a') + '">' + escapeHtml(p.initials || '??') + '</span>' +
+              '<span><span class="sr-post-author">' + escapeHtml(p.author || 'Founder') + '</span>' +
+              '<div class="sr-post-text">' + escapeHtml(p.text || '') + '</div>' +
+              '<div class="sr-post-time">' + getTimeAgo(p.created_at) + '</div></span></a>';
+          }).join('') +
+        '</div>';
+    }
+
+    function renderOpportunitiesSection(opportunities){
+      if (!opportunities.length) return '';
+      return '' +
+        '<div class="sr-section">' +
+          '<div class="sr-section-header">💼 Opportunities <span class="sr-count">(' + opportunities.length + ')</span></div>' +
+          opportunities.map(function(o){
+            return '<a class="opp-card" href="opportunities.html" style="text-decoration:none;color:inherit;margin-bottom:10px;">' +
+              '<div class="opp-icon" style="background:#e0f2fe">💼</div>' +
+              '<div class="opp-details" style="flex:1">' +
+                '<h3>' + escapeHtml(o.title) + '</h3>' +
+                (o.organisation ? '<div class="opp-org">' + escapeHtml(o.organisation) + '</div>' : '') +
+                (o.description ? '<p>' + escapeHtml(o.description) + '</p>' : '') +
+                (o.type ? '<div class="opp-tags"><span class="opp-tag">' + escapeHtml(o.type) + '</span></div>' : '') +
+              '</div></a>';
+          }).join('') +
+        '</div>';
+    }
+
+    function renderLessonsSection(lessons){
+      if (!lessons.length) return '';
+      return '' +
+        '<div class="sr-section">' +
+          '<div class="sr-section-header">📚 Lessons <span class="sr-count">(' + lessons.length + ')</span></div>' +
+          '<div class="sr-lesson-grid">' +
+            lessons.map(function(l){
+              return '<a class="sr-lesson-card" href="learn.html">' +
+                '<span class="sr-lesson-emoji">' + (l.emoji || '📚') + '</span>' +
+                '<span><span class="sr-lesson-title">' + escapeHtml(l.title) + '</span>' +
+                '<div class="sr-lesson-desc">' + escapeHtml(l.description || l.category || '') + '</div></span></a>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    async function init(){
+      const q = getQueryParam('q');
+      document.getElementById('sr-input').value = q;
+      document.getElementById('sr-input').addEventListener('keydown', function(e){
+        if (e.key === 'Enter') { e.preventDefault(); runSearch(this.value.trim()); }
+      });
+
+      if (!q) {
+        document.getElementById('sr-results').innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">🔍</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">Search LinkY101</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Type something above to get started.</div></div>';
+        return;
+      }
+
+      document.getElementById('sr-query-line').textContent = 'Showing results for "' + q + '"';
+
+      const results = await performGlobalSearch(q, 40);
+      const total = results.people.length + results.posts.length + results.opportunities.length + results.lessons.length;
+
+      if (results.error && total === 0) {
+        document.getElementById('sr-results').innerHTML = errorStateHTML('init', "We couldn't run that search.");
+        return;
+      }
+
+      if (total === 0) {
+        document.getElementById('sr-results').innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">🔍</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No results for "' + escapeHtml(q) + '"</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Try a different search term.</div></div>';
+        return;
+      }
+
+      document.getElementById('sr-results').innerHTML =
+        renderPeopleSection(results.people) +
+        renderPostsSection(results.posts) +
+        renderOpportunitiesSection(results.opportunities) +
+        renderLessonsSection(results.lessons);
+    }
+
+    init();
+  </script>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand"><span class="logo-circle">LY</span>LinkY101</div>
+      <div class="site-footer-links">
+        <a href="about.html">About</a>
+        <a href="safeguarding.html">Safeguarding</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="site-footer-copy">&copy; 2026 LinkY101 &middot; Pilot across North East Lincolnshire</div>
+    </div>
+  </footer>
+</body>
+
+</html>

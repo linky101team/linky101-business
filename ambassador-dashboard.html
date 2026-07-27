@@ -29,7 +29,13 @@
       <a href="ambassador-events.html">📅 <span>Events</span></a>
       <a href="ambassador-profile.html">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-ambassador">Ambassador</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -39,18 +45,15 @@
     <aside>
       <div class="card profile-sidebar">
         <div class="profile-banner" style="background:linear-gradient(135deg,#ff6b9d,#a78bfa,#4ade80) !important;"></div>
-        <div class="avatar" style="background:var(--navy)">NN</div>
-        <div class="name">Nick N.</div>
-        <div class="role-line">CEO, National Careers Week CIC <span class="badge badge-yellow" style="font-size:11px">🌟 Ambassador</span></div>
-        <div style="margin-top:8px;">
-          <span class="badge badge-yellow">🔥 14-day streak</span>
-        </div>
+        <div class="avatar" id="sidebar-avatar" style="background:var(--navy)">--</div>
+        <div class="name" id="sidebar-name">Loading…</div>
+        <div class="role-line" id="sidebar-role-line"><span class="badge badge-yellow" style="font-size:11px">🌟 Ambassador</span></div>
         <div class="profile-stats">
-          <div>Inspired <span>12</span></div>
-          <div>Reactions <span>89</span></div>
-          <div>Views <span>34</span></div>
+          <div>Founders helped <span id="stat-founders-mini">0</span></div>
+          <div>Events attended <span id="stat-events-mini">0</span></div>
+          <div>Topics covered <span id="stat-topics-mini">0</span></div>
         </div>
-        <div class="location-badge">📍 North East Lincolnshire</div>
+        <div class="location-badge" id="sidebar-location">📍 North East Lincolnshire</div>
       </div>
 
       <div class="card sidebar-nav" style="margin-top:16px">
@@ -58,6 +61,7 @@
         <a href="ambassador-topics.html">💡 My Topics</a>
         <a href="ambassador-knockbacks.html">💪 Knockbacks</a>
         <a href="ambassador-events.html">📅 Events</a>
+        <a href="ambassador-profile.html">👤 Profile</a>
       </div>
     </aside>
 
@@ -66,8 +70,8 @@
       <!-- Welcome Banner -->
       <div class="hero-banner" style="margin-bottom:20px;background:linear-gradient(135deg,#fef3c7,#fce7f3) !important;">
         <div>
-          <h2>🌟 Welcome back, Nick</h2>
-          <p>Your knockback story has inspired 12 young founders this week</p>
+          <h2 id="welcome-heading">🌟 Welcome back</h2>
+          <p id="welcome-sub">Loading your impact…</p>
         </div>
       </div>
 
@@ -144,12 +148,16 @@
         <div class="card-header">📊 Your Impact</div>
         <div class="impact-widget">
           <div class="impact-num">
-            <div class="num" style="color:#059669;">12</div>
-            <div class="label">Inspired</div>
+            <div class="num" style="color:#059669;" id="stat-founders">0</div>
+            <div class="label">Founders Helped</div>
           </div>
           <div class="impact-num">
-            <div class="num" style="color:#db2777;">89</div>
-            <div class="label">Reactions</div>
+            <div class="num" style="color:#db2777;" id="stat-events">0</div>
+            <div class="label">Events Attended</div>
+          </div>
+          <div class="impact-num">
+            <div class="num" style="color:#d97706;" id="stat-topics">0</div>
+            <div class="label">Topics Covered</div>
           </div>
         </div>
       </div>
@@ -182,6 +190,70 @@
 
   </div>
 
+  <script>
+    initSupabase();
+
+    function renderSidebar(p){
+      document.getElementById('sidebar-avatar').textContent = p.initials || '??';
+      document.getElementById('sidebar-avatar').style.background = p.role_color || 'var(--navy)';
+      document.getElementById('sidebar-name').textContent = p.name || 'Ambassador';
+      document.getElementById('sidebar-role-line').innerHTML =
+        (p.location || 'NEL') + ' <span class="badge badge-yellow" style="font-size:11px">🌟 Ambassador</span>';
+      document.getElementById('sidebar-location').textContent = '📍 ' + (p.location || 'North East Lincolnshire');
+
+      var firstName = (p.name || 'there').split(' ')[0];
+      document.getElementById('welcome-heading').textContent = '🌟 Welcome back, ' + firstName;
+    }
+
+    async function loadStats(p){
+      // Founders helped = accepted connections where the other side is a founder
+      var connRes = await sb.from('connections').select('requester_id,recipient_id')
+        .or('requester_id.eq.' + p.id + ',recipient_id.eq.' + p.id)
+        .eq('status', 'accepted');
+      var connections = connRes.data || [];
+      var counterpartIds = connections.map(function(c){ return c.requester_id === p.id ? c.recipient_id : c.requester_id; });
+
+      var foundersHelped = 0;
+      if (counterpartIds.length) {
+        var cpRes = await sb.from('profiles').select('id,role').in('id', counterpartIds);
+        foundersHelped = (cpRes.data || []).filter(function(cp){ return cp.role === 'founder'; }).length;
+      }
+
+      var eventsRes = await sb.from('ambassador_events').select('id', { count: 'exact', head: true }).eq('ambassador_id', p.id);
+      var eventsCount = eventsRes.count || 0;
+
+      var topicsRes = await sb.from('ambassador_topics').select('id', { count: 'exact', head: true }).eq('ambassador_id', p.id);
+      var topicsCount = topicsRes.count || 0;
+
+      ['stat-founders', 'stat-founders-mini'].forEach(function(id){ document.getElementById(id).textContent = foundersHelped; });
+      ['stat-events', 'stat-events-mini'].forEach(function(id){ document.getElementById(id).textContent = eventsCount; });
+      ['stat-topics', 'stat-topics-mini'].forEach(function(id){ document.getElementById(id).textContent = topicsCount; });
+
+      var firstName = (p.name || 'there').split(' ')[0];
+      document.getElementById('welcome-sub').textContent = foundersHelped > 0
+        ? "You've helped " + foundersHelped + ' founder' + (foundersHelped > 1 ? 's' : '') + ' so far — keep going!'
+        : 'Your advice and stories help young founders across North East Lincolnshire.';
+    }
+
+    async function loadAmbassadorDashboard(){
+      var sessionRes = await sb.auth.getSession();
+      var session = sessionRes.data.session;
+      if (!session) return; // auth-guard.js already redirects this case
+
+      var profileRes = await sb.from('profiles').select('*').eq('auth_user_id', session.user.id).maybeSingle();
+      var profile = profileRes.data;
+
+      if (!profile || profile.role !== 'ambassador') {
+        window.location.replace('feed.html');
+        return;
+      }
+
+      renderSidebar(profile);
+      await loadStats(profile);
+    }
+
+    loadAmbassadorDashboard();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

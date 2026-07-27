@@ -81,7 +81,22 @@
 
     /* Progress bar on lessons */
     .lc-progress { height:4px; background:#f1f5f9; border-radius:99px; margin-top:10px; overflow:hidden; }
-    .lc-progress-fill { height:100%; border-radius:99px; background:var(--green); }
+    .lc-progress-fill { height:100%; border-radius:99px; background:var(--green); transition:width .3s ease; }
+
+    /* Completion tick */
+    .lc-tick, .fl-tick {
+      position:absolute; display:flex; align-items:center; justify-content:center;
+      width:28px; height:28px; border-radius:50%; background:var(--green); color:white;
+      font-size:14px; font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    }
+    .lc-tick { bottom:10px; right:12px; }
+    .fl-tick { top:14px; right:14px; width:34px; height:34px; font-size:16px; }
+
+    /* Overall progress */
+    .learn-progress { background:var(--white); border-radius:16px; padding:16px 20px; box-shadow:0 2px 12px rgba(15,23,42,0.06); margin-bottom:20px; display:flex; align-items:center; gap:16px; }
+    .learn-progress-text { font-size:13px; font-weight:700; color:var(--navy); white-space:nowrap; }
+    .learn-progress-track { flex:1; height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden; }
+    .learn-progress-fill { height:100%; border-radius:99px; background:var(--green); transition:width .3s ease; }
 
     @media(max-width:768px) {
       .featured-lesson { flex-direction:column; }
@@ -118,9 +133,16 @@
       <a href="learn.html" class="active">📚 <span>Learn</span></a>
       <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
       <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html">🤝 <span>Connections</span></a>
     </div>
     <button class="bell-btn" onclick="toggleNotifs()" title="Notifications">🔔<span class="bell-dot"></span></button>
-    <div class="role-badge role-badge-founder">Founder</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
   <div class="notif-dropdown" id="notifDropdown">
@@ -138,233 +160,27 @@
       </div>
     </div>
 
-    <div class="filter-pills">
-      <button class="pill active">🔥 All</button>
-      <button class="pill">🚀 Getting Started</button>
-      <button class="pill">💰 Money & Pricing</button>
-      <button class="pill">📣 Marketing</button>
-      <button class="pill">🎤 Pitching</button>
-      <button class="pill">🧠 Mindset</button>
-      <button class="pill">⚖️ Legal</button>
+    <div class="learn-progress">
+      <div class="learn-progress-text" id="progressText">Loading progress…</div>
+      <div class="learn-progress-track"><div class="learn-progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-cat="all" onclick="setCategoryFilter('all',this)">🔥 All</button>
+      <button class="pill" data-cat="Getting Started" onclick="setCategoryFilter('Getting Started',this)">🚀 Getting Started</button>
+      <button class="pill" data-cat="Money & Pricing" onclick="setCategoryFilter('Money & Pricing',this)">💰 Money & Pricing</button>
+      <button class="pill" data-cat="Marketing" onclick="setCategoryFilter('Marketing',this)">📣 Marketing</button>
+      <button class="pill" data-cat="Pitching" onclick="setCategoryFilter('Pitching',this)">🎤 Pitching</button>
+      <button class="pill" data-cat="Mindset" onclick="setCategoryFilter('Mindset',this)">🧠 Mindset</button>
+      <button class="pill" data-cat="Legal" onclick="setCategoryFilter('Legal',this)">⚖️ Legal</button>
     </div>
 
     <!-- FEATURED LESSON -->
-    <div class="featured-lesson">
-      <div class="fl-visual" style="background:linear-gradient(135deg,#fef3c7,#fed7aa);">
-        <div class="fl-badge">⭐ Featured</div>
-        🎯
-      </div>
-      <div class="fl-body">
-        <div class="fl-cat" style="color:#f97316;">🚀 Getting Started</div>
-        <div class="fl-title">How to Know If Your Idea Is Actually Good</div>
-        <div class="fl-desc">Every founder wonders: "Is this a real business or am I kidding myself?" Owen breaks down the 3 questions you need to answer before you spend a single penny. Spoiler: it's not about whether YOU think it's good.</div>
-        <div class="fl-author">
-          <div class="fl-author-av" style="background:#f97316;">OC</div>
-          <div>
-            <div class="fl-author-name">Owen Clater</div>
-            <div class="fl-author-role">CEO, Becks & Clates · Angel Investor</div>
-          </div>
-        </div>
-        <div class="fl-meta">
-          <span>📖 5 min read</span>
-          <span>🔥 142 views</span>
-          <span>💬 23 comments</span>
-        </div>
-      </div>
-    </div>
+    <div id="featuredSlot"></div>
 
     <!-- LESSON GRID -->
-    <div class="learn-grid">
-
-      <!-- Lesson 1 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);">
-          <div class="lc-duration">📖 3 min</div>
-          <div class="lc-type-badge" style="background:#d1fae5;color:#059669;">📝 Article</div>
-          💰
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#0284c7;">💰 Money & Pricing</div>
-          <div class="lc-title">Pricing Your Product When You're 15</div>
-          <div class="lc-desc">You don't need an economics degree. Here's a dead simple formula: find what people are willing to pay, then work backwards.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#38bdf8;">NH</div>
-              <span class="lc-author-name">Nick Howe</span>
-            </div>
-            <span class="lc-reactions">🔥 89</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 2 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#fce7f3,#fef3c7);">
-          <div class="lc-duration">🎥 4 min</div>
-          <div class="lc-type-badge" style="background:#fef3c7;color:#d97706;">🎥 Video</div>
-          🎤
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#db2777;">🎤 Pitching</div>
-          <div class="lc-title">Your 60-Second Pitch: What to Say and What to Skip</div>
-          <div class="lc-desc">You've got one minute to hook an investor. Nick breaks down the exact structure: problem, solution, traction, ask. Nothing else.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:var(--navy);">NN</div>
-              <span class="lc-author-name">Nick Newman</span>
-            </div>
-            <span class="lc-reactions">🔥 134</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 3 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);">
-          <div class="lc-duration">📖 4 min</div>
-          <div class="lc-type-badge" style="background:#d1fae5;color:#059669;">📝 Article</div>
-          📣
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#059669;">📣 Marketing</div>
-          <div class="lc-title">Finding Your First 10 Customers (Without Spending a Penny)</div>
-          <div class="lc-desc">Forget ads. Your first customers come from conversations, not campaigns. Here's exactly where to find them and what to say.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#f97316;">OC</div>
-              <span class="lc-author-name">Owen Clater</span>
-            </div>
-            <span class="lc-reactions">🔥 112</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 4 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#ede9fe,#e0e7ff);">
-          <div class="lc-duration">📖 3 min</div>
-          <div class="lc-type-badge" style="background:#ede9fe;color:#7c3aed;">🧠 Mindset</div>
-          🧠
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#7c3aed;">🧠 Mindset</div>
-          <div class="lc-title">Imposter Syndrome: You're Not a Fraud, You're Just 15</div>
-          <div class="lc-desc">Every young founder feels like they don't belong in the room. Here's why that feeling is actually a sign you're exactly where you need to be.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#14b8a6;">BG</div>
-              <span class="lc-author-name">Bailey Greetham-Clark</span>
-            </div>
-            <span class="lc-reactions">🔥 156</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 5 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">
-          <div class="lc-duration">📖 5 min</div>
-          <div class="lc-type-badge" style="background:#fef3c7;color:#d97706;">📝 Article</div>
-          ⚖️
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#d97706;">⚖️ Legal</div>
-          <div class="lc-title">Can You Actually Run a Business Under 18?</div>
-          <div class="lc-desc">Yes. But there are rules. Here's what you need to know about trading as a minor in the UK — from registering with HMRC to getting parental consent.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#6366f1;">SS</div>
-              <span class="lc-author-name">Sophie Surfleet</span>
-            </div>
-            <span class="lc-reactions">🔥 98</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 6 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#fee2e2,#fce7f3);">
-          <div class="lc-duration">🎥 6 min</div>
-          <div class="lc-type-badge" style="background:#fef3c7;color:#d97706;">🎥 Video</div>
-          💪
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#dc2626;">🧠 Mindset</div>
-          <div class="lc-title">What Zero Sales Taught Me About Business</div>
-          <div class="lc-desc">Bailey launched his first product to zero sales. Instead of quitting, he asked one question that changed everything. This is that story.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#14b8a6;">BG</div>
-              <span class="lc-author-name">Bailey Greetham-Clark</span>
-            </div>
-            <span class="lc-reactions">🔥 178</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 7 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);">
-          <div class="lc-duration">📖 3 min</div>
-          <div class="lc-type-badge" style="background:#d1fae5;color:#059669;">📝 Article</div>
-          🤖
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#059669;">🚀 Getting Started</div>
-          <div class="lc-title">Using AI to Build Your Business 10x Faster</div>
-          <div class="lc-desc">You don't need a team. AI tools can help you write copy, design logos, build websites, and create business plans — all for free. Here's how.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#ec4899;">SK</div>
-              <span class="lc-author-name">Sepehr Khosravi</span>
-            </div>
-            <span class="lc-reactions">🔥 201</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 8 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#e0f2fe,#dbeafe);">
-          <div class="lc-duration">📖 4 min</div>
-          <div class="lc-type-badge" style="background:#e0f2fe;color:#0284c7;">📝 Article</div>
-          📋
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#0284c7;">🚀 Getting Started</div>
-          <div class="lc-title">Your First Business Plan on One Page</div>
-          <div class="lc-desc">Forget 30-page documents. Nick Howe's one-page business plan template covers everything an investor needs to see. Download and fill it in.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#38bdf8;">NH</div>
-              <span class="lc-author-name">Nick Howe</span>
-            </div>
-            <span class="lc-reactions">🔥 145</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lesson 9 -->
-      <div class="lesson-card">
-        <div class="lc-visual" style="background:linear-gradient(135deg,#fce7f3,#ede9fe);">
-          <div class="lc-duration">📖 2 min</div>
-          <div class="lc-type-badge" style="background:#fce7f3;color:#db2777;">💡 Quick Tip</div>
-          🎯
-        </div>
-        <div class="lc-body">
-          <div class="lc-cat" style="color:#db2777;">📣 Marketing</div>
-          <div class="lc-title">The Instagram Bio That Gets You Followers</div>
-          <div class="lc-desc">Your bio is your pitch. In 150 characters you need to say who you are, what you do, and why someone should follow. Here's the formula.</div>
-          <div class="lc-footer">
-            <div class="lc-author">
-              <div class="lc-author-av" style="background:#ff6b9d;">BB</div>
-              <span class="lc-author-name">Becky Benfield-Humberstone</span>
-            </div>
-            <span class="lc-reactions">🔥 67</span>
-          </div>
-        </div>
-      </div>
-
+    <div class="learn-grid" id="learnGrid">
+      <div class="card" style="grid-column:1/-1;"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading lessons…</div></div></div>
     </div>
   </div>
 
@@ -372,6 +188,166 @@
     function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show');}
     function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none';}
     document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show');});
+
+    initSupabase();
+
+    const categoryMeta = {
+      'Getting Started': { color:'#f97316', pillEmoji:'🚀' },
+      'Money & Pricing':  { color:'#0284c7', pillEmoji:'💰' },
+      'Marketing':        { color:'#059669', pillEmoji:'📣' },
+      'Pitching':         { color:'#db2777', pillEmoji:'🎤' },
+      'Mindset':          { color:'#7c3aed', pillEmoji:'🧠' },
+      'Legal':            { color:'#d97706', pillEmoji:'⚖️' }
+    };
+    const typeMeta = {
+      article: { durationIcon:'📖', badgeLabel:'📝 Article', badgeBg:'#d1fae5', badgeColor:'#059669' },
+      video:   { durationIcon:'🎥', badgeLabel:'🎥 Video',   badgeBg:'#fef3c7', badgeColor:'#d97706' },
+      tip:     { durationIcon:'📖', badgeLabel:'💡 Quick Tip', badgeBg:'#fce7f3', badgeColor:'#db2777' }
+    };
+
+    let myProfile = null;
+    let allLessons = [];
+    let completedIds = new Set();
+    let categoryFilter = 'all';
+
+    function catMeta(cat){ return categoryMeta[cat] || { color:'#64748b', pillEmoji:'📚' }; }
+    function typeMetaOf(t){ return typeMeta[t] || typeMeta.article; }
+
+    function updateProgress(){
+      const total = allLessons.length;
+      const done = allLessons.filter(function(l){ return completedIds.has(l.id); }).length;
+      document.getElementById('progressText').textContent = done + ' of ' + total + ' lessons complete';
+      document.getElementById('progressFill').style.width = (total ? (done / total * 100) : 0) + '%';
+    }
+
+    function featuredCardHTML(l){
+      const cm = catMeta(l.category);
+      const tm = typeMetaOf(l.content_type);
+      const isDone = completedIds.has(l.id);
+      return '' +
+        '<div class="featured-lesson" onclick="toggleComplete(\'' + l.id + '\')">' +
+          '<div class="fl-visual" style="background:linear-gradient(135deg,' + l.gradient_from + ',' + l.gradient_to + ');">' +
+            '<div class="fl-badge">⭐ Featured</div>' +
+            (isDone ? '<div class="fl-tick">✓</div>' : '') +
+            escapeHtml(l.emoji || '📚') +
+          '</div>' +
+          '<div class="fl-body">' +
+            '<div class="fl-cat" style="color:' + cm.color + ';">' + cm.pillEmoji + ' ' + escapeHtml(l.category || '') + '</div>' +
+            '<div class="fl-title">' + escapeHtml(l.title) + '</div>' +
+            '<div class="fl-desc">' + escapeHtml(l.description || '') + '</div>' +
+            '<div class="fl-author">' +
+              '<div class="fl-author-av" style="background:' + (l.author_color || '#0f172a') + ';">' + escapeHtml(l.author_initials || '??') + '</div>' +
+              '<div><div class="fl-author-name">' + escapeHtml(l.author_name || 'LinkY101') + '</div><div class="fl-author-role">' + escapeHtml(l.author_role || '') + '</div></div>' +
+            '</div>' +
+            '<div class="fl-meta">' +
+              '<span>' + tm.durationIcon + ' ' + escapeHtml(l.duration_label || '') + ' read</span>' +
+              '<span>🔥 ' + (l.reactions || 0) + ' views</span>' +
+              '<span>' + (isDone ? '✓ Completed — tap to undo' : 'Tap to mark complete') + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function lessonCardHTML(l){
+      const cm = catMeta(l.category);
+      const tm = typeMetaOf(l.content_type);
+      const isDone = completedIds.has(l.id);
+      return '' +
+        '<div class="lesson-card" onclick="toggleComplete(\'' + l.id + '\')">' +
+          '<div class="lc-visual" style="background:linear-gradient(135deg,' + l.gradient_from + ',' + l.gradient_to + ');">' +
+            '<div class="lc-duration">' + tm.durationIcon + ' ' + escapeHtml(l.duration_label || '') + '</div>' +
+            '<div class="lc-type-badge" style="background:' + tm.badgeBg + ';color:' + tm.badgeColor + ';">' + tm.badgeLabel + '</div>' +
+            (isDone ? '<div class="lc-tick">✓</div>' : '') +
+            escapeHtml(l.emoji || '📚') +
+          '</div>' +
+          '<div class="lc-body">' +
+            '<div class="lc-cat" style="color:' + cm.color + ';">' + cm.pillEmoji + ' ' + escapeHtml(l.category || '') + '</div>' +
+            '<div class="lc-title">' + escapeHtml(l.title) + '</div>' +
+            '<div class="lc-desc">' + escapeHtml(l.description || '') + '</div>' +
+            '<div class="lc-footer">' +
+              '<div class="lc-author">' +
+                '<div class="lc-author-av" style="background:' + (l.author_color || '#0f172a') + ';">' + escapeHtml(l.author_initials || '??') + '</div>' +
+                '<span class="lc-author-name">' + escapeHtml(l.author_name || 'LinkY101') + '</span>' +
+              '</div>' +
+              '<span class="lc-reactions">🔥 ' + (l.reactions || 0) + '</span>' +
+            '</div>' +
+            '<div class="lc-progress"><div class="lc-progress-fill" style="width:' + (isDone ? 100 : 0) + '%"></div></div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function renderLessons(){
+      const featured = allLessons.find(function(l){ return l.is_featured; });
+      const rest = allLessons.filter(function(l){ return !l.is_featured; })
+        .filter(function(l){ return categoryFilter === 'all' || l.category === categoryFilter; });
+
+      document.getElementById('featuredSlot').innerHTML =
+        (featured && (categoryFilter === 'all' || featured.category === categoryFilter)) ? featuredCardHTML(featured) : '';
+
+      const grid = document.getElementById('learnGrid');
+      if (rest.length === 0) {
+        grid.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;grid-column:1/-1;"><div style="font-size:36px;">📚</div><div style="margin-top:8px;color:var(--text-muted);font-weight:600;">No lessons in this category yet.</div></div>';
+      } else {
+        grid.innerHTML = rest.map(lessonCardHTML).join('');
+      }
+
+      updateProgress();
+    }
+
+    function setCategoryFilter(cat, btn){
+      categoryFilter = cat;
+      document.querySelectorAll('#filterPills .pill').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      renderLessons();
+    }
+
+    async function toggleComplete(lessonId){
+      if (!myProfile) { alert('You need to be logged in to track your progress.'); return; }
+      const isDone = completedIds.has(lessonId);
+
+      if (isDone) {
+        completedIds.delete(lessonId);
+        renderLessons();
+        const res = await sb.from('lesson_completions').delete().eq('profile_id', myProfile.id).eq('lesson_id', lessonId);
+        if (res.error) { completedIds.add(lessonId); renderLessons(); }
+      } else {
+        completedIds.add(lessonId);
+        renderLessons();
+        const res = await sb.from('lesson_completions').insert([{ profile_id: myProfile.id, lesson_id: lessonId }]);
+        if (res.error && !(res.error.message || '').toLowerCase().includes('duplicate')) {
+          completedIds.delete(lessonId);
+          renderLessons();
+        }
+      }
+    }
+
+    async function loadMyProfile(){
+      const sessionRes = await sb.auth.getSession();
+      const session = sessionRes.data.session;
+      if (!session) return null;
+      const res = await sb.from('profiles').select('*').eq('auth_user_id', session.user.id).maybeSingle();
+      return res.data || null;
+    }
+
+    async function init(){
+      myProfile = await loadMyProfile();
+
+      const lessonsRes = await sb.from('lessons').select('*').order('is_featured', { ascending: false }).order('created_at', { ascending: true });
+      if (lessonsRes.error) {
+        document.getElementById('learnGrid').innerHTML = '<div class="card" style="grid-column:1/-1;">' + errorStateHTML('init', "We couldn't load lessons.") + '</div>';
+        return;
+      }
+      allLessons = lessonsRes.data || [];
+
+      if (myProfile) {
+        const compRes = await sb.from('lesson_completions').select('lesson_id').eq('profile_id', myProfile.id);
+        completedIds = new Set((compRes.data || []).map(function(c){ return c.lesson_id; }));
+      }
+
+      renderLessons();
+    }
+
+    init();
   </script>
 
   <footer class="site-footer">

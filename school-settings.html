@@ -11,6 +11,50 @@
   <meta property="og:description" content="Manage your school's LinkY101 settings.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus { border-color: var(--yellow); }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+    .edit-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .edit-modal-overlay.show { display: flex; }
+    .edit-modal {
+      background: white; border-radius: 20px; max-width: 440px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .edit-modal-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-modal-header h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .edit-close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-muted); }
+    .edit-modal-body { padding: 24px; }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -27,7 +71,13 @@
       <a href="school-safeguarding.html">🛡️ <span>Safeguarding</span></a>
       <a href="school-settings.html" class="active">⚙️ <span>Settings</span></a>
     </div>
-    <div class="role-badge role-badge-school">HA</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -39,56 +89,109 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:16px;">
+    <div class="card">
       <div class="card-header">🏫 School Profile</div>
       <div style="font-size:14px;">
         <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
           <span style="color:var(--text-muted);">School Name</span>
-          <strong>Healing Academy</strong>
-        </div>
-        <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
-          <span style="color:var(--text-muted);">Type</span>
-          <strong>Secondary School</strong>
+          <strong id="display-name">Loading…</strong>
         </div>
         <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
           <span style="color:var(--text-muted);">Location</span>
-          <strong>Grimsby, NEL</strong>
+          <strong id="display-location"></strong>
         </div>
         <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
-          <span style="color:var(--text-muted);">Enterprise Lead</span>
-          <strong>Stephen Logan</strong>
+          <span style="color:var(--text-muted);">Enterprise Lead / Contact</span>
+          <strong id="display-contact"></strong>
         </div>
         <div style="padding:10px 0;display:flex;justify-content:space-between;">
           <span style="color:var(--text-muted);">Joined LinkY101</span>
-          <strong>July 2026</strong>
+          <strong id="display-joined"></strong>
         </div>
       </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <div class="card-header">🔔 Notifications</div>
-      <div style="font-size:14px;">
-        <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-          <span>Email when a student joins</span>
-          <span class="badge badge-green">✅ On</span>
-        </div>
-        <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-          <span>Weekly activity summary</span>
-          <span class="badge badge-green">✅ On</span>
-        </div>
-        <div style="padding:10px 0;display:flex;justify-content:space-between;align-items:center;">
-          <span>Milestone alerts</span>
-          <span class="badge badge-green">✅ On</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">👩‍🏫 Staff Access</div>
-      <p style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">Invite other teachers to access your school's LinkY101 dashboard.</p>
-      <a href="#" style="display:inline-block;padding:10px 28px;background:var(--yellow);color:var(--navy);border-radius:var(--radius-pill);font-weight:700;font-size:14px;">+ Invite a Teacher</a>
+      <button class="form-btn form-btn-primary" onclick="openEditModal()" style="margin-top:16px;">✏️ Edit School Profile</button>
     </div>
   </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="edit-modal-overlay" id="editModal">
+    <div class="edit-modal">
+      <div class="edit-modal-header"><h3>✏️ Edit School Profile</h3><button class="edit-close" onclick="closeEditModal()">✕</button></div>
+      <div class="edit-modal-body">
+        <div class="form-group">
+          <label>School Name</label>
+          <input type="text" id="edit-name" placeholder="e.g. Healing Academy">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="edit-location" placeholder="e.g. Grimsby, NEL">
+        </div>
+        <div class="form-group">
+          <label>Enterprise Lead / Contact</label>
+          <input type="text" id="edit-contact" placeholder="e.g. Stephen Logan · Enterprise Lead">
+          <div class="field-hint">Name and role of the main LinkY101 contact at your school</div>
+        </div>
+        <button class="form-btn form-btn-primary" id="save-profile-btn" style="width:100%;" onclick="saveProfile()">Save Changes →</button>
+        <div class="form-error" id="edit-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+    let mySchool = null;
+
+    function formatJoinDate(d){
+      if (!d) return 'recently';
+      return new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    }
+
+    function renderProfile(p){
+      document.getElementById('display-name').textContent = p.name || 'Your School';
+      document.getElementById('display-location').textContent = p.location || 'Not set';
+      document.getElementById('display-contact').textContent = p.bio || 'Not set';
+      document.getElementById('display-joined').textContent = formatJoinDate(p.created_at);
+    }
+
+    function openEditModal(){
+      clearError('edit-error');
+      document.getElementById('edit-name').value = mySchool.name || '';
+      document.getElementById('edit-location').value = mySchool.location || '';
+      document.getElementById('edit-contact').value = mySchool.bio || '';
+      document.getElementById('editModal').classList.add('show');
+    }
+    function closeEditModal(){
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    async function saveProfile(){
+      clearError('edit-error');
+      const name = document.getElementById('edit-name').value.trim();
+      const location = document.getElementById('edit-location').value.trim();
+      const contact = document.getElementById('edit-contact').value.trim();
+
+      if (!name) { showError('edit-error', 'School name is required.'); return; }
+
+      const btn = document.getElementById('save-profile-btn');
+      setLoading(btn, true, 'Saving…');
+      const res = await sb.from('profiles').update({ name: name, location: location, bio: contact }).eq('id', mySchool.id);
+      setLoading(btn, false);
+
+      if (res.error) { showError('edit-error', res.error.message); return; }
+
+      mySchool.name = name; mySchool.location = location; mySchool.bio = contact;
+      renderProfile(mySchool);
+      closeEditModal();
+    }
+
+    async function init(){
+      mySchool = await requireRole('school');
+      if (!mySchool) return;
+      renderProfile(mySchool);
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

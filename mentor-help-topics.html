@@ -11,6 +11,32 @@
   <meta property="og:description" content="Topics mentors can help young entrepreneurs with on LinkY101.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .topic-add-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .topic-add-row input {
+      flex: 1; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: var(--radius-pill); font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .topic-add-row input:focus { border-color: var(--yellow); }
+    .topic-add-row button {
+      padding: 10px 22px; border-radius: var(--radius-pill); border: none;
+      background: var(--yellow); color: var(--navy); font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .topic-add-row button:disabled { opacity: .6; cursor: not-allowed; }
+    .topic-pill-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .topic-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 8px 8px 16px; border-radius: var(--radius-pill);
+      background: #e0f2fe; color: #0369a1; font-size: 14px; font-weight: 600;
+    }
+    .topic-pill button {
+      border: none; background: rgba(3,105,161,0.15); color: #0369a1;
+      width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .topic-pill button:hover { background: rgba(3,105,161,0.3); }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -30,7 +56,13 @@
       <a href="mentor-help-topics.html" class="active">🔥 <span>Help Topics</span></a>
       <a href="mentor-profile.html">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-mentor">Mentor</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -38,105 +70,89 @@
     <div class="hero-banner banner-mentor" style="margin-bottom:20px;">
       <div>
         <h2>🔥 Help Topics</h2>
-        <p>Young founders are asking these questions — jump in and share your experience!</p>
+        <p>The topics you're happy to help young founders with — shown on your mentor profile</p>
       </div>
     </div>
 
-    <div class="filter-pills">
-      <button class="pill active">🔥 All Topics</button>
-      <button class="pill">💼 Business Strategy</button>
-      <button class="pill">💰 Finance & Funding</button>
-      <button class="pill">📣 Marketing</button>
-      <button class="pill">⚖️ Legal</button>
-      <button class="pill">📱 Tech</button>
-    </div>
-
-    <!-- Topic Threads -->
-    <div class="post-card" style="border-left-color:#ff6b9d;margin-bottom:14px;">
-      <div class="post-tag" style="background:#fce7f3;color:#9d174d">💼 Business Strategy</div>
-      <div class="post-body">
-        <strong style="font-size:16px;">"How do I know if my idea is actually any good?"</strong>
-        <p style="margin-top:6px;color:var(--text-muted);">8 founders discussing · 12 replies · Last reply 2h ago</p>
+    <div class="card">
+      <div class="topic-add-row">
+        <input type="text" id="new-topic-input" placeholder="e.g. Pricing Strategy" onkeydown="if(event.key==='Enter')addTopic()">
+        <button id="add-topic-btn" onclick="addTopic()">➕ Add Topic</button>
       </div>
-      <div style="margin-top:8px;padding:12px;background:var(--bg);border-radius:var(--radius-sm);font-size:13px;">
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-          <span style="width:24px;height:24px;border-radius:50%;background:#ff6b9d;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">SM</span>
-          <strong>Sophie M.</strong> <span style="color:var(--text-muted)">· 2h ago</span>
-        </div>
-        I've had this idea for ages but I'm scared nobody will buy it. How did you lot know when you were onto something real?
+      <div class="form-error" id="topic-error" style="display:none;color:#dc2626;font-size:13px;margin-bottom:10px;"></div>
+      <div class="topic-pill-list" id="topicsList">
+        <div style="color:var(--text-muted);font-size:14px;">Loading your topics…</div>
       </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Mentor →</button>
-    </div>
-
-    <div class="post-card" style="border-left-color:#38bdf8;margin-bottom:14px;">
-      <div class="post-tag" style="background:#e0f2fe;color:#0369a1">💰 Finance & Funding</div>
-      <div class="post-body">
-        <strong style="font-size:16px;">"How do I find investors as a teenager?"</strong>
-        <p style="margin-top:6px;color:var(--text-muted);">5 founders discussing · 7 replies · Last reply 5h ago</p>
-      </div>
-      <div style="margin-top:8px;padding:12px;background:var(--bg);border-radius:var(--radius-sm);font-size:13px;">
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-          <span style="width:24px;height:24px;border-radius:50%;background:#38bdf8;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">ET</span>
-          <strong>Ethan T.</strong> <span style="color:var(--text-muted)">· 5h ago</span>
-        </div>
-        I've built the MVP and I've got traction but nobody takes me seriously because of my age. Any tips?
-      </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Mentor →</button>
-    </div>
-
-    <div class="post-card" style="border-left-color:#4ade80;margin-bottom:14px;">
-      <div class="post-tag" style="background:#d1fae5;color:#065f46">💼 Business Strategy</div>
-      <div class="post-body">
-        <strong style="font-size:16px;">"What's the best way to price my product?"</strong>
-        <p style="margin-top:6px;color:var(--text-muted);">6 founders discussing · 9 replies · Last reply 1d ago</p>
-      </div>
-      <div style="margin-top:8px;padding:12px;background:var(--bg);border-radius:var(--radius-sm);font-size:13px;">
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-          <span style="width:24px;height:24px;border-radius:50%;background:#4ade80;display:inline-flex;align-items:center;justify-content:center;color:var(--navy);font-size:10px;font-weight:800;">JH</span>
-          <strong>Jake H.</strong> <span style="color:var(--text-muted)">· 1d ago</span>
-        </div>
-        I restore bikes and sell them for £200–£300 but I think I could charge more for premium builds. How do you figure out pricing?
-      </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Mentor →</button>
-    </div>
-
-    <div class="post-card" style="border-left-color:#eab308;margin-bottom:14px;">
-      <div class="post-tag" style="background:#fef3c7;color:#92400e">📣 Marketing</div>
-      <div class="post-body">
-        <strong style="font-size:16px;">"Where do I find my first customers?"</strong>
-        <p style="margin-top:6px;color:var(--text-muted);">5 founders discussing · 6 replies · Last reply 1d ago</p>
-      </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Mentor →</button>
-    </div>
-
-    <div class="post-card" style="border-left-color:#a78bfa;margin-bottom:14px;">
-      <div class="post-tag" style="background:#ede9fe;color:#6d28d9">⚖️ Legal</div>
-      <div class="post-body">
-        <strong style="font-size:16px;">"How do I register my business as an under-18?"</strong>
-        <p style="margin-top:6px;color:var(--text-muted);">2 founders discussing · 3 replies · Last reply 2d ago</p>
-      </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Mentor →</button>
-    </div>
-
-    <div class="post-card" style="border-left-color:#38bdf8;margin-bottom:14px;">
-      <div class="post-tag" style="background:#e0f2fe;color:#0369a1">📱 Tech</div>
-      <div class="post-body">
-        <strong style="font-size:16px;">"What no-code tools should I use to build my app?"</strong>
-        <p style="margin-top:6px;color:var(--text-muted);">4 founders discussing · 8 replies · Last reply 3d ago</p>
-      </div>
-      <button class="connect-btn" style="margin-top:10px;">💬 Reply as Mentor →</button>
     </div>
   </div>
 
   <script>
-    document.querySelectorAll('.filter-pills .pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-      });
-    });
-  </script>
+    initSupabase();
+    let myProfile = null;
 
+    function renderTopics(){
+      const list = document.getElementById('topicsList');
+      const topics = Array.isArray(myProfile.skills) ? myProfile.skills.filter(Boolean) : [];
+
+      if (topics.length === 0) {
+        list.innerHTML = '<div style="color:var(--text-muted);font-size:14px;">You haven\'t added any help topics yet.</div>';
+        return;
+      }
+
+      list.innerHTML = topics.map(function(t, i){
+        return '<span class="topic-pill">' + escapeHtml(t) + '<button onclick="removeTopic(' + i + ')" title="Remove">✕</button></span>';
+      }).join('');
+    }
+
+    async function addTopic(){
+      const input = document.getElementById('new-topic-input');
+      const value = input.value.trim();
+      document.getElementById('topic-error').style.display = 'none';
+      if (!value) return;
+
+      const current = Array.isArray(myProfile.skills) ? myProfile.skills.filter(Boolean) : [];
+      if (current.some(function(t){ return t.toLowerCase() === value.toLowerCase(); })) {
+        document.getElementById('topic-error').textContent = "You've already added that topic.";
+        document.getElementById('topic-error').style.display = 'block';
+        return;
+      }
+
+      const updated = current.concat([value]);
+      const btn = document.getElementById('add-topic-btn');
+      setLoading(btn, true, 'Adding…');
+      const res = await sb.from('profiles').update({ skills: updated }).eq('id', myProfile.id);
+      setLoading(btn, false);
+
+      if (res.error) {
+        document.getElementById('topic-error').textContent = res.error.message;
+        document.getElementById('topic-error').style.display = 'block';
+        return;
+      }
+
+      myProfile.skills = updated;
+      input.value = '';
+      renderTopics();
+    }
+
+    async function removeTopic(index){
+      const current = Array.isArray(myProfile.skills) ? myProfile.skills.filter(Boolean) : [];
+      const updated = current.slice(0, index).concat(current.slice(index + 1));
+
+      const res = await sb.from('profiles').update({ skills: updated }).eq('id', myProfile.id);
+      if (res.error) { alert('Could not remove topic: ' + res.error.message); return; }
+
+      myProfile.skills = updated;
+      renderTopics();
+    }
+
+    async function init(){
+      myProfile = await requireRole('mentor');
+      if (!myProfile) return;
+      renderTopics();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

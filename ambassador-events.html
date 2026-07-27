@@ -11,6 +11,64 @@
   <meta property="og:description" content="Browse and manage events as a LinkY101 ambassador.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--yellow); }
+    .form-group textarea { min-height: 80px; resize: none; }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+
+    .edit-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .edit-modal-overlay.show { display: flex; }
+    .edit-modal {
+      background: white; border-radius: 20px; max-width: 480px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .edit-modal-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-modal-header h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .edit-close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-muted); }
+    .edit-modal-body { padding: 24px; }
+
+    .new-event-btn {
+      display: block; margin: 0 auto 20px; padding: 12px 28px;
+      border-radius: var(--radius-pill); border: none;
+      background: var(--navy); color: var(--white);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .event-badge {
+      display: inline-block; margin-top: 8px; padding: 4px 12px;
+      border-radius: var(--radius-pill); font-size: 11px; font-weight: 700;
+    }
+    .event-badge-mine { background: var(--yellow); color: var(--navy); }
+    .event-badge-attending { background: var(--green); color: var(--navy); }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -29,7 +87,13 @@
       <a href="ambassador-events.html" class="active">📅 <span>Events</span></a>
       <a href="ambassador-profile.html">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-ambassador">Ambassador</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -41,105 +105,155 @@
       </div>
     </div>
 
-    <div class="filter-pills">
-      <button class="pill active">📅 All Events</button>
-      <button class="pill">🏫 School Talks</button>
-      <button class="pill">🎤 Pitch Nights</button>
-      <button class="pill">🤝 Networking</button>
-      <button class="pill">🏆 Competitions</button>
-    </div>
+    <button class="new-event-btn" onclick="openEventModal()">➕ Create Event</button>
 
-    <div class="event-card">
-      <div class="event-date">
-        <div class="e-day">31</div>
-        <div class="e-month">Jul</div>
-      </div>
-      <div class="event-details" style="flex:1;">
-        <h3>NEL Enterprise Day</h3>
-        <p>📍 The Business Hive, Grimsby · 10:00 AM – 3:00 PM</p>
-        <p style="margin-top:6px;">Full day of workshops, networking, and pitch practice for young entrepreneurs. Ambassadors needed to run Q&A sessions and judge pitches.</p>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <span class="opp-tag">🤝 Networking</span>
-          <span class="opp-tag">🎤 Speaking</span>
-          <span class="opp-tag">📍 Grimsby</span>
-        </div>
-      </div>
-      <button class="connect-btn" style="align-self:center;">RSVP →</button>
-    </div>
-
-    <div class="event-card">
-      <div class="event-date">
-        <div class="e-day">15</div>
-        <div class="e-month">Aug</div>
-      </div>
-      <div class="event-details" style="flex:1;">
-        <h3>Pitch Night</h3>
-        <p>📍 Becks & Clates, Grimsby · 6:00 PM – 8:30 PM</p>
-        <p style="margin-top:6px;">Young founders pitch their ideas to a panel of ambassadors and mentors. Feedback rounds, networking, and prizes for the best pitch.</p>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <span class="opp-tag">🎤 Pitch Night</span>
-          <span class="opp-tag">🏆 Judging</span>
-          <span class="opp-tag">📍 Grimsby</span>
-        </div>
-      </div>
-      <button class="connect-btn" style="align-self:center;">RSVP →</button>
-    </div>
-
-    <div class="event-card">
-      <div class="event-date" style="background:var(--green);color:var(--navy);">
-        <div class="e-day">1–5</div>
-        <div class="e-month">Sep</div>
-      </div>
-      <div class="event-details" style="flex:1;">
-        <h3>School Talks Week</h3>
-        <p>📍 Various NEL Schools · Times TBC</p>
-        <p style="margin-top:6px;">Visit schools across North East Lincolnshire to share your entrepreneurship journey with students. 20-minute talks followed by Q&A. Schools include Healing Academy, Toll Bar, Humberston, and more.</p>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <span class="opp-tag">🏫 School Talk</span>
-          <span class="opp-tag">🎤 Speaking</span>
-          <span class="opp-tag">📍 NEL</span>
-        </div>
-      </div>
-      <button class="connect-btn" style="align-self:center;">Sign Up →</button>
-    </div>
-
-    <div class="event-card">
-      <div class="event-date">
-        <div class="e-day">20</div>
-        <div class="e-month">Sep</div>
-      </div>
-      <div class="event-details" style="flex:1;">
-        <h3>LinkY101 Launch Party</h3>
-        <p>📍 The Business Hive, Grimsby · 4:00 PM – 7:00 PM</p>
-        <p style="margin-top:6px;">The official pilot launch of LinkY101! Meet the founding community, celebrate the first cohort of young entrepreneurs, and help shape the future of the platform.</p>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <span class="opp-tag">🚀 Launch</span>
-          <span class="opp-tag">🤝 Networking</span>
-          <span class="opp-tag">🎉 Celebration</span>
-        </div>
-      </div>
-      <button class="connect-btn" style="align-self:center;">RSVP →</button>
-    </div>
-
-    <div class="event-card">
-      <div class="event-date" style="background:var(--pink);color:white;">
-        <div class="e-day">12</div>
-        <div class="e-month">Oct</div>
-      </div>
-      <div class="event-details" style="flex:1;">
-        <h3>Young Entrepreneurs Fair</h3>
-        <p>📍 Grimsby Auditorium · 10:00 AM – 4:00 PM</p>
-        <p style="margin-top:6px;">A marketplace for student-led businesses. Ambassadors mentor pop-up stalls and run masterclass sessions on branding, sales, and storytelling.</p>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <span class="opp-tag">🏆 Fair</span>
-          <span class="opp-tag">🎤 Masterclass</span>
-          <span class="opp-tag">📍 Grimsby</span>
-        </div>
-      </div>
-      <button class="connect-btn" style="align-self:center;">RSVP →</button>
+    <div id="eventsList">
+      <div class="card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading events…</div></div></div>
     </div>
   </div>
 
+  <!-- Create Event Modal -->
+  <div class="edit-modal-overlay" id="eventModal">
+    <div class="edit-modal">
+      <div class="edit-modal-header"><h3>📅 Create Event</h3><button class="edit-close" onclick="closeEventModal()">✕</button></div>
+      <div class="edit-modal-body">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="event-title" placeholder="e.g. Pitch Night">
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="event-date-input">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="event-location" placeholder="e.g. The Business Hive, Grimsby">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="event-description" placeholder="What's happening at this event?"></textarea>
+        </div>
+        <button class="form-btn form-btn-primary" id="save-event-btn" style="width:100%;" onclick="saveEvent()">Create Event →</button>
+        <div class="form-error" id="event-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+    let myAttendingIds = [];
+
+    function openEventModal(){
+      clearError('event-error');
+      document.getElementById('event-title').value = '';
+      document.getElementById('event-date-input').value = '';
+      document.getElementById('event-location').value = '';
+      document.getElementById('event-description').value = '';
+      document.getElementById('eventModal').classList.add('show');
+    }
+    function closeEventModal(){
+      document.getElementById('eventModal').classList.remove('show');
+    }
+
+    async function saveEvent(){
+      clearError('event-error');
+      const title = document.getElementById('event-title').value.trim();
+      const eventDate = document.getElementById('event-date-input').value;
+      const location = document.getElementById('event-location').value.trim();
+      const description = document.getElementById('event-description').value.trim();
+
+      if (!title) { showError('event-error', 'Give your event a title.'); return; }
+      if (!myProfile) { showError('event-error', 'You need an ambassador profile to create an event.'); return; }
+
+      const btn = document.getElementById('save-event-btn');
+      setLoading(btn, true, 'Creating…');
+      const res = await sb.from('ambassador_events').insert([{
+        ambassador_id: myProfile.id, title, event_date: eventDate || null, location, description
+      }]);
+      setLoading(btn, false);
+
+      if (res.error) { showError('event-error', res.error.message); return; }
+
+      closeEventModal();
+      loadEvents();
+    }
+
+    function formatEventDate(d){
+      if (!d) return { day: '—', month: '' };
+      const date = new Date(d + 'T00:00:00');
+      return { day: date.getDate(), month: date.toLocaleDateString('en-GB', { month: 'short' }) };
+    }
+
+    async function rsvp(eventId, btn){
+      if (!myProfile) return;
+      setLoading(btn, true, 'Saving…');
+      const res = await sb.from('ambassador_event_attendees').insert([{ event_id: eventId, ambassador_id: myProfile.id }]);
+      setLoading(btn, false);
+      if (res.error && !(res.error.message || '').toLowerCase().includes('duplicate')) {
+        alert('Could not RSVP: ' + res.error.message);
+        return;
+      }
+      btn.textContent = '✓ Attending';
+      btn.disabled = true;
+    }
+
+    async function loadEvents(){
+      const list = document.getElementById('eventsList');
+      list.innerHTML = '<div class="card">' + loadingStateHTML('Loading events…') + '</div>';
+
+      const eventsRes = await sb.from('ambassador_events').select('*').order('event_date', { ascending: true });
+      if (eventsRes.error) {
+        list.innerHTML = '<div class="card">' + errorStateHTML('loadEvents', "We couldn't load events.") + '</div>';
+        return;
+      }
+      const events = eventsRes.data || [];
+
+      const attendeeRes = myProfile
+        ? await sb.from('ambassador_event_attendees').select('event_id').eq('ambassador_id', myProfile.id)
+        : { data: [] };
+      myAttendingIds = (attendeeRes.data || []).map(function(a){ return a.event_id; });
+
+      if (events.length === 0) {
+        list.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">📅</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No events yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Be the first to create one!</div></div>';
+        return;
+      }
+
+      list.innerHTML = events.map(function(e){
+        const d = formatEventDate(e.event_date);
+        const isMine = myProfile && e.ambassador_id === myProfile.id;
+        const isAttending = myAttendingIds.indexOf(e.id) !== -1;
+
+        let actionHtml;
+        if (isMine) {
+          actionHtml = '<span class="event-badge event-badge-mine">✨ Created by you</span>';
+        } else if (isAttending) {
+          actionHtml = '<span class="event-badge event-badge-attending">✓ Attending</span>';
+        } else {
+          actionHtml = '<button class="connect-btn" onclick="rsvp(\'' + e.id + '\', this)">RSVP →</button>';
+        }
+
+        return '' +
+          '<div class="event-card">' +
+            '<div class="event-date"><div class="e-day">' + d.day + '</div><div class="e-month">' + d.month + '</div></div>' +
+            '<div class="event-details" style="flex:1;">' +
+              '<h3>' + escapeHtml(e.title) + '</h3>' +
+              (e.location ? '<p>📍 ' + escapeHtml(e.location) + '</p>' : '') +
+              (e.description ? '<p style="margin-top:6px;">' + escapeHtml(e.description) + '</p>' : '') +
+              '<div style="margin-top:8px;">' + actionHtml + '</div>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      myProfile = await requireRole('ambassador');
+      if (!myProfile) return;
+      await loadEvents();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

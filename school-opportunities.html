@@ -11,6 +11,56 @@
   <meta property="og:description" content="Opportunities shared with your school on LinkY101.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--yellow); }
+    .form-group textarea { min-height: 80px; resize: none; }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+    .edit-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .edit-modal-overlay.show { display: flex; }
+    .edit-modal {
+      background: white; border-radius: 20px; max-width: 480px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .edit-modal-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-modal-header h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .edit-close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-muted); }
+    .edit-modal-body { padding: 24px; }
+    .new-opp-btn {
+      display: block; margin: 0 auto 20px; padding: 12px 28px;
+      border-radius: var(--radius-pill); border: none;
+      background: var(--navy); color: var(--white);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -27,7 +77,13 @@
       <a href="school-safeguarding.html">🛡️ <span>Safeguarding</span></a>
       <a href="school-settings.html">⚙️ <span>Settings</span></a>
     </div>
-    <div class="role-badge role-badge-school">HA</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -39,103 +95,134 @@
       </div>
     </div>
 
-    <div class="opp-card featured">
-      <div class="opp-icon" style="background:#fef3c7">⭐</div>
-      <div class="opp-details" style="flex:1">
-        <h3>Becks & Clates</h3>
-        <div class="opp-org">Owen Clater · Angel Investor & Business Support · Grimsby</div>
-        <p>1:1 mentoring, workshops, and pitch practice for student founders. Share with your enterprise students.</p>
-        <div class="opp-tags">
-          <span class="opp-tag">🤝 Mentoring</span>
-          <span class="opp-tag">📍 Grimsby</span>
-          <span class="opp-tag">🆓 Free</span>
-        </div>
-      </div>
-    </div>
+    <button class="new-opp-btn" onclick="openOppModal()">➕ Post Opportunity</button>
 
-    <div class="opp-card featured">
-      <div class="opp-icon" style="background:#fef3c7">⭐</div>
-      <div class="opp-details" style="flex:1">
-        <h3>The Business Hive</h3>
-        <div class="opp-org">Business Support Hub · Grimsby</div>
-        <p>Co-working space, workshops, and networking events. Ideal for school enterprise trips and student visits.</p>
-        <div class="opp-tags">
-          <span class="opp-tag">🏢 Workspace</span>
-          <span class="opp-tag">📍 Grimsby</span>
-          <span class="opp-tag">📅 Events</span>
-        </div>
-      </div>
+    <div id="oppList">
+      <div class="card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading opportunities…</div></div></div>
     </div>
+  </div>
 
-    <div class="opp-card">
-      <div class="opp-icon" style="background:#e0f2fe">🤖</div>
-      <div class="opp-details" style="flex:1">
-        <h3>AI Squads</h3>
-        <div class="opp-org">Sepehr Khosravi · AI Education Programme</div>
-        <p>Teach your students to use AI for business. Includes pitch competitions and hands-on workshops.</p>
-        <div class="opp-tags">
-          <span class="opp-tag">🤖 AI</span>
-          <span class="opp-tag">🎓 Programme</span>
-          <span class="opp-tag">🆓 Free</span>
+  <!-- Post Opportunity Modal -->
+  <div class="edit-modal-overlay" id="oppModal">
+    <div class="edit-modal">
+      <div class="edit-modal-header"><h3>💼 Post Opportunity</h3><button class="edit-close" onclick="closeOppModal()">✕</button></div>
+      <div class="edit-modal-body">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="opp-title" placeholder="e.g. Young Enterprise Company Programme">
         </div>
-      </div>
-    </div>
-
-    <div class="opp-card">
-      <div class="opp-icon" style="background:#d1fae5">🌱</div>
-      <div class="opp-details" style="flex:1">
-        <h3>Springpod</h3>
-        <div class="opp-org">Virtual Work Experience</div>
-        <p>Virtual work experience placements with top UK employers. Easy to integrate into PSHE or careers lessons.</p>
-        <div class="opp-tags">
-          <span class="opp-tag">💼 Work Experience</span>
-          <span class="opp-tag">🌐 Virtual</span>
-          <span class="opp-tag">🆓 Free</span>
+        <div class="form-group">
+          <label>Organisation</label>
+          <input type="text" id="opp-org" placeholder="e.g. Young Enterprise">
         </div>
-      </div>
-    </div>
-
-    <div class="opp-card">
-      <div class="opp-icon" style="background:#fef3c7">🎓</div>
-      <div class="opp-details" style="flex:1">
-        <h3>Young Enterprise Company Programme</h3>
-        <div class="opp-org">Young Enterprise · National</div>
-        <p>Students set up and run their own company for a year. Perfect for GCSE Business or enrichment.</p>
-        <div class="opp-tags">
-          <span class="opp-tag">🎓 Programme</span>
-          <span class="opp-tag">🏆 Competition</span>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="opp-location" placeholder="e.g. Grimsby, or Virtual">
         </div>
-      </div>
-    </div>
-
-    <div class="opp-card">
-      <div class="opp-icon" style="background:#fce7f3">📅</div>
-      <div class="opp-details" style="flex:1">
-        <h3>National Careers Week</h3>
-        <div class="opp-org">Nick Newman · Annual Campaign</div>
-        <p>Enterprise activities, employer talks, and career workshops. Free resources for schools to run their own events.</p>
-        <div class="opp-tags">
-          <span class="opp-tag">📅 Events</span>
-          <span class="opp-tag">🎓 Careers</span>
-          <span class="opp-tag">🆓 Free</span>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="opp-description" placeholder="What's this opportunity about?"></textarea>
         </div>
-      </div>
-    </div>
-
-    <div class="opp-card">
-      <div class="opp-icon" style="background:#e0f2fe">🏫</div>
-      <div class="opp-details" style="flex:1">
-        <h3>Founders4Schools</h3>
-        <div class="opp-org">Connecting Students with Business Leaders</div>
-        <p>Invite entrepreneurs into your classroom for talks and Q&As. Free and easy to arrange.</p>
-        <div class="opp-tags">
-          <span class="opp-tag">🤝 Networking</span>
-          <span class="opp-tag">🏫 In School</span>
-          <span class="opp-tag">🆓 Free</span>
+        <div class="form-group">
+          <label>Deadline (optional)</label>
+          <input type="date" id="opp-deadline">
         </div>
+        <button class="form-btn form-btn-primary" id="save-opp-btn" style="width:100%;" onclick="saveOpportunity()">Post Opportunity →</button>
+        <div class="form-error" id="opp-error"></div>
       </div>
     </div>
   </div>
+
+  <script>
+    initSupabase();
+    let mySchool = null;
+
+    function openOppModal(){
+      clearError('opp-error');
+      document.getElementById('opp-title').value = '';
+      document.getElementById('opp-org').value = '';
+      document.getElementById('opp-location').value = '';
+      document.getElementById('opp-description').value = '';
+      document.getElementById('opp-deadline').value = '';
+      document.getElementById('oppModal').classList.add('show');
+    }
+    function closeOppModal(){
+      document.getElementById('oppModal').classList.remove('show');
+    }
+
+    async function saveOpportunity(){
+      clearError('opp-error');
+      const title = document.getElementById('opp-title').value.trim();
+      const organisation = document.getElementById('opp-org').value.trim();
+      const location = document.getElementById('opp-location').value.trim();
+      const description = document.getElementById('opp-description').value.trim();
+      const deadline = document.getElementById('opp-deadline').value;
+
+      if (!title) { showError('opp-error', 'Give the opportunity a title.'); return; }
+
+      const btn = document.getElementById('save-opp-btn');
+      setLoading(btn, true, 'Posting…');
+      const res = await sb.from('opportunities').insert([{
+        title: title, organisation: organisation, location: location, description: description,
+        deadline: deadline || null, posted_by: mySchool.id, school_name: mySchool.name
+      }]);
+      setLoading(btn, false);
+
+      if (res.error) { showError('opp-error', res.error.message); return; }
+
+      closeOppModal();
+      loadOpportunities();
+    }
+
+    function formatDeadline(d){
+      if (!d) return '';
+      return 'Deadline: ' + new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    async function loadOpportunities(){
+      const list = document.getElementById('oppList');
+      list.innerHTML = '<div class="card">' + loadingStateHTML('Loading opportunities…') + '</div>';
+
+      // Opportunities targeted at this school, plus general ones open to everyone.
+      const res = await sb.from('opportunities').select('*').order('created_at', { ascending: false });
+      if (res.error) {
+        list.innerHTML = '<div class="card">' + errorStateHTML('loadOpportunities', "We couldn't load opportunities.") + '</div>';
+        return;
+      }
+      const opportunities = (res.data || []).filter(function(o){ return !o.school_name || o.school_name === mySchool.name; });
+
+      if (opportunities.length === 0) {
+        list.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">💼</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No opportunities yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Post one above to share it with your students.</div></div>';
+        return;
+      }
+
+      list.innerHTML = opportunities.map(function(o){
+        const isMine = o.school_name === mySchool.name;
+        return '' +
+          '<div class="opp-card' + (isMine ? ' featured' : '') + '">' +
+            '<div class="opp-icon" style="background:' + (isMine ? '#fef3c7' : '#e0f2fe') + '">' + (isMine ? '⭐' : '💼') + '</div>' +
+            '<div class="opp-details" style="flex:1">' +
+              '<h3>' + escapeHtml(o.title) + '</h3>' +
+              (o.organisation ? '<div class="opp-org">' + escapeHtml(o.organisation) + '</div>' : '') +
+              (o.description ? '<p>' + escapeHtml(o.description) + '</p>' : '') +
+              '<div class="opp-tags">' +
+                (o.location ? '<span class="opp-tag">📍 ' + escapeHtml(o.location) + '</span>' : '') +
+                (o.deadline ? '<span class="opp-tag">📅 ' + escapeHtml(formatDeadline(o.deadline)) + '</span>' : '') +
+                (isMine ? '<span class="opp-tag">🏫 Your school</span>' : '<span class="opp-tag">🌐 General</span>') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      mySchool = await requireRole('school');
+      if (!mySchool) return;
+      await loadOpportunities();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

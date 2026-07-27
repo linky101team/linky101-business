@@ -11,6 +11,34 @@
   <meta property="og:description" content="Knockback stories shared by LinkY101 ambassadors, showing that setbacks are part of the journey.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--yellow); }
+    .form-group textarea { min-height: 70px; resize: none; }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -26,7 +54,13 @@
       <a href="ambassador-events.html">📅 <span>Events</span></a>
       <a href="ambassador-profile.html">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-ambassador">Ambassador</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -39,67 +73,104 @@
     </div>
 
     <div class="composer" style="margin-bottom:20px;max-width:800px;">
-      <div class="composer-row">
-        <div class="post-avatar" style="background:var(--navy);color:white;width:40px;height:40px;font-size:14px;flex-shrink:0;">NN</div>
-        <textarea placeholder="Tell the community about a time you got knocked back..."></textarea>
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="kb-title" placeholder="e.g. Rejected by every investor I approached">
       </div>
-      <div class="composer-actions">
-        <div></div>
-        <button class="post-btn">Share Knockback 💪</button>
+      <div class="form-group">
+        <label>What went wrong</label>
+        <textarea id="kb-situation" placeholder="Tell the community about a time you got knocked back..."></textarea>
       </div>
+      <div class="form-group">
+        <label>What you learned</label>
+        <textarea id="kb-lesson" placeholder="What did this teach you?"></textarea>
+      </div>
+      <button class="form-btn form-btn-primary" id="save-kb-btn" style="width:100%;" onclick="saveKnockback()">Share Knockback 💪</button>
+      <div class="form-error" id="kb-error"></div>
     </div>
 
-    <div class="post-card" style="border-left-color:var(--navy);margin-bottom:14px;max-width:800px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:var(--navy);color:white">NN</div>
-        <div class="post-meta">
-          <div class="post-name">Nick Newman <span class="badge badge-yellow" style="font-size:10px">🌟 Ambassador</span></div>
-          <div class="post-info">National Careers Week · Your Story</div>
-        </div>
-      </div>
-      <div class="post-tag" style="background:#fce7f3;color:#9d174d">💪 Knockback</div>
-      <div class="post-body">When I first pitched National Careers Week, most people didn't get it. "Why would schools need another awareness week?" they said. I got turned down by dozens of organisations. But I kept going, kept knocking on doors, kept believing in the mission. Now NCW reaches millions of students across the UK. The lesson? If you believe in something, don't let the "no"s stop you.</div>
-      <div class="post-actions">
-        <button>🔥 38</button>
-        <button>💬 15</button>
-        <button>💪 Inspiring</button>
-      </div>
-    </div>
-
-    <div class="post-card" style="border-left-color:#f97316;margin-bottom:14px;max-width:800px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#f97316;color:white">OC</div>
-        <div class="post-meta">
-          <div class="post-name">Owen Clater <span class="badge badge-yellow" style="font-size:10px">🌟 Ambassador</span></div>
-          <div class="post-info">Becks & Clates</div>
-        </div>
-      </div>
-      <div class="post-tag" style="background:#fce7f3;color:#9d174d">💪 Knockback</div>
-      <div class="post-body">My first business idea got laughed out of the room by investors. They said the market was too small, that I didn't have the experience. I was 22 and felt crushed. But that rejection lit a fire. Every knockback is just fuel for your next move.</div>
-      <div class="post-actions">
-        <button>🔥 41</button>
-        <button>💬 8</button>
-        <button>💪 Inspiring</button>
-      </div>
-    </div>
-
-    <div class="post-card" style="border-left-color:#14b8a6;margin-bottom:14px;max-width:800px;">
-      <div class="post-header">
-        <div class="post-avatar" style="background:#14b8a6;color:white">BG</div>
-        <div class="post-meta">
-          <div class="post-name">Bailey Greetham-Clark <span class="badge badge-yellow" style="font-size:10px">🌟 Ambassador</span></div>
-          <div class="post-info">BeGreatFitness</div>
-        </div>
-      </div>
-      <div class="post-tag" style="background:#fce7f3;color:#9d174d">💪 Knockback</div>
-      <div class="post-body">I launched my first fitness product and put everything into it — savings, time, energy. Nobody bought it. Literally zero sales in the first month. I wanted to quit. But instead I asked my few followers what they actually wanted. Turns out I was solving a problem nobody had.</div>
-      <div class="post-actions">
-        <button>🔥 34</button>
-        <button>💬 12</button>
-        <button>💪 Inspiring</button>
-      </div>
+    <div id="knockbacksList" style="max-width:800px;">
+      <div class="card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading your knockback stories…</div></div></div>
     </div>
   </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+
+    function timeAgo(d){
+      if (!d) return 'Just now';
+      const s = Math.floor((Date.now() - new Date(d)) / 1000);
+      if (s < 60) return 'Just now';
+      if (s < 3600) return Math.floor(s / 60) + 'm ago';
+      if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+      if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+      return new Date(d).toLocaleDateString();
+    }
+
+    async function saveKnockback(){
+      clearError('kb-error');
+      const title = document.getElementById('kb-title').value.trim();
+      const situation = document.getElementById('kb-situation').value.trim();
+      const lesson = document.getElementById('kb-lesson').value.trim();
+
+      if (!title) { showError('kb-error', 'Give your story a title.'); return; }
+      if (!situation) { showError('kb-error', 'Tell us what went wrong.'); return; }
+      if (!myProfile) { showError('kb-error', 'You need an ambassador profile to share a story.'); return; }
+
+      const btn = document.getElementById('save-kb-btn');
+      setLoading(btn, true, 'Sharing…');
+      const res = await sb.from('ambassador_knockbacks').insert([{ ambassador_id: myProfile.id, title, situation, lesson }]);
+      setLoading(btn, false);
+
+      if (res.error) { showError('kb-error', res.error.message); return; }
+
+      document.getElementById('kb-title').value = '';
+      document.getElementById('kb-situation').value = '';
+      document.getElementById('kb-lesson').value = '';
+      loadKnockbacks();
+    }
+
+    async function loadKnockbacks(){
+      const list = document.getElementById('knockbacksList');
+      list.innerHTML = '<div class="card">' + loadingStateHTML('Loading your knockback stories…') + '</div>';
+      const res = await sb.from('ambassador_knockbacks').select('*').eq('ambassador_id', myProfile.id).order('created_at', { ascending: false });
+      if (res.error) {
+        list.innerHTML = '<div class="card">' + errorStateHTML('loadKnockbacks', "We couldn't load your stories.") + '</div>';
+        return;
+      }
+      const stories = res.data || [];
+
+      if (stories.length === 0) {
+        list.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;">💪</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No knockback stories yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Share one above — someone out there needs to hear it.</div></div>';
+        return;
+      }
+
+      list.innerHTML = stories.map(function(k){
+        return '' +
+          '<div class="post-card" style="border-left-color:var(--navy);margin-bottom:14px;">' +
+            '<div class="post-header">' +
+              '<div class="post-avatar" style="background:' + (myProfile.role_color || '#0f172a') + ';color:white">' + escapeHtml(myProfile.initials || '??') + '</div>' +
+              '<div class="post-meta">' +
+                '<div class="post-name">' + escapeHtml(myProfile.name) + ' <span class="badge badge-yellow" style="font-size:10px">🌟 Ambassador</span></div>' +
+                '<div class="post-info">' + timeAgo(k.created_at) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="post-tag" style="background:#fce7f3;color:#9d174d">💪 ' + escapeHtml(k.title) + '</div>' +
+            '<div class="post-body">' + escapeHtml(k.situation) + '</div>' +
+            (k.lesson ? '<div class="post-body" style="margin-top:8px;"><strong>💡 The lesson:</strong> ' + escapeHtml(k.lesson) + '</div>' : '') +
+          '</div>';
+      }).join('');
+    }
+
+    async function init(){
+      myProfile = await requireRole('ambassador');
+      if (!myProfile) return;
+      await loadKnockbacks();
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

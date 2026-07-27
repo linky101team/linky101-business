@@ -47,14 +47,64 @@
     .ep-video-area {
       display:none; margin-top:14px; border-radius:14px; overflow:hidden;
       background:linear-gradient(135deg,#fef3c7,#d1fae5);
-      aspect-ratio:16/9; align-items:center; justify-content:center;
+      align-items:center; justify-content:center; padding:16px;
     }
     .ep-video-area.show { display:flex; }
-    .ep-video-play-big {
-      width:64px; height:64px; border-radius:50%;
-      background:var(--yellow); display:flex; align-items:center; justify-content:center;
-      font-size:24px; color:var(--navy); box-shadow:0 4px 20px rgba(0,0,0,0.15);
+    .ep-video-area audio { width:100%; }
+    .ep-listen-link {
+      display:inline-flex; align-items:center; gap:8px; padding:10px 20px;
+      border-radius:var(--radius-pill); background:var(--yellow); color:var(--navy);
+      font-weight:700; font-size:14px; text-decoration:none;
     }
+
+    .new-ep-btn {
+      display: block; margin: 0 auto 20px; padding: 12px 28px;
+      border-radius: var(--radius-pill); border: none;
+      background: var(--navy); color: var(--white);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--yellow); }
+    .form-group textarea { min-height: 70px; resize: none; }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+    .edit-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .edit-modal-overlay.show { display: flex; }
+    .edit-modal {
+      background: white; border-radius: 20px; max-width: 480px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .edit-modal-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-modal-header h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .edit-close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-muted); }
+    .edit-modal-body { padding: 24px; }
 
     @media(max-width:600px) {
       .pod-header { flex-direction:column; text-align:center; padding:20px; }
@@ -79,9 +129,16 @@
       <a href="learn.html">📚 <span>Learn</span></a>
       <a href="podcasts.html" class="active">🎙️ <span>Podcasts</span></a>
       <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html">🤝 <span>Connections</span></a>
     </div>
     <button class="bell-btn" onclick="toggleNotifs()" title="Notifications">🔔<span class="bell-dot"></span></button>
-    <div class="role-badge role-badge-founder">Founder</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
   <div class="notif-dropdown" id="notifDropdown">
@@ -101,119 +158,200 @@
         <div class="pod-hosts">🎤 Harrison Turner & Tom Mumford</div>
         <div class="pod-desc">Real conversations with young entrepreneurs about starting, failing, and building businesses. No fluff, no jargon — just honest stories from people who are actually doing it.</div>
         <div class="pod-stats">
-          <span class="pod-stat">🎧 2.4k listens</span>
-          <span class="pod-stat">📺 12 episodes</span>
-          <span class="pod-stat">⭐ 4.9 rating</span>
+          <span class="pod-stat" id="pod-episode-count">📺 …</span>
         </div>
       </div>
     </div>
 
-    <!-- Episodes -->
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#fef3c7;">12</div>
-      <div class="ep-body">
-        <div class="ep-title">How I Made My First £1,000 at 16</div>
-        <div class="ep-desc">We sit down with a teen founder who went from zero to £1,000 in 3 months selling custom phone cases. The highs, the lows, and the DMs that changed everything.</div>
-        <div class="ep-meta"><span>🎧 234 listens</span><span>⏱️ 45 min</span><span>📅 Jul 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
-      </div>
-      <button class="ep-play">▶</button>
-    </div>
+    <button class="new-ep-btn" id="new-ep-btn" style="display:none;" onclick="openEpModal()">➕ Add Episode</button>
 
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#d1fae5;">11</div>
-      <div class="ep-body">
-        <div class="ep-title">School vs Business — Can You Do Both?</div>
-        <div class="ep-desc">GCSEs, homework, revision... AND a business? We talk to three founders juggling school and startups about how they manage their time.</div>
-        <div class="ep-meta"><span>🎧 189 listens</span><span>⏱️ 38 min</span><span>📅 Jun 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
-      </div>
-      <button class="ep-play">▶</button>
+    <div id="ep-list">
+      <div class="episode-card"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading episodes…</div></div></div>
     </div>
+  </div>
 
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#fce7f3;">10</div>
-      <div class="ep-body">
-        <div class="ep-title">The Pitch That Changed Everything</div>
-        <div class="ep-desc">What happens when a 15-year-old pitches to a room of investors? Harrison and Tom break down the best (and worst) pitches they've seen.</div>
-        <div class="ep-meta"><span>🎧 312 listens</span><span>⏱️ 42 min</span><span>📅 Jun 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
+  <!-- Add Episode Modal -->
+  <div class="edit-modal-overlay" id="epModal">
+    <div class="edit-modal">
+      <div class="edit-modal-header"><h3>🎙️ Add Episode</h3><button class="edit-close" onclick="closeEpModal()">✕</button></div>
+      <div class="edit-modal-body">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="ep-title" placeholder="e.g. How I Made My First £1,000 at 16">
+        </div>
+        <div class="form-group">
+          <label>Guest name (optional)</label>
+          <input type="text" id="ep-guest" placeholder="e.g. Amelia Cross">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="ep-description" placeholder="What's this episode about?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Audio file URL (optional — for an embedded player)</label>
+          <input type="text" id="ep-audio-url" placeholder="https://.../episode.mp3">
+        </div>
+        <div class="form-group">
+          <label>Listen link (optional — Spotify, YouTube, etc.)</label>
+          <input type="text" id="ep-external-url" placeholder="https://open.spotify.com/...">
+        </div>
+        <div class="form-group">
+          <label>Duration in minutes (optional)</label>
+          <input type="text" inputmode="numeric" id="ep-duration" placeholder="e.g. 42">
+        </div>
+        <div class="form-group">
+          <label>Published date (optional)</label>
+          <input type="date" id="ep-date">
+        </div>
+        <button class="form-btn form-btn-primary" id="save-ep-btn" style="width:100%;" onclick="saveEpisode()">Add Episode →</button>
+        <div class="form-error" id="ep-error"></div>
       </div>
-      <button class="ep-play">▶</button>
     </div>
-
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#e0f2fe;">9</div>
-      <div class="ep-body">
-        <div class="ep-title">From Side Hustle to Real Business</div>
-        <div class="ep-desc">When does a side hustle become a proper business? We explore the moment founders knew they had something real — and what they did next.</div>
-        <div class="ep-meta"><span>🎧 178 listens</span><span>⏱️ 41 min</span><span>📅 May 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
-      </div>
-      <button class="ep-play">▶</button>
-    </div>
-
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#ede9fe;">8</div>
-      <div class="ep-body">
-        <div class="ep-title">Imposter Syndrome: Are We All Just Winging It?</div>
-        <div class="ep-desc">That voice in your head saying you're not good enough? Turns out every founder has it. Harrison and Tom open up about their own battles with self-doubt.</div>
-        <div class="ep-meta"><span>🎧 256 listens</span><span>⏱️ 35 min</span><span>📅 May 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
-      </div>
-      <button class="ep-play">▶</button>
-    </div>
-
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#fef3c7;">7</div>
-      <div class="ep-body">
-        <div class="ep-title">Instagram Marketing on a £0 Budget</div>
-        <div class="ep-desc">No budget? No problem. Two teen founders share exactly how they grew to 5,000 followers and their first customers using nothing but their phone.</div>
-        <div class="ep-meta"><span>🎧 298 listens</span><span>⏱️ 39 min</span><span>📅 Apr 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
-      </div>
-      <button class="ep-play">▶</button>
-    </div>
-
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#d1fae5;">6</div>
-      <div class="ep-body">
-        <div class="ep-title">Parents: Help or Hindrance?</div>
-        <div class="ep-desc">Your parents want to help but sometimes they just don't get it. We talk about navigating family support, setting boundaries, and when to listen.</div>
-        <div class="ep-meta"><span>🎧 167 listens</span><span>⏱️ 44 min</span><span>📅 Apr 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
-      </div>
-      <button class="ep-play">▶</button>
-    </div>
-
-    <div class="episode-card" onclick="toggleVideo(this)">
-      <div class="ep-number" style="background:#fce7f3;">5</div>
-      <div class="ep-body">
-        <div class="ep-title">Our Biggest Failures (So Far)</div>
-        <div class="ep-desc">Harrison and Tom share their own knockback stories — the products nobody bought, the partnerships that fell apart, and what they'd do differently.</div>
-        <div class="ep-meta"><span>🎧 345 listens</span><span>⏱️ 48 min</span><span>📅 Mar 2026</span></div>
-        <div class="ep-video-area"><div class="ep-video-play-big">▶</div></div>
-      </div>
-      <button class="ep-play">▶</button>
-    </div>
-
   </div>
 
   <script>
-    function toggleVideo(card) {
-      const video = card.querySelector('.ep-video-area');
-      const isShowing = video.classList.contains('show');
-      // Close all
-      document.querySelectorAll('.ep-video-area').forEach(v => v.classList.remove('show'));
-      // Toggle this one
-      if (!isShowing) video.classList.add('show');
-    }
-  </script>
+    initSupabase();
 
-  <script>
+    // Admin allowlist — accounts that can add episodes. Add an email here
+    // AND to the matching policy in supabase_podcasts_setup.sql.
+    const ADMIN_EMAILS = ['lyeadon101@gmail.com'];
+
+    const badgeColors = ['#fef3c7', '#d1fae5', '#fce7f3', '#e0f2fe', '#ede9fe'];
+    let allEpisodes = [];
+
     function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show');}
     function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none';}
     document.addEventListener('click',function(e){if(!e.target.closest('.bell-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDropdown').classList.remove('show');});
+
+    function formatEpDate(d){
+      if (!d) return '';
+      return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    }
+
+    function toggleEpisode(card, ep){
+      const area = card.querySelector('.ep-video-area');
+      const isShowing = area.classList.contains('show');
+      document.querySelectorAll('.ep-video-area').forEach(v => { v.classList.remove('show'); v.innerHTML = ''; });
+      if (isShowing) return;
+
+      if (ep.audio_url) {
+        area.innerHTML = '<audio controls src="' + escapeHtml(ep.audio_url) + '"></audio>';
+      } else if (ep.external_url) {
+        area.innerHTML = '<a class="ep-listen-link" href="' + escapeHtml(ep.external_url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 Listen now</a>';
+      } else {
+        area.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No listening link added for this episode yet.</div>';
+      }
+      area.classList.add('show');
+    }
+
+    function episodeCardHTML(ep, index){
+      const badge = badgeColors[index % badgeColors.length];
+      const meta = [];
+      if (ep.guest_name) meta.push('🎤 ' + escapeHtml(ep.guest_name));
+      if (ep.duration_minutes) meta.push('⏱️ ' + escapeHtml(String(ep.duration_minutes)) + ' min');
+      if (ep.published_date) meta.push('📅 ' + escapeHtml(formatEpDate(ep.published_date)));
+
+      return '' +
+        '<div class="episode-card" data-ep-id="' + ep.id + '">' +
+          '<div class="ep-number" style="background:' + badge + '">' + (ep.episode_number ? ep.episode_number : '🎙️') + '</div>' +
+          '<div class="ep-body">' +
+            '<div class="ep-title">' + escapeHtml(ep.title) + '</div>' +
+            (ep.description ? '<div class="ep-desc">' + escapeHtml(ep.description) + '</div>' : '') +
+            (meta.length ? '<div class="ep-meta">' + meta.map(function(m){ return '<span>' + m + '</span>'; }).join('') + '</div>' : '') +
+            '<div class="ep-video-area"></div>' +
+          '</div>' +
+          '<button class="ep-play">▶</button>' +
+        '</div>';
+    }
+
+    function renderEpisodes(){
+      const list = document.getElementById('ep-list');
+      document.getElementById('pod-episode-count').textContent = '📺 ' + allEpisodes.length + (allEpisodes.length === 1 ? ' episode' : ' episodes');
+
+      if (allEpisodes.length === 0) {
+        list.innerHTML = '<div class="episode-card" style="justify-content:center;text-align:center;flex-direction:column;"><div style="font-size:40px;">🎙️</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No episodes yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Check back soon.</div></div>';
+        return;
+      }
+
+      list.innerHTML = allEpisodes.map(episodeCardHTML).join('');
+      document.querySelectorAll('.episode-card[data-ep-id]').forEach(function(card){
+        const ep = allEpisodes.find(function(e){ return e.id === card.dataset.epId; });
+        card.addEventListener('click', function(){ toggleEpisode(card, ep); });
+      });
+    }
+
+    async function loadEpisodes(){
+      const list = document.getElementById('ep-list');
+      list.innerHTML = loadingStateHTML('Loading episodes…');
+
+      const res = await sb.from('podcasts').select('*')
+        .order('published_date', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false });
+      if (res.error) { list.innerHTML = errorStateHTML('loadEpisodes', "We couldn't load episodes."); return; }
+      allEpisodes = res.data || [];
+      renderEpisodes();
+    }
+
+    function openEpModal(){
+      clearError('ep-error');
+      document.getElementById('ep-title').value = '';
+      document.getElementById('ep-guest').value = '';
+      document.getElementById('ep-description').value = '';
+      document.getElementById('ep-audio-url').value = '';
+      document.getElementById('ep-external-url').value = '';
+      document.getElementById('ep-duration').value = '';
+      document.getElementById('ep-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('epModal').classList.add('show');
+    }
+    function closeEpModal(){
+      document.getElementById('epModal').classList.remove('show');
+    }
+
+    async function saveEpisode(){
+      clearError('ep-error');
+      const title = document.getElementById('ep-title').value.trim();
+      const guest_name = document.getElementById('ep-guest').value.trim();
+      const description = document.getElementById('ep-description').value.trim();
+      const audio_url = document.getElementById('ep-audio-url').value.trim();
+      const external_url = document.getElementById('ep-external-url').value.trim();
+      const durationRaw = document.getElementById('ep-duration').value.trim();
+      const published_date = document.getElementById('ep-date').value;
+
+      if (!title) { showError('ep-error', 'Give the episode a title.'); return; }
+
+      const duration_minutes = durationRaw ? parseInt(durationRaw, 10) : null;
+      const nextEpisodeNumber = allEpisodes.reduce(function(max, e){ return Math.max(max, e.episode_number || 0); }, 0) + 1;
+
+      const btn = document.getElementById('save-ep-btn');
+      setLoading(btn, true, 'Adding…');
+      const res = await sb.from('podcasts').insert([{
+        title: title,
+        guest_name: guest_name || null,
+        description: description || null,
+        audio_url: audio_url || null,
+        external_url: external_url || null,
+        duration_minutes: (duration_minutes && !isNaN(duration_minutes)) ? duration_minutes : null,
+        published_date: published_date || null,
+        episode_number: nextEpisodeNumber
+      }]);
+      setLoading(btn, false);
+
+      if (res.error) { showError('ep-error', res.error.message); return; }
+
+      closeEpModal();
+      loadEpisodes();
+    }
+
+    async function init(){
+      const sessionRes = await sb.auth.getSession();
+      const session = sessionRes.data.session;
+      if (session && session.user && ADMIN_EMAILS.includes(session.user.email)) {
+        document.getElementById('new-ep-btn').style.display = 'block';
+      }
+      await loadEpisodes();
+    }
+
+    init();
   </script>
 
   <footer class="site-footer">

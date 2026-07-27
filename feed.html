@@ -107,9 +107,16 @@
     <a href="learn.html">📚 <span>Learn</span></a>
     <a href="podcasts.html">🎙️ <span>Podcasts</span></a>
     <a href="opportunities.html">💼 <span>Opportunities</span></a>
+    <a href="connections.html">🤝 <span>Connections</span></a>
   </div>
   <button class="bell-btn" onclick="toggleNotifs()">🔔<span class="bell-dot"></span></button>
-  <div class="role-badge role-badge-founder">Founder</div>
+  <div class="nav-user" id="nav-user">
+    <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+    <div class="nav-user-info">
+      <div class="nav-user-name" id="nav-user-name">Loading…</div>
+      <div class="nav-user-role" id="nav-user-role"></div>
+    </div>
+  </div>
   <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -143,6 +150,7 @@
       <a href="learn.html">📚 Learn</a>
       <a href="podcasts.html">🎙️ Podcasts</a>
       <a href="opportunities.html">💼 Opportunities</a>
+      <a href="connections.html">🤝 Connections</a>
     </div>
     <div class="card" style="margin-top:16px">
       <div class="card-header">📊 Your Stats</div>
@@ -186,7 +194,7 @@
     <!-- Composer -->
     <div class="composer">
       <div class="composer-row">
-        <div class="post-avatar" style="background:var(--navy);width:40px;height:40px;font-size:14px;flex-shrink:0;">YF</div>
+        <div class="post-avatar" id="composer-avatar" style="background:var(--navy);width:40px;height:40px;font-size:14px;flex-shrink:0;">--</div>
         <textarea id="post-textarea" placeholder="💡 Share an idea, a win, or an update with the community..." maxlength="500"></textarea>
       </div>
       <div class="composer-actions">
@@ -305,6 +313,30 @@
 <script>
 initSupabase();
 
+// ===== CURRENT USER PROFILE =====
+var currentProfilePromise=null;
+function getCurrentProfile(){
+  if(!currentProfilePromise){
+    currentProfilePromise=(async function(){
+      var sessionRes=await sb.auth.getSession();
+      var session=sessionRes.data&&sessionRes.data.session;
+      if(!session)return null;
+      var profileRes=await sb.from('profiles').select('*').eq('auth_user_id',session.user.id).maybeSingle();
+      return profileRes.data||null;
+    })();
+  }
+  return currentProfilePromise;
+}
+function applyProfileToAvatar(el,profile){
+  if(!el)return;
+  el.textContent=(profile&&profile.initials)||'??';
+  el.style.background=(profile&&profile.role_color)||'var(--navy)';
+}
+getCurrentProfile().then(function(profile){
+  applyProfileToAvatar(document.getElementById('composer-avatar'),profile);
+  document.querySelectorAll('.my-comment-avatar').forEach(function(el){applyProfileToAvatar(el,profile);});
+});
+
 // ===== NOTIFICATIONS =====
 function toggleNotifs(){document.getElementById('notifDropdown').classList.toggle('show')}
 function markAllRead(){document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));document.querySelector('.bell-dot').style.display='none'}
@@ -365,23 +397,34 @@ function askMentor(){
   closeAsk();
 }
 
+// ===== NOTIFICATIONS =====
+async function notifyPostOwner(ownerProfileId, type, verb){
+  if(!ownerProfileId)return;
+  var me=await getCurrentProfile();
+  if(!me||me.id===ownerProfileId)return;
+  var res=await sb.from('notifications').insert([{profile_id:ownerProfileId,actor_id:me.id,type:type,text:(me.name||'Someone')+' '+verb,link:'feed.html'}]);
+  if(res.error)console.error('Notification insert error:',res.error);
+}
+
 // ===== REACTIONS =====
 function react(btn,key){
   var c=btn.querySelector('.ilb-count');
   var n=parseInt(c.textContent);
-  if(btn.classList.contains('reacted')){btn.classList.remove('reacted');c.textContent=n-1;n=n-1;}
-  else{btn.classList.add('reacted');c.textContent=n+1;n=n+1;btn.style.transform='scale(1.15)';setTimeout(function(){btn.style.transform='';},200);}
+  var increasing;
+  if(btn.classList.contains('reacted')){btn.classList.remove('reacted');c.textContent=n-1;n=n-1;increasing=false;}
+  else{btn.classList.add('reacted');c.textContent=n+1;n=n+1;btn.style.transform='scale(1.15)';setTimeout(function(){btn.style.transform='';},200);increasing=true;}
   // Save to Supabase
   var card=btn.closest('.post-card');
   var id=card?card.dataset.id:null;
   if(id&&key){
     // Read current reactions, update, save
-    sb.from('posts').select('reactions').eq('id',id).single().then(function(res){
+    sb.from('posts').select('reactions,profile_id').eq('id',id).single().then(function(res){
       var reactions=res.data&&res.data.reactions?res.data.reactions:{launch:0,pivot:0,clarity:0,invest:0};
       reactions[key]=n;
       sb.from('posts').update({reactions:reactions}).eq('id',id).then(function(r){
         if(r.error)console.error('Reaction save error:',r.error);
       });
+      if(increasing&&res.data)notifyPostOwner(res.data.profile_id,'reaction','reacted to your post');
     });
   }
 }
@@ -392,32 +435,39 @@ function toggleComments(btn){
   if(box.style.display==='none'){box.style.display='block';btn.textContent='💬 Hide comments';}
   else{box.style.display='none';btn.textContent='💬 Show comments';}
 }
-function addComment(input){
+async function addComment(input){
   var text=input.value.trim();
   if(!text)return;
+  input.disabled=true;
+
+  var profile=await getCurrentProfile();
+  var authorName=profile?(profile.name||'Founder'):'Founder';
+  var authorInitials=profile?(profile.initials||'??'):'??';
+  var authorColor=profile?(profile.role_color||'#0f172a'):'#0f172a';
+
   var section=input.closest('.comments-section');
   var row=section.querySelector('.comment-input-row');
   var div=document.createElement('div');
   div.className='comment';
-  div.innerHTML='<div class="comment-avatar" style="background:#0f172a">YF</div><div class="comment-body"><div class="comment-name">Young Founder</div><div class="comment-text">'+text.replace(/</g,'&lt;')+'</div><div class="comment-time">Just now</div></div>';
+  div.innerHTML='<div class="comment-avatar" style="background:'+authorColor+'">'+authorInitials+'</div><div class="comment-body"><div class="comment-name">'+authorName+'</div><div class="comment-text">'+text.replace(/</g,'&lt;')+'</div><div class="comment-time">Just now</div></div>';
   row.parentNode.insertBefore(div,row);
   // Update toggle count
   var toggle=section.querySelector('.comment-toggle');
   var count=section.querySelectorAll('.comment').length;
   toggle.textContent='💬 '+count+' comment'+(count>1?'s':'');
   input.value='';
+  input.disabled=false;
+
   // Save to Supabase
   var card=input.closest('.post-card');
   var id=card?card.dataset.id:null;
   if(id){
-    sb.from('posts').select('comments').eq('id',id).single().then(function(res){
-      var comments=res.data&&res.data.comments&&Array.isArray(res.data.comments)?res.data.comments:[];
-      comments.push({type:'comment',author:'Young Founder',initials:'YF',color:'#0f172a',text:text,time:new Date().toISOString()});
-      sb.from('posts').update({comments:comments}).eq('id',id).then(function(r){
-        if(r.error)console.error('Comment save error:',r.error);
-        else console.log('Comment saved!');
-      });
-    });
+    var res=await sb.from('posts').select('comments,profile_id').eq('id',id).single();
+    var comments=res.data&&res.data.comments&&Array.isArray(res.data.comments)?res.data.comments:[];
+    comments.push({type:'comment',author:authorName,initials:authorInitials,color:authorColor,text:text,time:new Date().toISOString()});
+    var upd=await sb.from('posts').update({comments:comments}).eq('id',id);
+    if(upd.error)console.error('Comment save error:',upd.error);
+    else if(res.data)notifyPostOwner(res.data.profile_id,'comment','commented on your post: "'+(text.length>60?text.slice(0,60)+'…':text)+'"');
   }
 }
 
@@ -468,6 +518,13 @@ async function submitPost(){
   postBtn.textContent='Posting...';postBtn.disabled=true;
 
   try{
+    // Who's posting
+    var profile=await getCurrentProfile();
+    var authorName=profile?(profile.name||'Founder'):'Founder';
+    var authorInitials=profile?(profile.initials||'??'):'??';
+    var authorColor=profile?(profile.role_color||'#0f172a'):'#0f172a';
+    var authorRole=profile?(profile.role||'founder'):'founder';
+
     // Upload files
     var imageUrls=[];
     for(var i=0;i<selectedFiles.length;i++){
@@ -481,7 +538,7 @@ async function submitPost(){
     }
 
     // Build post data
-    var postData={text:text,author:'Young Founder',initials:'YF',av_color:'#0f172a',role:'founder',role_color:'#4ade80',location:'NEL'};
+    var postData={text:text,author:authorName,initials:authorInitials,av_color:authorColor,role:authorRole,role_color:authorColor,location:(profile&&profile.location)||'NEL',profile_id:profile?profile.id:null};
     // Store category inside comments array since column doesn't exist
     if(imageUrls.length>0)postData.comments=[{type:'media',urls:imageUrls}];
 
@@ -512,7 +569,9 @@ async function submitPost(){
 
     // Show the new post with AI
     var feed=document.getElementById('feed-posts');
-    feed.insertAdjacentHTML('afterbegin',buildPostHTML(text,category,imageUrls,'Young Founder','YF','#0f172a','Just now',newId,null,aiText?[{type:'ai',author:'LinkY AI',text:aiText}]:null));
+    var newPostHTML=buildPostHTML(text,category,imageUrls,authorName,authorInitials,authorColor,'Just now',newId,null,aiText?[{type:'ai',author:'LinkY AI',text:aiText}]:null,authorRole);
+    if(feed.querySelector('.post-card')){feed.insertAdjacentHTML('afterbegin',newPostHTML);}else{feed.innerHTML=newPostHTML;}
+    document.querySelectorAll('.my-comment-avatar').forEach(function(el){applyProfileToAvatar(el,profile);});
 
     // Reset
     document.getElementById('post-textarea').value='';
@@ -747,13 +806,13 @@ function generateAIResponse(text,category){
 }
 
 // ===== BUILD POST HTML =====
-function buildPostHTML(text,category,media,author,initials,color,time,postId,reactions,comments){
+function buildPostHTML(text,category,media,author,initials,color,time,postId,reactions,comments,role){
   var catColors={'Idea Drop':'background:#e0f2fe;color:#0369a1','Need Help':'background:#fce7f3;color:#9d174d','Win':'background:#fef3c7;color:#92400e','Getting Started':'background:#d1fae5;color:#065f46','Would You Invest?':'background:#ede9fe;color:#6d28d9','Dream':'background:#fce7f3;color:#9d174d'};
   var catEmoji={'Idea Drop':'💡','Need Help':'🆘','Win':'🏆','Getting Started':'🚀','Would You Invest?':'💰','Dream':'✨'};
 
   var html='<div class="post-card" data-id="'+(postId||'')+'">';
   html+='<div class="post-header"><div class="post-avatar" style="background:'+color+';color:white">'+initials+'</div>';
-  html+='<div class="post-meta"><div class="post-name">'+author+' <span class="badge badge-green" style="font-size:10px">🚀 Founder</span></div>';
+  html+='<div class="post-meta"><div class="post-name">'+author+' <span class="badge badge-green" style="font-size:10px">'+getRoleBadge(role)+'</span></div>';
   html+='<div class="post-info">📍 NEL · '+time+'</div></div></div>';
   if(category&&catColors[category])html+='<div class="post-tag" style="'+catColors[category]+'">'+(catEmoji[category]||'')+' '+category+'</div>';
   html+='<div class="post-body">'+text+'</div>';
@@ -793,99 +852,33 @@ function buildPostHTML(text,category,media,author,initials,color,time,postId,rea
   html+='<button class="comment-toggle" onclick="toggleComments(this)">💬 '+(commentCount>0?commentCount+' comment'+(commentCount>1?'s':''):'Show comments')+'</button>';
   html+='<div style="display:none">';
   userComments.forEach(function(c){
-    html+='<div class="comment"><div class="comment-avatar" style="background:'+(c.color||'#0f172a')+'">'+(c.initials||'??')+'</div><div class="comment-body"><div class="comment-name">'+(c.author||'Founder')+'</div><div class="comment-text">'+(c.text||'')+'</div><div class="comment-time">'+(c.time||'')+'</div></div></div>';
+    html+='<div class="comment"><div class="comment-avatar" style="background:'+(c.color||'#0f172a')+'">'+(c.initials||'??')+'</div><div class="comment-body"><div class="comment-name">'+(c.author||'Founder')+'</div><div class="comment-text">'+(c.text||'')+'</div><div class="comment-time">'+timeAgo(c.time)+'</div></div></div>';
   });
-  html+='<div class="comment-input-row"><div class="post-avatar" style="background:#0f172a;color:white;width:28px;height:28px;font-size:10px;flex-shrink:0">YF</div>';
+  html+='<div class="comment-input-row"><div class="post-avatar my-comment-avatar" style="background:#0f172a;color:white;width:28px;height:28px;font-size:10px;flex-shrink:0">--</div>';
   html+='<input class="comment-input" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\')addComment(this)">';
   html+='<button class="comment-send" onclick="addComment(this.previousElementSibling)">→</button></div></div>';
   html+='</div></div>';
   return html;
 }
 
-// ===== LOAD DEMO POSTS =====
-var demoPosts=[
-  {author:'LinkY101',initials:'LY',color:'#f5c518',textColor:'var(--navy)',category:'Getting Started',border:'',badge:'👑 Official',badgeClass:'badge-yellow',text:'Welcome to LinkY101! 👋 You\'ve just joined the UK\'s first professional network built exclusively for young entrepreneurs aged 13–19. This is YOUR space — share your ideas, connect with mentors, learn from knockbacks, and find opportunities. Nobody here will tell you you\'re too young. Post your first idea, swipe through Discover to find your people, and don\'t be afraid to put yourself out there. Every big business started with one idea and one person brave enough to share it. That person is you. Let\'s go 🚀',reactions:{launch:101,pivot:0,clarity:2,invest:34},time:'Just now'},
-  {author:'Jake Harmon',initials:'JH',color:'#4ade80',textColor:'var(--navy)',category:'Win',text:'Jump Bike Revival is officially live! 🚲🔥 We restore classic dirt jump bikes from the 90s and 2000s — bringing them back to life with custom builds, parts sourcing, and worldwide shipping. Each bike I do up sells for £200–£300 and I\'ve already got a pipeline of builds lined up. The question is: should I focus on volume (more bikes, quicker turnaround) or go premium (fewer bikes, higher spec, charge more)? What would you do?',images:['img/jake-brand.jpg','img/jake-bikes.jpg','img/jake-restore.jpg'],reactions:{launch:43,pivot:5,clarity:2,invest:18},ai:'This is a brilliant business, Jake! 👏 £200–£300 per bike is solid margin for a young founder. Here\'s the thing — go premium first. At your age you don\'t have the space or capital to do volume, but you CAN build a reputation for quality. Charge £350+ for fully custom builds with a proper before/after story for each one. Post the transformations on TikTok and Instagram — restoration content goes viral. Once demand outpaces your time, THAT\'S when you hire help and scale. Premium builds quality, volume kills it. Keep going! 🚲',time:'1d ago'},
-  {author:'Hatty Ronson',initials:'HR',color:'#ff6b9d',textColor:'white',category:'Idea Drop',text:'I make handmade fabric flower wreaths and bouquets from recycled school uniforms and vintage fabrics 🌸 Each piece is completely unique and I sell them for around £30 each. I\'ve had orders from schools wanting leavers\' gifts and parents wanting memorial pieces. The problem is I\'m making everything by hand so I can only do about 3–4 a week. How do I scale without losing the handmade quality that makes them special? And should I set up an Etsy shop or just stick to Facebook and word of mouth?',images:['img/hatty-wreaths.jpg','img/hatty-bouquets.jpg'],reactions:{launch:67,pivot:3,clarity:4,invest:21},ai:'This is gorgeous work, Hatty! 🌸 £30 per piece with recycled materials means your margins are amazing. Two things: First, absolutely get on Etsy — handmade items from recycled school uniforms is a niche that people actively search for, especially for end-of-year teacher gifts and leavers\' presents. The school uniform angle is your superpower — no one else is doing this. Second, don\'t try to speed up production. Instead, raise your prices to £40–£45 and offer a "custom school" option where parents send in their child\'s old uniform. That makes each piece emotional and priceless to the buyer. You\'ll earn more per piece and the orders will keep coming. Brilliant business! 💐',time:'2d ago'},
-  {author:'Ethan Thomas',initials:'ET',color:'#38bdf8',textColor:'white',category:'Need Help',text:'I want to build an app that helps students find part-time work in their area — like an Indeed but specifically for under 18s. Problem is I don\'t know how to code. Any suggestions for no-code tools or anyone want to team up? I\'ve got the business plan and the contacts, just need someone to help with the tech side 💻',reactions:{launch:28,pivot:8,clarity:12,invest:9},ai:'Love this idea, Ethan! 💡 Here\'s the truth though — don\'t build an app. Not yet. Start with a WhatsApp group and a Google Form. Seriously. Post in local Facebook groups: "If you employ under 18s, fill in this form." Then share the jobs list with students via WhatsApp. If you get 20 employers and 50 students on a spreadsheet, THAT\'S your proof it works. Then you use a no-code tool like Glide or Softr to turn that spreadsheet into a basic app — no coding needed. Build the audience first, then build the tech. 📱',time:'3d ago'},
-  {author:'Sophie Jones',initials:'SJ',color:'#a78bfa',textColor:'white',category:'Getting Started',text:'Just joined LinkY101 and I\'m buzzing! I\'ve always wanted to start something but never knew where to begin. I love baking and people always say I should sell my cakes. How do I turn a hobby into a real business? Any tips from people who\'ve done it? 🎂🍰',reactions:{launch:52,pivot:1,clarity:6,invest:14},ai:'Welcome Sophie! 🎂 You\'re already further along than you think. Here\'s your 3-step plan: 1) Bake your best product this weekend and photograph it properly — natural light, clean background. 2) Post it on Instagram with local hashtags (#GrimsbyBaker, #NELFood, #CakesNEL). 3) Offer free delivery within 5 miles for your first 5 orders. That\'s it. You don\'t need a business plan, a logo, or a website yet. You need 5 paying customers. Once you\'ve got those, everything else follows. Go bake! 🍰',time:'4d ago'}
-];
-
-function renderDemoPosts(){
-  var feed=document.getElementById('feed-posts');
-  var catColors={'Idea Drop':'background:#e0f2fe;color:#0369a1','Need Help':'background:#fce7f3;color:#9d174d','Win':'background:#fef3c7;color:#92400e','Getting Started':'background:#d1fae5;color:#065f46','Would You Invest?':'background:#ede9fe;color:#6d28d9'};
-  var catEmoji={'Idea Drop':'💡','Need Help':'🆘','Win':'🏆','Getting Started':'🚀','Would You Invest?':'💰'};
-
-  feed.innerHTML=demoPosts.map(function(p){
-    var html='<div class="post-card" style="'+(p.border||'')+'">';
-    html+='<div class="post-header"><div class="post-avatar" style="background:'+p.color+';color:'+(p.textColor||'white')+'">'+p.initials+'</div>';
-    html+='<div class="post-meta"><div class="post-name">'+p.author+' <span class="badge '+(p.badgeClass||'badge-green')+'" style="font-size:10px">'+(p.badge||'🚀 Founder')+'</span></div>';
-    html+='<div class="post-info">📍 NEL · '+p.time+'</div></div></div>';
-    if(p.category)html+='<div class="post-tag" style="'+(catColors[p.category]||'')+'">'+(catEmoji[p.category]||'')+' '+p.category+'</div>';
-    html+='<div class="post-body">'+p.text+'</div>';
-
-    if(p.images){
-      var cls=p.images.length===1?'img-1':p.images.length===2?'img-2':'img-3';
-      html+='<div class="post-images '+cls+'">'+p.images.map(function(src){return '<img src="'+src+'" alt="">'}).join('')+'</div>';
-    }
-
-    html+='<div class="idea-land"><div class="idea-land-label">HOW DOES THIS IDEA LAND?</div><div class="idea-land-btns">';
-    html+='<button class="idea-land-btn ilb-launch" onclick="react(this)">🚀 Launch It <span class="ilb-count">'+p.reactions.launch+'</span></button>';
-    html+='<button class="idea-land-btn ilb-pivot" onclick="react(this)">🔄 Pivot <span class="ilb-count">'+p.reactions.pivot+'</span></button>';
-    html+='<button class="idea-land-btn ilb-clarity" onclick="react(this)">🤔 Needs Clarity <span class="ilb-count">'+p.reactions.clarity+'</span></button>';
-    html+='<button class="idea-land-btn ilb-invest" onclick="react(this)">💰 Would Invest <span class="ilb-count">'+p.reactions.invest+'</span></button>';
-    html+='</div></div>';
-
-    if(p.ai){
-      html+='<div class="ai-comment"><div class="ai-comment-avatar">AI</div><div class="ai-comment-body">';
-      html+='<div><div class="ai-label">LinkY AI — automated response</div><div class="ai-name">LinkY AI</div></div>';
-      html+='<div class="ai-text">'+p.ai+'</div></div></div>';
-    }
-
-    html+='<div class="comments-section">';
-    html+='<button class="comment-toggle" onclick="toggleComments(this)">💬 Show comments</button>';
-    html+='<div style="display:none"><div class="comment-input-row"><div class="post-avatar" style="background:#0f172a;color:white;width:28px;height:28px;font-size:10px;flex-shrink:0">YF</div>';
-    html+='<input class="comment-input" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\')addComment(this)">';
-    html+='<button class="comment-send" onclick="addComment(this.previousElementSibling)">→</button></div></div>';
-    html+='</div></div>';
-    return html;
-  }).join('');
-}
-
-renderDemoPosts();
-
-// ===== LOAD REAL POSTS FROM SUPABASE =====
+// ===== LOAD POSTS FROM SUPABASE =====
 async function loadRealPosts(){
   var feed=document.getElementById('feed-posts');
-  
-  // Check Supabase is ready
-  if(typeof sb==='undefined'||!sb){console.error('Supabase not initialized');return;}
-  
-  // Fetch ALL posts
-  var res=await sb.from('posts').select('*');
-  
-  // Log everything
-  console.log('SUPABASE RESPONSE:',JSON.stringify(res));
-  
-  if(res.error){
-    console.error('LOAD ERROR:',JSON.stringify(res.error));
+  feed.innerHTML='<div class="card">'+loadingStateHTML('Loading posts…')+'</div>';
+  var result=await getPosts();
+  var posts=result.posts;
+
+  if(result.error){
+    feed.innerHTML='<div class="card">'+errorStateHTML('loadRealPosts',"We couldn't load the feed.")+'</div>';
     return;
   }
-  
-  if(!res.data||res.data.length===0){
-    console.log('No posts found in database');
+
+  if(!posts||posts.length===0){
+    feed.innerHTML='<div class="card" style="text-align:center;padding:48px 24px;"><div style="font-size:40px;margin-bottom:10px;">📝</div><div style="font-size:16px;font-weight:800;color:var(--navy);">No posts yet — be the first!</div></div>';
     return;
   }
-  
-  console.log('Found '+res.data.length+' posts in database');
-  
-  // Sort newest first
-  var posts=res.data.sort(function(a,b){
-    return new Date(b.created_at||0)-new Date(a.created_at||0);
-  });
-  
-  // Render each post ABOVE the demo posts
-  var realPostsHTML='';
+
+  var postsHTML='';
   posts.forEach(function(p){
     try{
       var media=[];
@@ -894,7 +887,7 @@ async function loadRealPosts(){
           if(c&&c.type==='media'&&c.urls)media=c.urls;
         });
       }
-      realPostsHTML+=buildPostHTML(
+      postsHTML+=buildPostHTML(
         p.text||'(no text)',
         p.category||null,
         media,
@@ -904,18 +897,18 @@ async function loadRealPosts(){
         timeAgo(p.created_at),
         p.id,
         p.reactions,
-        p.comments
+        p.comments,
+        p.role
       );
-      console.log('Rendered post:',p.text?p.text.substring(0,40)+'...':'(empty)');
     }catch(e){
       console.error('Failed to render post:',e,p);
     }
   });
-  
-  if(realPostsHTML){
-    feed.insertAdjacentHTML('afterbegin',realPostsHTML);
-    console.log('ALL REAL POSTS RENDERED!');
-  }
+
+  feed.innerHTML=postsHTML;
+
+  var profile=await getCurrentProfile();
+  document.querySelectorAll('.my-comment-avatar').forEach(function(el){applyProfileToAvatar(el,profile);});
 }
 
 function timeAgo(d){

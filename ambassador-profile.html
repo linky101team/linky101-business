@@ -11,6 +11,54 @@
   <meta property="og:description" content="View and edit your LinkY101 ambassador profile.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--yellow); }
+    .form-group textarea { min-height: 90px; resize: none; }
+    .form-btn {
+      padding: 12px; border-radius: var(--radius-pill);
+      border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s;
+    }
+    .form-btn:hover { transform: scale(1.02); }
+    .form-btn:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+    .form-btn-primary { background: var(--yellow); color: var(--navy); }
+    .form-btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text-muted); }
+    .form-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
+    .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: currentColor;
+      border-radius: 50%; animation: linky-spin .7s linear infinite;
+      margin-right: 8px; vertical-align: -2px;
+    }
+    @keyframes linky-spin { to { transform: rotate(360deg); } }
+
+    .edit-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .edit-modal-overlay.show { display: flex; }
+    .edit-modal {
+      background: white; border-radius: 20px; max-width: 480px; width: 100%;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .edit-modal-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-modal-header h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .edit-close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-muted); }
+    .edit-modal-body { padding: 24px; }
+    .skills-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+  </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-guard.js"></script>
@@ -26,7 +74,13 @@
       <a href="ambassador-events.html">📅 <span>Events</span></a>
       <a href="ambassador-profile.html" class="active">👤 <span>Profile</span></a>
     </div>
-    <div class="role-badge role-badge-ambassador">Ambassador</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -34,40 +88,154 @@
     <div style="height:120px;border-radius:var(--radius);background:linear-gradient(135deg,#ff6b9d,#a78bfa,#4ade80);margin-bottom:-50px;"></div>
 
     <div class="card" style="text-align:center;padding-top:60px;">
-      <div style="width:80px;height:80px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;color:white;margin:-90px auto 0;border:4px solid white;">NN</div>
-      <h2 style="margin-top:12px;">Nick Newman</h2>
-      <p style="color:var(--text-muted);margin:4px 0;">CEO, National Careers Week CIC</p>
+      <div id="profile-avatar" style="width:80px;height:80px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;color:white;margin:-90px auto 0;border:4px solid white;">--</div>
+      <h2 id="profile-name" style="margin-top:12px;">Loading…</h2>
       <span class="badge badge-yellow" style="margin:8px 0;">🌟 Ambassador</span>
-      <div class="location-badge" style="margin:10px auto;">📍 North East Lincolnshire</div>
+      <div class="location-badge" id="profile-location" style="margin:10px auto;">📍 North East Lincolnshire</div>
 
-      <div style="display:flex;gap:20px;justify-content:center;margin:20px 0;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
-        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);">12</div><div style="font-size:12px;color:var(--text-muted);">Inspired</div></div>
-        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);">89</div><div style="font-size:12px;color:var(--text-muted);">Reactions</div></div>
-        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);">34</div><div style="font-size:12px;color:var(--text-muted);">Views</div></div>
-        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);">14</div><div style="font-size:12px;color:var(--text-muted);">Streak</div></div>
+      <div id="profile-skills" class="skills-tags"></div>
+
+      <div style="display:flex;gap:20px;justify-content:center;margin:20px 0;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);flex-wrap:wrap;">
+        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);" id="stat-founders">0</div><div style="font-size:12px;color:var(--text-muted);">Founders Helped</div></div>
+        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);" id="stat-events">0</div><div style="font-size:12px;color:var(--text-muted);">Events</div></div>
+        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);" id="stat-topics">0</div><div style="font-size:12px;color:var(--text-muted);">Topics</div></div>
+        <div style="text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--navy);" id="stat-knockbacks">0</div><div style="font-size:12px;color:var(--text-muted);">Knockbacks</div></div>
       </div>
 
-      <div style="text-align:left;padding:0 20px;">
+      <button class="form-btn form-btn-primary" onclick="openEditModal()" style="max-width:220px;margin:0 auto;">✏️ Edit Profile</button>
+
+      <div style="text-align:left;padding:0 20px;margin-top:20px;">
         <h3 style="margin-bottom:8px;">About</h3>
-        <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Founder and CEO of National Careers Week CIC, the UK's largest careers awareness campaign. Passionate about helping young people discover their potential and connecting them with the right opportunities. Ambassador for LinkY101 because every teenager deserves a network that believes in them.</p>
+        <p id="profile-bio" style="font-size:14px;color:var(--text-muted);margin-bottom:16px;white-space:pre-wrap;">Loading…</p>
 
         <h3 style="margin-bottom:8px;">Knockback Stories</h3>
-        <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">3 stories shared — inspiring 38 young founders and counting</p>
+        <p id="knockbacks-summary" style="font-size:14px;color:var(--text-muted);margin-bottom:8px;">No stories shared yet.</p>
+        <a href="ambassador-knockbacks.html" style="font-size:13px;font-weight:700;color:var(--navy);text-decoration:underline;">Share or view your stories →</a>
 
-        <h3 style="margin-bottom:8px;">Upcoming Events</h3>
-        <div class="event-card" style="box-shadow:none;border:1px solid var(--border);">
-          <div class="event-date" style="min-width:48px;">
-            <div class="e-day" style="font-size:18px;">1–5</div>
-            <div class="e-month">Sep</div>
-          </div>
-          <div class="event-details">
-            <h3 style="font-size:14px;">School Talks Week</h3>
-            <p>Various NEL Schools</p>
-          </div>
-        </div>
+        <h3 style="margin:16px 0 8px;">Upcoming Events</h3>
+        <p id="events-summary" style="font-size:14px;color:var(--text-muted);margin-bottom:8px;">No events yet.</p>
+        <a href="ambassador-events.html" style="font-size:13px;font-weight:700;color:var(--navy);text-decoration:underline;">Create or view events →</a>
       </div>
     </div>
   </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="edit-modal-overlay" id="editModal">
+    <div class="edit-modal">
+      <div class="edit-modal-header"><h3>✏️ Edit Profile</h3><button class="edit-close" onclick="closeEditModal()">✕</button></div>
+      <div class="edit-modal-body">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="edit-name" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea id="edit-bio" placeholder="Tell people about yourself..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Skills</label>
+          <input type="text" id="edit-skills" placeholder="e.g. Marketing, Public Speaking, Investment">
+          <div class="field-hint">Separate each skill with a comma</div>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="edit-location" placeholder="e.g. Grimsby, NEL">
+        </div>
+        <button class="form-btn form-btn-primary" id="save-profile-btn" style="width:100%;" onclick="saveProfile()">Save Changes →</button>
+        <div class="form-error" id="edit-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    initSupabase();
+    let myProfile = null;
+
+    function renderProfile(p){
+      document.getElementById('profile-avatar').textContent = p.initials || '??';
+      document.getElementById('profile-avatar').style.background = p.role_color || 'var(--navy)';
+      document.getElementById('profile-name').textContent = p.name || 'Ambassador';
+      document.getElementById('profile-location').textContent = '📍 ' + (p.location || 'North East Lincolnshire');
+      document.getElementById('profile-bio').textContent = p.bio || "You haven't written a bio yet.";
+
+      const skills = Array.isArray(p.skills) ? p.skills.filter(Boolean) : [];
+      document.getElementById('profile-skills').innerHTML = skills.length
+        ? skills.map(function(s){ return '<span class="badge badge-sky">' + escapeHtml(s) + '</span>'; }).join('')
+        : '';
+    }
+
+    async function loadStats(p){
+      const connRes = await sb.from('connections').select('requester_id,recipient_id')
+        .or('requester_id.eq.' + p.id + ',recipient_id.eq.' + p.id)
+        .eq('status', 'accepted');
+      const connections = connRes.data || [];
+      const counterpartIds = connections.map(function(c){ return c.requester_id === p.id ? c.recipient_id : c.requester_id; });
+      let foundersHelped = 0;
+      if (counterpartIds.length) {
+        const cpRes = await sb.from('profiles').select('id,role').in('id', counterpartIds);
+        foundersHelped = (cpRes.data || []).filter(function(cp){ return cp.role === 'founder'; }).length;
+      }
+      document.getElementById('stat-founders').textContent = foundersHelped;
+
+      const eventsRes = await sb.from('ambassador_events').select('id', { count: 'exact', head: true }).eq('ambassador_id', p.id);
+      document.getElementById('stat-events').textContent = eventsRes.count || 0;
+      document.getElementById('events-summary').textContent = (eventsRes.count || 0) > 0
+        ? "You've created " + eventsRes.count + ' event' + (eventsRes.count > 1 ? 's' : '') + '.'
+        : "You haven't created any events yet.";
+
+      const topicsRes = await sb.from('ambassador_topics').select('id', { count: 'exact', head: true }).eq('ambassador_id', p.id);
+      document.getElementById('stat-topics').textContent = topicsRes.count || 0;
+
+      const kbRes = await sb.from('ambassador_knockbacks').select('id', { count: 'exact', head: true }).eq('ambassador_id', p.id);
+      document.getElementById('stat-knockbacks').textContent = kbRes.count || 0;
+      document.getElementById('knockbacks-summary').textContent = (kbRes.count || 0) > 0
+        ? kbRes.count + ' stor' + (kbRes.count > 1 ? 'ies' : 'y') + ' shared — thank you for being honest about the hard parts.'
+        : "You haven't shared a knockback story yet.";
+    }
+
+    function openEditModal(){
+      clearError('edit-error');
+      document.getElementById('edit-name').value = myProfile.name || '';
+      document.getElementById('edit-bio').value = myProfile.bio || '';
+      document.getElementById('edit-skills').value = Array.isArray(myProfile.skills) ? myProfile.skills.join(', ') : '';
+      document.getElementById('edit-location').value = myProfile.location || '';
+      document.getElementById('editModal').classList.add('show');
+    }
+    function closeEditModal(){
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    async function saveProfile(){
+      clearError('edit-error');
+      const name = document.getElementById('edit-name').value.trim();
+      const bio = document.getElementById('edit-bio').value.trim();
+      const skillsRaw = document.getElementById('edit-skills').value.trim();
+      const location = document.getElementById('edit-location').value.trim();
+
+      if (!name) { showError('edit-error', 'Name is required.'); return; }
+      const skills = skillsRaw ? skillsRaw.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [];
+
+      const btn = document.getElementById('save-profile-btn');
+      setLoading(btn, true, 'Saving…');
+      const res = await sb.from('profiles').update({ name, bio, skills, location }).eq('id', myProfile.id);
+      setLoading(btn, false);
+
+      if (res.error) { showError('edit-error', res.error.message); return; }
+
+      myProfile.name = name; myProfile.bio = bio; myProfile.skills = skills; myProfile.location = location;
+      renderProfile(myProfile);
+      closeEditModal();
+    }
+
+    async function init(){
+      myProfile = await requireRole('ambassador');
+      if (!myProfile) return;
+      renderProfile(myProfile);
+      await loadStats(myProfile);
+    }
+
+    init();
+  </script>
 
   <footer class="site-footer">
     <div class="site-footer-inner">

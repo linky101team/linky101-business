@@ -29,8 +29,15 @@
       <a href="learn.html">📚 <span>Learn</span></a>
       <a href="dream-wall.html" class="active">🏠 <span>Dream Wall</span></a>
       <a href="opportunities.html">💼 <span>Opportunities</span></a>
+      <a href="connections.html">🤝 <span>Connections</span></a>
     </div>
-    <div class="role-badge role-badge-founder">Founder</div>
+    <div class="nav-user" id="nav-user">
+      <div class="post-avatar" id="nav-user-avatar" style="background:var(--navy)">--</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Loading…</div>
+        <div class="nav-user-role" id="nav-user-role"></div>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" title="Log out">🚪 Log out</button>
 </nav>
 
@@ -53,7 +60,7 @@
     <!-- Dream Composer -->
     <div class="composer" style="margin-bottom:20px;">
       <div class="composer-row">
-        <div class="post-avatar" style="background:var(--navy);width:40px;height:40px;font-size:14px;flex-shrink:0;">YF</div>
+        <div class="post-avatar" id="composer-avatar" style="background:var(--navy);width:40px;height:40px;font-size:14px;flex-shrink:0;">--</div>
         <textarea id="dream-textarea" placeholder="✨ Share your dream with the community..."></textarea>
       </div>
       <div class="composer-actions">
@@ -69,98 +76,7 @@
     </div>
 
     <div class="dream-grid" id="dream-grid">
-
-      <div class="dream-card" style="border-top-color:var(--pink)">
-        <div class="dream-cat">💼 Business</div>
-        <div class="dream-text">I want to build the UK's biggest marketplace for upcycled teen fashion. Imagine Depop but local, sustainable, and run by us. Starting with Cleethorpes, going national by 2026.</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:#ff6b9d;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">MP</span>
-          Mia Patel · Cleethorpes
-        </div>
-      </div>
-
-      <div class="dream-card" style="border-top-color:var(--green)">
-        <div class="dream-cat">💼 Business</div>
-        <div class="dream-text">Jump Bike Revival will be the go-to brand for restored classic dirt bikes worldwide. 100 bikes restored by the end of next year. Premium builds, worldwide shipping. Let's ride. 🚲</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:#4ade80;display:inline-flex;align-items:center;justify-content:center;color:var(--navy);font-size:10px;font-weight:800;">JH</span>
-          Jake Harrison · NEL
-        </div>
-      </div>
-
-      <div class="dream-card" style="border-top-color:var(--sky)">
-        <div class="dream-cat">🌍 World</div>
-        <div class="dream-text">I want every teenager in the UK to have access to a mentor who believes in them. No matter where they live, what school they go to, or what their background is. LinkY101 is just the start.</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:var(--navy);display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">YF</span>
-          Young Founder · NEL
-        </div>
-      </div>
-
-      <div class="dream-card" style="border-top-color:var(--yellow)">
-        <div class="dream-cat">🎯 Personal</div>
-        <div class="dream-text">I want to make my first £1,000 from my own business before I turn 16. I'm at £340 so far from tutoring. 66% of the way there. Watch this space 📚💪</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:#eab308;display:inline-flex;align-items:center;justify-content:center;color:var(--navy);font-size:10px;font-weight:800;">AB</span>
-          Amara Begum · Healing
-        </div>
-      </div>
-
-      <div class="dream-card" style="border-top-color:var(--pink)">
-        <div class="dream-cat">🏫 Community</div>
-        <div class="dream-text">I want to start an enterprise club at my school and get at least 20 students involved this year. We'll run a pop-up market before Christmas and donate some profits to a local food bank.</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:#a78bfa;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">SJ</span>
-          Sophie Jones · Immingham
-        </div>
-      </div>
-
-      <div class="dream-card" style="border-top-color:var(--green)">
-        <div class="dream-cat">💼 Business</div>
-        <div class="dream-text">My dream is to build an app that matches students with local part-time jobs. Like Tinder but for work. Swipe right on a shift, get hired same day. Starting in Grimsby, then Hull, then everywhere.</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:#38bdf8;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">ET</span>
-          Ethan Thomas · Grimsby
-        </div>
-      </div>
-
-      <div class="dream-card" style="border-top-color:var(--sky)">
-        <div class="dream-cat">🎯 Personal</div>
-        <div class="dream-text">I want to learn Python well enough to build my own SaaS product by the time I finish Year 11. Currently on day 47 of daily coding. Not stopping now 🐍🔥</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:#14b8a6;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">LR</span>
-          Liam Roberts · Caistor
-        </div>
-      </div>
-
-      <div class="dream-card" style="border-top-color:var(--yellow)">
-        <div class="dream-cat">💼 Business</div>
-        <div class="dream-text">I want to be the best teen graphic designer in the region. 50 clients by next summer. Already designed 12 logos this term. Every brand starts with a great design 🎨</div>
-        <div class="dream-author">
-          <span style="width:24px;height:24px;border-radius:50%;background:#ec4899;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">IA</span>
-          Isla Atkinson · Grimsby
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Fallback static dreams (hidden, used if Supabase empty) -->
-    <div id="fallback-dreams" style="display:none;">
-      <div class="dream-card" style="border-top-color:var(--pink)">
-        <div class="dream-cat">💼 Business</div>
-        <div class="dream-text">I want to build the UK's biggest marketplace for upcycled teen fashion. Starting with Cleethorpes, going national by 2026.</div>
-        <div class="dream-author"><span style="width:24px;height:24px;border-radius:50%;background:#ff6b9d;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">MP</span> Mia Patel · Cleethorpes</div>
-      </div>
-      <div class="dream-card" style="border-top-color:var(--green)">
-        <div class="dream-cat">💼 Business</div>
-        <div class="dream-text">Jump Bike Revival will be the go-to brand for restored classic dirt bikes worldwide. 100 bikes by end of next year. 🚲</div>
-        <div class="dream-author"><span style="width:24px;height:24px;border-radius:50%;background:#4ade80;display:inline-flex;align-items:center;justify-content:center;color:var(--navy);font-size:10px;font-weight:800;">JH</span> Jake Harrison · NEL</div>
-      </div>
-      <div class="dream-card" style="border-top-color:var(--sky)">
-        <div class="dream-cat">🌍 World</div>
-        <div class="dream-text">I want every teenager in the UK to have access to a mentor who believes in them. LinkY101 is just the start.</div>
-        <div class="dream-author"><span style="width:24px;height:24px;border-radius:50%;background:var(--navy);display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">YF</span> Young Founder · NEL</div>
-      </div>
+      <div class="card" style="grid-column:1/-1;"><div class="ly-loading-state"><div class="ly-spinner"></div><div>Loading dreams…</div></div></div>
     </div>
   </div>
 
@@ -169,73 +85,130 @@
   <script>
     initSupabase();
 
+    let myProfile = null;
     let dreamFilter = 'All';
+    let allDreams = [];
+    let supportedIds = new Set();
+    let supportCounts = {};
 
-    async function loadDreams() {
+    const borderColors = { 'Business': 'var(--yellow)', 'World': 'var(--sky)', 'Personal': 'var(--pink)', 'Community': 'var(--green)' };
+    function getCatEmoji(cat) {
+      switch (cat) { case 'Business': return '💼'; case 'World': return '🌍'; case 'Personal': return '🎯'; case 'Community': return '🏫'; default: return '✨'; }
+    }
+
+    async function loadMyProfile(){
+      const sessionRes = await sb.auth.getSession();
+      const session = sessionRes.data.session;
+      if (!session) return null;
+      const res = await sb.from('profiles').select('*').eq('auth_user_id', session.user.id).maybeSingle();
+      return res.data || null;
+    }
+
+    function dreamCardHTML(d){
+      const count = supportCounts[d.id] || 0;
+      const isSupported = supportedIds.has(d.id);
+      return '' +
+        '<div class="dream-card" style="border-top-color:' + (borderColors[d.category] || 'var(--yellow)') + '">' +
+          '<div class="dream-cat">' + getCatEmoji(d.category) + ' ' + escapeHtml(d.category || 'Dream') + '</div>' +
+          '<div class="dream-text">' + escapeHtml(d.text) + '</div>' +
+          '<div class="dream-author">' +
+            '<span style="width:24px;height:24px;border-radius:50%;background:' + (d.av_color || '#0f172a') + ';display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">' + escapeHtml(d.initials || '??') + '</span>' +
+            escapeHtml(d.author || 'Anonymous') + (d.location ? ' · ' + escapeHtml(d.location) : '') +
+          '</div>' +
+          '<div class="dream-footer">' +
+            '<button class="dream-support-btn' + (isSupported ? ' supported' : '') + '" onclick="toggleSupport(\'' + d.id + '\', this)">' +
+              (isSupported ? '❤️ Supported' : '🤍 Support') + ' <span>' + count + '</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function renderDreams(){
       const grid = document.getElementById('dream-grid');
-      grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1;">Loading dreams...</div>';
+      const filtered = dreamFilter === 'All' ? allDreams : allDreams.filter(function(d){ return d.category === dreamFilter; });
 
-      let query = sb.from('posts').select('*').order('created_at', { ascending: false });
-      // Dreams could be posts with a specific category or from a dreams table
-      // For now, pull from posts where category matches dream categories
-      const dreamCats = ['Business', 'World', 'Personal', 'Community'];
-      if (dreamFilter !== 'All') {
-        query = query.eq('category', dreamFilter);
-      } else {
-        query = query.in('category', dreamCats);
-      }
-      
-      const { data: dreams, error } = await query;
-      
-      if (error || !dreams || dreams.length === 0) {
-        // Show the hardcoded dreams as fallback
-        grid.innerHTML = document.getElementById('fallback-dreams').innerHTML;
+      // Most-supported dreams first.
+      const sorted = filtered.slice().sort(function(a, b){
+        return (supportCounts[b.id] || 0) - (supportCounts[a.id] || 0);
+      });
+
+      if (sorted.length === 0) {
+        grid.innerHTML = '<div class="card" style="text-align:center;padding:48px 24px;grid-column:1/-1;"><div style="font-size:40px;">✨</div><div style="margin-top:8px;font-size:16px;font-weight:800;color:var(--navy);">No dreams yet</div><div style="margin-top:4px;font-size:13px;color:var(--text-muted);">Be the first to pin one above.</div></div>';
         return;
       }
 
-      const borderColors = { 'Business': 'var(--yellow)', 'World': 'var(--sky)', 'Personal': 'var(--pink)', 'Community': 'var(--green)' };
-
-      grid.innerHTML = dreams.map(d => `
-        <div class="dream-card" style="border-top-color:${borderColors[d.category] || 'var(--yellow)'}">
-          <div class="dream-cat">${getCatEmoji(d.category)} ${d.category || 'Dream'}</div>
-          <div class="dream-text">${d.text}</div>
-          <div class="dream-author">
-            <span style="width:24px;height:24px;border-radius:50%;background:${d.av_color || '#0f172a'};display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;">${d.initials || '??'}</span>
-            ${d.author || 'Anonymous'}
-          </div>
-        </div>
-      `).join('');
+      grid.innerHTML = sorted.map(dreamCardHTML).join('');
     }
 
-    function getCatEmoji(cat) {
-      switch(cat) { case 'Business': return '💼'; case 'World': return '🌍'; case 'Personal': return '🎯'; case 'Community': return '🏫'; default: return '✨'; }
+    async function loadDreams() {
+      const grid = document.getElementById('dream-grid');
+      grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + loadingStateHTML('Loading dreams…') + '</div>';
+
+      const dreamsRes = await sb.from('dreams').select('*').order('created_at', { ascending: false });
+      if (dreamsRes.error) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;">' + errorStateHTML('loadDreams', "We couldn't load the dream wall.") + '</div>';
+        return;
+      }
+      allDreams = dreamsRes.data || [];
+
+      const supportsRes = await sb.from('dream_supports').select('dream_id, profile_id');
+      const supports = supportsRes.data || [];
+      supportCounts = {};
+      supports.forEach(function(s){ supportCounts[s.dream_id] = (supportCounts[s.dream_id] || 0) + 1; });
+      supportedIds = new Set(
+        myProfile ? supports.filter(function(s){ return s.profile_id === myProfile.id; }).map(function(s){ return s.dream_id; }) : []
+      );
+
+      renderDreams();
+    }
+
+    async function toggleSupport(dreamId, btn){
+      if (!myProfile) { alert('You need to be logged in to support a dream.'); return; }
+      const isSupported = supportedIds.has(dreamId);
+
+      if (isSupported) {
+        supportedIds.delete(dreamId);
+        supportCounts[dreamId] = Math.max(0, (supportCounts[dreamId] || 1) - 1);
+        renderDreams();
+        const res = await sb.from('dream_supports').delete().eq('dream_id', dreamId).eq('profile_id', myProfile.id);
+        if (res.error) { supportedIds.add(dreamId); supportCounts[dreamId] = (supportCounts[dreamId] || 0) + 1; renderDreams(); }
+      } else {
+        supportedIds.add(dreamId);
+        supportCounts[dreamId] = (supportCounts[dreamId] || 0) + 1;
+        renderDreams();
+        const res = await sb.from('dream_supports').insert([{ dream_id: dreamId, profile_id: myProfile.id }]);
+        if (res.error && !(res.error.message || '').toLowerCase().includes('duplicate')) {
+          supportedIds.delete(dreamId);
+          supportCounts[dreamId] = Math.max(0, (supportCounts[dreamId] || 1) - 1);
+          renderDreams();
+        }
+      }
     }
 
     async function submitDream() {
       const textarea = document.getElementById('dream-textarea');
       const text = textarea.value.trim();
       if (!text) return;
+      if (!myProfile) { alert('You need to be logged in to pin a dream.'); return; }
 
       const selectedCat = document.querySelector('.dream-cat-btn.selected');
       const category = selectedCat ? selectedCat.dataset.category : 'Personal';
 
-      const { error } = await sb.from('posts').insert([{
+      const { error } = await sb.from('dreams').insert([{
+        profile_id: myProfile.id,
         text: text,
-        author: 'Young Founder',
-        initials: 'YF',
-        av_color: '#0f172a',
-        role: 'founder',
         category: category,
-        reactions: {},
-        comments: [],
-        created_at: new Date().toISOString()
+        author: myProfile.name,
+        initials: myProfile.initials,
+        av_color: myProfile.role_color,
+        location: myProfile.location || 'NEL'
       }]);
 
-      if (!error) {
-        textarea.value = '';
-        document.querySelectorAll('.dream-cat-btn').forEach(b => b.classList.remove('selected'));
-        await loadDreams();
-      }
+      if (error) { alert('Could not pin your dream: ' + error.message); return; }
+
+      textarea.value = '';
+      document.querySelectorAll('.dream-cat-btn').forEach(b => b.classList.remove('selected'));
+      await loadDreams();
     }
 
     // Filter pills
@@ -244,12 +217,21 @@
         document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
         pill.classList.add('active');
         dreamFilter = pill.textContent.replace(/[^a-zA-Z ]/g, '').trim();
-        loadDreams();
+        renderDreams();
       });
     });
 
-    // Try loading from Supabase, fallback to static
-    loadDreams();
+    async function init(){
+      myProfile = await loadMyProfile();
+      if (myProfile) {
+        const avatar = document.getElementById('composer-avatar');
+        avatar.textContent = myProfile.initials || '??';
+        avatar.style.background = myProfile.role_color || 'var(--navy)';
+      }
+      await loadDreams();
+    }
+
+    init();
   </script>
 
   <footer class="site-footer">
